@@ -19,7 +19,7 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 
 > **Zastrzeżenie:** to nieoficjalne rozszerzenie. Nie jest powiązane z GOG sp. z o.o. ani CD Projekt S.A., ani przez nie wspierane czy sponsorowane. Nazwa „GOG” służy wyłącznie do opisania sklepu, z którym współpracuje rozszerzenie.
 >
-> **Informacja o AI:** To rozszerzenie powstało z pomocą AI i zostało sprawdzone przez autora.
+> **Informacja o AI:** To rozszerzenie powstało z pomocą AI i zostało przejrzane przez autora.
 
 ---
 

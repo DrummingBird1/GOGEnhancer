@@ -19,7 +19,7 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 
 > **Aviso legal:** esta é uma extensão de terceiros não oficial. Ela não tem ligação com a GOG sp. z o.o. nem com a CD Projekt S.A., e não é endossada nem patrocinada por elas. O nome "GOG" é usado apenas para designar a loja com a qual a extensão funciona.
 >
-> **Uso de IA:** Esta extensão foi criada com a ajuda de IA e verificada por quem a desenvolve.
+> **Uso de IA:** Esta extensão foi criada com a ajuda de IA e revisada por quem a desenvolve.
 
 ---
 

@@ -234,7 +234,7 @@ code.
 
 ▸ Open source under the MIT license. Verifiable end-to-end.
 
-This extension was built with the help of AI and checked by the developer.
+This extension was built with the help of AI and reviewed by the developer.
 
 DISCLAIMER: This is an unofficial third-party tool. It is not affiliated
 with, endorsed by, or sponsored by GOG sp. z o.o. or CD Projekt S.A.

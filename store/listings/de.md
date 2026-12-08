@@ -34,7 +34,7 @@ GOG Enhancer ist eine inoffizielle Browser-Erweiterung, die ergänzt, was GOG.co
 ▸ Datenschutz
   Keine Analyse, keine Werbung, kein Tracking. Tags, Notizen und Verlauf bleiben auf Ihrem Gerät. Anfragen gehen nur an frankfurter.dev (Kurse), gog.com, api.gog.com und catalog.gog.com (GOGs eigene Schnittstellen) sowie optional an CheapShark (Preisvergleich) und an Ihren eigenen Webhook. Es werden weder Cookies noch Referrer oder Kontodaten gesendet, und jede Anfrage ist unter „Datenschutz & Transparenz“ einsehbar. Open Source unter MIT-Lizenz.
 
-Diese Erweiterung wurde mit Unterstützung von KI entwickelt und vom Entwickler geprüft.
+Diese Erweiterung wurde mit Unterstützung von KI entwickelt und vom Entwickler durchgesehen.
 
 HINWEIS: Dies ist ein inoffizielles Drittanbieter-Werkzeug. Es steht in keiner Verbindung zu GOG sp. z o.o. oder CD Projekt S.A. und wird von ihnen weder unterstützt noch gebilligt. Der Name „GOG“ dient nur der Beschreibung der Website, mit der die Erweiterung arbeitet.
 

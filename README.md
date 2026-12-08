@@ -19,7 +19,7 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 
 > **Disclaimer:** This is an unofficial third-party extension. It is not affiliated with, endorsed by, or sponsored by GOG sp. z o.o. or CD Projekt S.A. The "GOG" name is used nominatively to describe the storefront the extension works with.
 >
-> **AI disclosure:** This extension was built with the help of AI and checked by the developer.
+> **AI disclosure:** This extension was built with the help of AI and reviewed by the developer.
 
 ---
 

@@ -19,7 +19,7 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 
 > **Haftungsausschluss:** Dies ist eine inoffizielle Erweiterung von Dritten. Sie steht in keiner Verbindung zu GOG sp. z o.o. oder CD Projekt S.A. und wird von diesen weder unterstützt noch gesponsert. Der Name „GOG“ wird nur verwendet, um den Shop zu bezeichnen, mit dem die Erweiterung arbeitet.
 >
-> **Hinweis zu KI:** Diese Erweiterung wurde mit Unterstützung von KI entwickelt und vom Entwickler geprüft.
+> **Hinweis zu KI:** Diese Erweiterung wurde mit Unterstützung von KI entwickelt und vom Entwickler durchgesehen.
 
 ---
 

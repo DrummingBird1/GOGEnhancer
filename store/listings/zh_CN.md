@@ -34,7 +34,7 @@ GOG Enhancer 是一款非官方的第三方浏览器扩展，为 GOG.com 补上�
 ▸ 隐私
   没有统计分析，没有广告，没有跟踪。标签、笔记和历史记录只保存在你的设备上。请求只发往 frankfurter.dev（汇率）、gog.com、api.gog.com 和 catalog.gog.com（GOG 自己的接口），以及可选的 CheapShark（比价）和你自己设置的 webhook。不发送 Cookie、来源页或账户信息，每一次请求都能在“隐私与透明度”中查看。以 MIT 许可证开源。
 
-本扩展借助 AI 开发，并经开发者检查。
+本扩展借助 AI 开发，并经开发者审查。
 
 免责声明：这是非官方的第三方工具，与 GOG sp. z o.o. 和 CD Projekt S.A. 没有关联，也未获其认可或赞助。“GOG”这一名称仅用于说明扩展所适用的网站。
 

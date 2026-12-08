@@ -19,7 +19,7 @@ Une extension tierce non officielle pour GOG.com : conversion de devises aux tau
 
 > **Avertissement :** il s'agit d'une extension tierce non officielle. Elle n'est ni affiliée à GOG sp. z o.o. ou CD Projekt S.A., ni approuvée ou parrainée par eux. Le nom « GOG » n'est utilisé que pour désigner la boutique avec laquelle l'extension fonctionne.
 >
-> **Utilisation de l'IA :** Cette extension a été créée avec l'aide de l'IA et vérifiée par la personne qui la développe.
+> **Utilisation de l'IA :** Cette extension a été créée avec l'aide de l'IA et relue par la personne qui la développe.
 
 ---
 
