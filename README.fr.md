@@ -18,6 +18,8 @@
 Une extension tierce non officielle pour GOG.com : conversion de devises aux taux du jour, historique des prix, comparaison avec d'autres boutiques, tags personnels, une refonte visuelle complète, hébreu + RTL — sans Google Fonts et sans analytique.
 
 > **Avertissement :** il s'agit d'une extension tierce non officielle. Elle n'est ni affiliée à GOG sp. z o.o. ou CD Projekt S.A., ni approuvée ou parrainée par eux. Le nom « GOG » n'est utilisé que pour désigner la boutique avec laquelle l'extension fonctionne.
+>
+> **Utilisation de l'IA :** Cette extension a été créée avec l'aide de l'IA et vérifiée par la personne qui la développe.
 
 ---
 

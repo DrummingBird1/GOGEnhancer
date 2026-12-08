@@ -18,6 +18,8 @@
 Una extensión de terceros no oficial para GOG.com: conversión de divisas con tipos en vivo, historial de precios, comparación con otras tiendas, etiquetas personales, una mejora visual completa, hebreo + RTL — sin Google Fonts y sin analítica.
 
 > **Aviso legal:** esta es una extensión de terceros no oficial. No está afiliada a GOG sp. z o.o. ni a CD Projekt S.A., ni cuenta con su respaldo o patrocinio. El nombre «GOG» se usa solo para designar la tienda con la que funciona la extensión.
+>
+> **Uso de IA:** Esta extensión se creó con ayuda de IA y fue revisada por quien la desarrolla.
 
 ---
 

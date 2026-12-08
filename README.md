@@ -18,6 +18,8 @@
 An unofficial third-party extension for GOG.com — live currency conversion, price-history tracking, cross-store price comparison, personal tags, a full visual upgrade, Hebrew + RTL — all without Google Fonts and without analytics.
 
 > **Disclaimer:** This is an unofficial third-party extension. It is not affiliated with, endorsed by, or sponsored by GOG sp. z o.o. or CD Projekt S.A. The "GOG" name is used nominatively to describe the storefront the extension works with.
+>
+> **AI disclosure:** This extension was built with the help of AI and checked by the developer.
 
 ---
 

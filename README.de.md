@@ -18,6 +18,8 @@
 Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu aktuellen Kursen, Preisverlauf, Preisvergleich mit anderen Shops, eigene Tags, eine umfassende optische Aufwertung, Hebräisch + RTL — ganz ohne Google Fonts und ohne Analytics.
 
 > **Haftungsausschluss:** Dies ist eine inoffizielle Erweiterung von Dritten. Sie steht in keiner Verbindung zu GOG sp. z o.o. oder CD Projekt S.A. und wird von diesen weder unterstützt noch gesponsert. Der Name „GOG“ wird nur verwendet, um den Shop zu bezeichnen, mit dem die Erweiterung arbeitet.
+>
+> **Hinweis zu KI:** Diese Erweiterung wurde mit Unterstützung von KI entwickelt und vom Entwickler geprüft.
 
 ---
 
