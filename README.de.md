@@ -216,3 +216,5 @@ GOG Enhancer ist kostenlos, quelloffen, werbefrei und erhebt keine Daten. Wenn e
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 
 Völlig freiwillig — alle Funktionen bleiben für alle kostenlos, egal was.
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)

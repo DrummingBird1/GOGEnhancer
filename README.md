@@ -218,3 +218,5 @@ become a supporter on any of these:
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 
 Entirely optional — every feature stays free for everyone regardless.
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
