@@ -216,3 +216,5 @@ GOG Enhancer бесплатен, имеет открытый код, не пок
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 
 Полностью по желанию — все функции остаются бесплатными для всех в любом случае.
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
