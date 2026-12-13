@@ -19,7 +19,7 @@
    * What a challenge can look at.
    * @typedef {{
    *   statusDates?: Record<string, { playing?: string, finished?: string }>,
-   *   priceHistory?: Record<string, Array<{ d: string }>>,
+   *   priceHistory?: Record<string, Array<{ d: string, l?: string }>>,
    *   streakNow?: number,
    *   monthlyGoal?: number
    * }} ChallengeData
@@ -59,7 +59,7 @@
       goal: 10,
       measure: (d, m) => {
         const days = new Set();
-        for (const list of Object.values(d.priceHistory || {})) for (const e of list || []) if (inMonth(e?.d, m)) days.add(e.d);
+        for (const list of Object.values(d.priceHistory || {})) for (const e of list || []) for (const day of [e?.d, e?.l]) if (inMonth(day, m)) days.add(day);
         return days.size;
       },
     },

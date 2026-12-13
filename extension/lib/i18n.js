@@ -48,7 +48,7 @@
       "popup.row.refresh": "↻ rates",
       "popup.row.refundBadge": '"30-day refund" badge',
       "popup.row.refundBadge.sub": "Reminder on every game card.",
-      "popup.row.drmBanner": "DRM-free top banner",
+      "popup.row.drmBanner": "DRM-free bottom banner",
       "popup.row.drmBanner.sub": "Surfaces GOG's core promise.",
       "popup.row.modIndicator": "Mod indicator on cards",
       "popup.row.modIndicator.sub": "★ MOD badge for moddable titles.",
@@ -56,7 +56,7 @@
       "popup.row.hideExpired.sub": "Greys out promos with stale year stamps.",
       "popup.row.cleanLayout": "Cleaner homepage layout",
       "popup.row.cleanLayout.sub": "Collapses duplicate sale strips.",
-      "popup.row.skeleton": "Skeleton loaders",
+      "popup.row.skeleton": "Loading animation",
       "popup.row.skeleton.sub": "Replace bare placeholders with shimmer.",
       "popup.row.design": "Design injection",
       "popup.row.design.sub": 'Mono prices, era-aware cards, depth, golden "Good Old Game" pill.',
@@ -118,7 +118,7 @@
       "popup.row.refresh": "↻ שערים",
       "popup.row.refundBadge": 'תג "החזר 30 ימים"',
       "popup.row.refundBadge.sub": "תזכורת על כל כרטיס משחק.",
-      "popup.row.drmBanner": "באנר DRM-free עליון",
+      "popup.row.drmBanner": "באנר DRM-free תחתון",
       "popup.row.drmBanner.sub": "מבליט את ההבטחה המרכזית של GOG.",
       "popup.row.modIndicator": "אינדיקטור Mods על כרטיסים",
       "popup.row.modIndicator.sub": "תג ★ MOD למשחקים תומכי-mods.",
@@ -127,7 +127,7 @@
       "popup.row.cleanLayout": "פריסת בית נקייה יותר",
       "popup.row.cleanLayout.sub": "מקפל רצועות מבצע כפולות.",
       "popup.row.skeleton": "Skeleton loaders",
-      "popup.row.skeleton.sub": "מחליף placeholders ריקים בshimmer.",
+      "popup.row.skeleton.sub": "מחליף אזורי טעינה ריקים באנימציית הבהוב.",
       "popup.row.design": "הזרקת עיצוב",
       "popup.row.design.sub": 'מחירים mono, כרטיסים מודעי-עידן, עומק, pill זהב ל"Good Old Game".',
       "popup.row.richTooltips": "Tooltips עשירים",
@@ -187,7 +187,7 @@
       "popup.row.refresh": "↻ курсы",
       "popup.row.refundBadge": "Значок «Возврат за 30 дней»",
       "popup.row.refundBadge.sub": "Напоминание на каждой карточке игры.",
-      "popup.row.drmBanner": "Баннер «Без DRM» сверху",
+      "popup.row.drmBanner": "Баннер «Без DRM» снизу",
       "popup.row.drmBanner.sub": "Подчёркивает главное преимущество GOG.",
       "popup.row.modIndicator": "Индикатор модов на карточках",
       "popup.row.modIndicator.sub": "Значок ★ MOD для игр с поддержкой модов.",
@@ -256,7 +256,7 @@
       "popup.row.refresh": "↻ kursy",
       "popup.row.refundBadge": 'Plakietka "zwrot w 30 dni"',
       "popup.row.refundBadge.sub": "Przypomnienie na każdej karcie gry.",
-      "popup.row.drmBanner": "Baner „bez DRM” na górze",
+      "popup.row.drmBanner": "Baner „bez DRM” na dole",
       "popup.row.drmBanner.sub": "Podkreśla główną obietnicę GOG.",
       "popup.row.modIndicator": "Wskaźnik modów na kartach",
       "popup.row.modIndicator.sub": "Plakietka ★ MOD dla tytułów z modami.",
@@ -325,7 +325,7 @@
       "popup.row.refresh": "↻ Kurse",
       "popup.row.refundBadge": '„30-Tage-Rückgabe"-Badge',
       "popup.row.refundBadge.sub": "Erinnerung auf jeder Spielkarte.",
-      "popup.row.drmBanner": "DRM-freies Banner oben",
+      "popup.row.drmBanner": "DRM-freies Banner unten",
       "popup.row.drmBanner.sub": "Hebt GOGs zentrales Versprechen hervor.",
       "popup.row.modIndicator": "Mod-Anzeige auf Karten",
       "popup.row.modIndicator.sub": "★ MOD-Badge für modfähige Titel.",
@@ -394,7 +394,7 @@
       "popup.row.refresh": "↻ taux",
       "popup.row.refundBadge": "Badge « remboursement sous 30 jours »",
       "popup.row.refundBadge.sub": "Rappel sur chaque fiche de jeu.",
-      "popup.row.drmBanner": "Bandeau « sans DRM » en haut",
+      "popup.row.drmBanner": "Bandeau « sans DRM » en bas",
       "popup.row.drmBanner.sub": "Met en avant la promesse principale de GOG.",
       "popup.row.modIndicator": "Indicateur de mods sur les fiches",
       "popup.row.modIndicator.sub": "Badge ★ MOD pour les titres compatibles mods.",
@@ -463,7 +463,7 @@
       "popup.row.refresh": "↻ tasas",
       "popup.row.refundBadge": 'Insignia de "reembolso de 30 días"',
       "popup.row.refundBadge.sub": "Recordatorio en cada tarjeta de juego.",
-      "popup.row.drmBanner": "Banner superior sin DRM",
+      "popup.row.drmBanner": "Banner inferior sin DRM",
       "popup.row.drmBanner.sub": "Destaca la promesa principal de GOG.",
       "popup.row.modIndicator": "Indicador de mods en las tarjetas",
       "popup.row.modIndicator.sub": "Insignia ★ MOD para títulos compatibles con mods.",
@@ -520,6 +520,15 @@
 
   const Api = {
     LANGUAGES,
+    /**
+     * Adds a language after the original seven: its name and the keyed strings it has
+     * (anything missing falls back to English).
+     * @param {string} code @param {string} name @param {Record<string, string>} dict
+     */
+    addLanguage(code, name, dict) {
+      LANGUAGES[code] = name;
+      STRINGS[code] = dict;
+    },
     /**
      * Translate a key in the given language (or current document language).
      * @param {string} key

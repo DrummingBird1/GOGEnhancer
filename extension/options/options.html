@@ -109,28 +109,12 @@
       <h2>Exchange rates</h2>
       <p class="card-sub">
         Fetched live from
-        <a href="https://www.frankfurter.app/" target="_blank" rel="noopener">frankfurter.app</a>
+        <a href="https://frankfurter.dev/" target="_blank" rel="noopener">frankfurter.dev</a>
         every 12&nbsp;hours. You can edit any rate manually — manual edits stick
         until the next refresh.
       </p>
       <div class="rate-status" id="rateStatus"></div>
-      <div class="rate-grid">
-        <label>1 USD =
-          <input id="rate-ILS" type="number" step="0.001" /> ILS
-        </label>
-        <label>1 USD =
-          <input id="rate-EUR" type="number" step="0.001" /> EUR
-        </label>
-        <label>1 USD =
-          <input id="rate-GBP" type="number" step="0.001" /> GBP
-        </label>
-        <label>1 USD =
-          <input id="rate-PLN" type="number" step="0.001" /> PLN
-        </label>
-        <label>1 USD =
-          <input id="rate-RUB" type="number" step="0.01" /> RUB
-        </label>
-      </div>
+      <div class="rate-grid" id="rateGrid"></div>
       <div class="card-actions">
         <button id="refreshRates" class="primary">Refresh now</button>
       </div>
@@ -193,6 +177,16 @@
           <span class="theme-swatch-preview theme-swatch--auto" aria-hidden="true"></span>
           <span class="theme-swatch-name">Auto</span>
           <span class="theme-swatch-sub">matches your system</span>
+        </button>
+        <button class="theme-swatch" data-theme="amoled" type="button" aria-label="AMOLED theme">
+          <span class="theme-swatch-preview theme-swatch--amoled" aria-hidden="true"></span>
+          <span class="theme-swatch-name">AMOLED</span>
+          <span class="theme-swatch-sub">true black</span>
+        </button>
+        <button class="theme-swatch" data-theme="amber" type="button" aria-label="Amber theme">
+          <span class="theme-swatch-preview theme-swatch--amber" aria-hidden="true"></span>
+          <span class="theme-swatch-name">Amber</span>
+          <span class="theme-swatch-sub">retro monitor</span>
         </button>
         <button class="theme-swatch" data-theme="highcontrast" type="button" aria-label="High contrast theme">
           <span class="theme-swatch-preview theme-swatch--highcontrast" aria-hidden="true"></span>
@@ -280,8 +274,10 @@
           <option value="de">Deutsch (German)</option>
           <option value="fr">Français (French)</option>
           <option value="es">Español (Spanish)</option>
+          <option value="zh">中文（简体）(Chinese)</option>
+          <option value="pt">Português (Brasil) (Portuguese)</option>
         </select>
-        <span class="ui-lang-hint">Affects popup &amp; options. Doesn't change the gog.com translations toggle.</span>
+        <span class="ui-lang-hint">Affects the popup, options, dashboard and setup. Doesn't change the gog.com translations toggle.</span>
       </div>
     </section>
 
@@ -334,6 +330,7 @@
         <button id="importTagsCsv" class="ghost">Tags ← CSV</button>
         <input type="file" id="importTagsCsvFile" accept=".csv,text/csv" hidden />
         <button id="clearHistory" class="danger">Clear price history</button>
+        <button id="clearOldHistory" class="danger">Clear history not seen in a year</button>
         <button id="clearTags" class="danger">Clear tags &amp; notes</button>
         <button id="clearAll" class="danger">Reset everything</button>
       </div>
@@ -414,7 +411,7 @@
           <span class="dev-toggle-title">Backups to keep</span>
           <span class="dev-toggle-sub">Older ones are deleted from the folder. 1–60.</span>
         </div>
-        <input type="number" id="backupKeep" min="1" max="60" step="1" class="dev-num" disabled />
+        <input type="number" id="backupKeep" aria-label="Backups to keep" min="1" max="60" step="1" class="dev-num" disabled />
       </div>
       <div class="sync-conflicts" id="syncConflicts" hidden></div>
       <div class="card-actions wrap">
@@ -483,7 +480,7 @@
             Notify for <em>any</em> wishlisted game that's dropped off its own tracked peak
             price — no need to set a threshold on each game's page individually.
             Only covers wishlist items you've visited at least once (that's what builds
-            the price history to compare against). Requires desktop notifications above.
+            the price history to compare against). Requires desktop notifications or a webhook to be switched on.
           </span>
         </span>
       </label>
@@ -496,7 +493,7 @@
           </span>
         </div>
         <div class="dev-num-suffixed">
-          <input type="number" id="wishlistAlertPercent" min="1" max="90" step="1" class="dev-num" />
+          <input type="number" id="wishlistAlertPercent" aria-label="Wishlist alert threshold" min="1" max="90" step="1" class="dev-num" />
           <span class="dev-num-suffix">%</span>
         </div>
       </div>
@@ -509,7 +506,7 @@
             Range 10–500. Higher = richer sparkline, more storage usage.
           </span>
         </div>
-        <input type="number" id="historyMaxEntries" min="10" max="500" step="10" class="dev-num" />
+        <input type="number" id="historyMaxEntries" aria-label="Price history depth" min="10" max="500" step="10" class="dev-num" />
       </div>
 
       <div class="dev-row">
@@ -523,15 +520,8 @@
           </span>
         </div>
         <div class="dev-num-suffixed">
-          <input type="number" id="monthlyBudgetAmount" min="0" step="1" class="dev-num" />
-          <select id="monthlyBudgetCurrency" class="dev-select">
-            <option value="ILS">₪ ILS</option>
-            <option value="EUR">€ EUR</option>
-            <option value="GBP">£ GBP</option>
-            <option value="RUB">₽ RUB</option>
-            <option value="PLN">zł PLN</option>
-            <option value="USD">$ USD</option>
-          </select>
+          <input type="number" id="monthlyBudgetAmount" aria-label="Monthly spending budget" min="0" step="1" class="dev-num" />
+          <select id="monthlyBudgetCurrency" aria-label="Monthly spending budget" class="dev-select"></select>
         </div>
       </div>
     </section>
@@ -546,8 +536,8 @@
       </p>
       <div class="support-btn-row">
         <a class="support-btn" href="https://ko-fi.com/idanlights" target="_blank" rel="noopener">☕ Ko-fi</a>
-        <a class="support-btn" href="https://buymeacoffee.com/MrIdan" target="_blank" rel="noopener">🧡 Buy Me a Coffee</a>
-        <a class="support-btn" href="https://www.patreon.com/c/IdanLights" target="_blank" rel="noopener">💜 Patreon</a>
+        <a class="support-btn" href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener">🧡 Buy Me a Coffee</a>
+        <a class="support-btn" href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener">💜 Patreon</a>
       </div>
     </section>
 
@@ -560,7 +550,7 @@
       </p>
       <ul class="bullet">
         <li><strong>www.gog.com</strong> — the pages you browse, and the public mods list once a day.</li>
-        <li><strong>api.frankfurter.app</strong> — USD→EUR/ILS/GBP/PLN/RUB exchange rates (no key, no tracking).</li>
+        <li><strong>api.frankfurter.dev</strong> — USD→EUR/ILS/GBP/PLN/RUB/BRL/AUD/CAD/CHF/SEK/NOK/DKK/CZK/HUF/RON/TRY/CNY/JPY/MXN/ZAR/NZD/SGD/THB/IDR exchange rates (no key, no tracking).</li>
         <li><strong>www.cheapshark.com</strong> — the optional price-comparison table on a game page (only the game's title is sent).</li>
         <li><strong>api.gog.com</strong> — GOG's own product API, asked once per game page which games a pack contains (only its numeric id is sent). Switch it off under Catalog, wishlist &amp; library.</li>
         <li><strong>catalog.gog.com</strong> — GOG's own catalog API, used only if you turn on endless scrolling, to fetch the next page of the list you're already looking at.</li>
@@ -601,7 +591,13 @@
   <script src="../lib/i18n-pages-common.js"></script>
   <script src="../lib/i18n-pages-options.js"></script>
   <script src="../lib/i18n-pages-options-messages.js"></script>
+  <script src="../lib/i18n-lang-zh.js"></script>
+  <script src="../lib/i18n-lang-pt.js"></script>
+  <script src="../lib/i18n-lang-zh-options.js"></script>
+  <script src="../lib/i18n-lang-pt-options.js"></script>
   <script src="../lib/storage.js"></script>
+  <script src="../lib/validate.js"></script>
+  <script src="../lib/attachments.js"></script>
   <script src="../lib/net.js"></script>
   <script src="../lib/privacy-view.js"></script>
   <script src="../lib/migrations.js"></script>

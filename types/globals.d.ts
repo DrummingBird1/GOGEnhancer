@@ -74,6 +74,7 @@ interface GogPlusChangelogApi {
 }
 
 interface GogPlusI18nApi {
+  addLanguage(code: string, name: string, dict: Record<string, string>): void;
   apply(lang: string): void;
   t(key: string, lang?: string): string;
 }
@@ -89,6 +90,9 @@ interface GogPlusPageI18nApi {
   strings(root: Node): string[];
   rows(): string[][];
   pluralIndex(n: number, lang: string): number;
+  translateTree(root: Node, lang: string): void;
+  addPack(lang: string, pairs: string[][]): void;
+  languages(): string[];
 }
 
 interface GogPlusGameStatusEntry {
@@ -221,20 +225,24 @@ declare global {
 declare global {
   interface Window {
     GOG_PLUS_DEFAULTS?: GogPlusSettings;
+    GOG_PLUS_CURRENCIES?: any;
     GOG_PLUS_SETTINGS_VERSION?: number;
     GOGPlusStorage?: GogPlusStorageApi;
     GOGPlusStorageKeys?: GogPlusStorageKeysApi;
     GOGPlusMigrations?: GogPlusMigrationsApi;
     GOGPlusDomSafety?: GogPlusDomSafetyApi;
+    GOGPlusValidate?: any;
     GOGPlusCurrencyFormat?: GogPlusCurrencyFormatApi;
     GOGPlusGenres?: GogPlusGenresApi;
     GOGPlusChangelog?: GogPlusChangelogApi;
     GOGPlusI18n?: GogPlusI18nApi;
     GOGPlusPageI18n?: GogPlusPageI18nApi;
+    GOGPlusUiI18n?: { init(): void; tx(text: string): string; _flush(): void };
     GOGPlusGameStatus?: GogPlusGameStatusApi;
   }
   // eslint-disable-next-line no-var
   var GOG_PLUS_DEFAULTS: GogPlusSettings | undefined;
+  var GOG_PLUS_CURRENCIES: any;
   // eslint-disable-next-line no-var
   var GOG_PLUS_SETTINGS_VERSION: number | undefined;
   // eslint-disable-next-line no-var

@@ -14,8 +14,8 @@
   function priceInUsdFromText(txt) {
     const sym = state.pageCurrency.symbol;
     if (!sym || !txt) return null;
-    const escSym = sym.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const matches = txt.match(new RegExp(`${escSym}\\s?[\\d.,]+|\\d[\\d.,]*\\s?${escSym}`, "g"));
+    const group = window.GOGPlusCurrency.symbolGroup(state.pageCurrency.code);
+    const matches = txt.match(new RegExp(`${group}\\s?[\\d.,]+|\\d[\\d.,]*\\s?${group}`, "gu"));
     if (!matches?.length) return null;
     const native = window.GOGPlusCurrency.parsePrice(
       matches[matches.length - 1],
@@ -41,16 +41,41 @@
     return v;
   }
 
+  /** What a converted element shows, without the note the extension added to it. */
+  function plainText(/** @type {Element} */ host) {
+    const clone = /** @type {Element} */ (host.cloneNode(true));
+    clone.querySelectorAll(".gog-plus-conv-note").forEach((n) => n.remove());
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  /**
+   * The site can change a price in place (a discount applied, another region):
+   * a note computed from the old text would stay next to the new one. Drop it
+   * so the pass below converts the new text.
+   */
+  function dropStaleNotes(/** @type {ParentNode} */ root) {
+    for (const host of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll(".gog-plus-converted"))) {
+      if (host.dataset.gpSrc === undefined || host.dataset.gpSrc === plainText(host)) continue;
+      host.querySelectorAll(":scope > .gog-plus-conv-note").forEach((n) => n.remove());
+      host.classList.remove("gog-plus-converted");
+      delete host.dataset.gpSrc;
+    }
+  }
+
   function applyCurrencyConversion(root = document) {
     if (!state.settings.currencyConverter || state.settings.targetCurrency === "none") return;
     if (state.pageCurrency.code === state.settings.targetCurrency) return; // already in target
+    dropStaleNotes(root);
 
     const srcSym = state.pageCurrency.symbol;
     if (!srcSym) return;
-    const escSym = srcSym.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const symRe = new RegExp(`${escSym}\\s?\\d|\\d\\s?${escSym}`);
+    const group = window.GOGPlusCurrency.symbolGroup(state.pageCurrency.code);
+    const symRe = new RegExp(`${group}[\\s\\u00a0]?\\d|\\d[\\s\\u00a0]?${group}`, "u");
+    // "1 097,99": groups of three separated by a space / non-breaking space are one number.
+    const NUM = "\\d[\\d.,]*(?:[\\s\\u00a0\\u202f]\\d{3}(?:[.,]\\d+)?)*";
     const priceOnlyRe = new RegExp(
-      `^\\s*(?:${escSym}\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?${escSym})\\s*$`
+      `^\\s*(?:${group}[\\s\\u00a0]?${NUM}|${NUM}[\\s\\u00a0]?${group})\\s*$`,
+      "u"
     );
 
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -92,6 +117,17 @@
       const note = document.createElement("span");
       note.className = "gog-plus-conv-note";
       note.textContent = ` ≈ ${formatPrice(value, state.settings.targetCurrency)}`;
+      // Click the converted amount to copy it (e.g. for a spreadsheet). The click
+      // is swallowed so it doesn't also open the game tile it sits inside.
+      const copyText = formatPrice(value, state.settings.targetCurrency);
+      note.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        navigator.clipboard?.writeText(copyText).then(
+          () => window.GOGPlusToasts?.show(`Copied ${copyText}`),
+          () => window.GOGPlusToasts?.show("Couldn't reach the clipboard", { variant: "muted" })
+        );
+      });
       if (state.settings.taxEstimator && state.settings.vatPercent > 0) {
         note.classList.add("gog-plus-with-tax");
       }
@@ -112,7 +148,7 @@
             }</span>`
           : "";
         note.dataset.gogPlusTip = `
-          <strong>Conversion details</strong><br>
+          <strong>Conversion details</strong> <small>· click to copy</small><br>
           ${formatPrice(price, state.pageCurrency.code)} ${state.pageCurrency.code} → ${formatPrice(
             value,
             state.settings.targetCurrency
@@ -125,6 +161,7 @@
         )} (rate ${info.label}${info.stale ? ", may be stale" : ""})`;
       }
       host.classList.add("gog-plus-converted");
+      /** @type {HTMLElement} */ (host).dataset.gpSrc = plainText(host);
       host.appendChild(note);
       converted++;
     };

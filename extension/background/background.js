@@ -3,7 +3,7 @@
  *
  * Responsibilities:
  *   - Run settings migration on install/update
- *   - Periodically fetch live FX rates from frankfurter.app
+ *   - Periodically fetch live FX rates from frankfurter.dev
  *   - Periodically scrape /mods page for the list of moddable games
  *   - Periodically check wishlist for items on sale → toolbar badge
  *   - Deliver notifications under the user's rules (quiet hours, one-a-day
@@ -15,6 +15,7 @@
 import "../lib/browser-compat.js";
 import "../lib/defaults.js";
 import "../lib/storage.js";
+import "../lib/validate.js";
 import "../lib/net.js";
 import "../lib/migrations.js";
 import "../lib/purchases.js";
@@ -54,17 +55,59 @@ async function ensureDefaults() {
 const FX_ALARM = "gog-plus-fx";
 const FX_INTERVAL_MIN = 12 * 60;
 
+/**
+ * Rates come from Frankfurter. v2 ("/v2/rates") is the current API and also
+ * carries RUB; the old v1 endpoint is deprecated, so it is only the fallback.
+ * @param {any} data
+ * @returns {Record<string, number>}
+ */
+function parseFxResponse(data) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  if (Array.isArray(data)) {
+    // v2: [{ base, quote, rate }]
+    for (const row of data) {
+      if (row && typeof row.quote === "string" && typeof row.rate === "number" && row.rate > 0) out[row.quote] = row.rate;
+    }
+  } else if (data && data.rates && typeof data.rates === "object") {
+    // v1: { rates: { ILS: 3.1 } }
+    for (const [k, v] of Object.entries(data.rates)) if (typeof v === "number" && v > 0) out[k] = v;
+  }
+  return out;
+}
+
+/** Currencies with a live rate: the shared table (lib/defaults.js). */
+const RATE_CODES = self.GOG_PLUS_CURRENCIES.RATE_CODES;
+/** @param {string} code the symbol GOG prints for it, or the code itself */
+const symOf = (code) => self.GOG_PLUS_CURRENCIES.find(code)?.symbol || code;
+
+const FX_URLS = [
+  `https://api.frankfurter.dev/v2/rates?base=USD&quotes=${RATE_CODES.join(",")}`,
+  // the old endpoint has no rouble
+  `https://api.frankfurter.dev/v1/latest?from=USD&to=${RATE_CODES.filter((c) => c !== "RUB").join(",")}`,
+];
+
 async function fetchLiveRates() {
   try {
-    const url = "https://api.frankfurter.app/latest?from=USD&to=ILS,EUR,GBP,PLN";
-    const res = await self.GOGPlusNet.request("fx", url, { method: "GET" });
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    const data = await res.json();
-    if (!data || !data.rates) throw new Error("no rates");
+    /** @type {Record<string, number>} */
+    let fresh = {};
+    let lastErr = "no rates";
+    for (const url of FX_URLS) {
+      try {
+        const res = await self.GOGPlusNet.request("fx", url, { method: "GET" });
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        fresh = parseFxResponse(await res.json());
+        if (Object.keys(fresh).length) break;
+        lastErr = "no rates";
+      } catch (e) {
+        lastErr = String(/** @type {any} */ (e)?.message || e);
+      }
+    }
+    if (!Object.keys(fresh).length) throw new Error(lastErr);
 
     const next = {};
-    ["ILS", "EUR", "GBP", "PLN", "RUB"].forEach((c) => {
-      if (typeof data.rates[c] === "number") next[c] = data.rates[c];
+    RATE_CODES.forEach((c) => {
+      if (typeof fresh[c] === "number") next[c] = fresh[c];
     });
 
     const { rates: prior } = await self.GOGPlusStorage.get({ rates: DEFAULTS.rates });
@@ -127,6 +170,8 @@ const THEME_BADGE_COLORS = {
   classic: "#8a2be2",
   crt: "#00ff66",
   sunset: "#ff7a00",
+  amoled: "#b388ff",
+  amber: "#ffb000",
   light: "#8a2be2",
 };
 
@@ -221,11 +266,14 @@ async function fireNotification(id, title, message, contextMessage) {
  * if they enabled one, gets the same text the desktop notification shows. */
 
 const NOTIFY_KEYS = [
+  "targetCurrency",
+  "rates",
   "desktopNotifications",
   "webhookEnabled",
   "webhookUrl",
   "notifyMode",
   "quietHours",
+  "quietDays",
   "notifyMinDiscount",
   "notifyMaxPrice",
   "notifyOnlyAtLow",
@@ -275,6 +323,28 @@ async function deliver(s, id, title, message, context) {
 }
 
 /**
+ * The "only prices up to" setting is written in the user's target currency, so
+ * an item priced in another one is converted before it is compared. Without a
+ * usable rate the item is left as is, and the price filter is skipped for it
+ * rather than comparing numbers of different currencies.
+ * @param {any} item
+ * @param {{ targetCurrency?: string, rates?: Record<string, number> }} s
+ */
+function inTargetCurrency(item, s) {
+  if (item.price === undefined || !item.currency) return item;
+  const target = s.targetCurrency && s.targetCurrency !== "none" ? s.targetCurrency : item.currency;
+  if (item.currency === target) return item;
+  const rates = s.rates || {};
+  const from = item.currency === "USD" ? 1 : rates[item.currency];
+  const to = target === "USD" ? 1 : rates[target];
+  if (!from || !to) {
+    const { price: _drop, ...rest } = item;
+    return rest;
+  }
+  return { ...item, price: (item.price / from) * to, currency: target };
+}
+
+/**
  * Routes a notification through the user's rules.
  * @param {{ id: string, kind: string, title: string, message: string, context?: string,
  *   dropPct?: number, price?: number, currency?: string, atLow?: boolean }} item
@@ -284,7 +354,7 @@ async function emit(item) {
   const Policy = self.GOGPlusNotifyPolicy;
   const s = await self.GOGPlusStorage.get(NOTIFY_KEYS);
   if (!wantsNotifications(s)) return false;
-  if (!Policy.passesThresholds(item, s)) return false;
+  if (!Policy.passesThresholds(inTargetCurrency(item, s), s)) return false;
   if (Policy.deliveryFor(new Date(), s) === "queue") {
     await self.GOGPlusStorage.set({
       notifyQueue: Policy.enqueue(s.notifyQueue || [], { ...item, t: Date.now() }),
@@ -309,7 +379,13 @@ async function flushQueue({ force = false } = {}) {
     await self.GOGPlusStorage.set({ notifyQueue: [] });
     return;
   }
-  if (!force && s.notifyMode === "daily") return;
+  if (!force && s.notifyMode === "daily") {
+    // The daily job is the normal release. If it ran during quiet hours it
+    // released nothing, and without this the queue would wait for the next
+    // day's run: release it as soon as quiet hours end and it is a day old.
+    const oldest = Math.min(...queue.map((q) => q.t || Date.now()));
+    if (Date.now() - oldest < 20 * 3600 * 1000) return;
+  }
   if (!Policy.shouldFlush(new Date(), s, queue.length)) return;
   const sum = Policy.summarize(queue);
   if (!sum) return;
@@ -406,7 +482,7 @@ async function checkPriceAlerts() {
     if (notifLog[key]) continue;
 
     const sym =
-      ({ USD: "$", EUR: "€", ILS: "₪", GBP: "£", PLN: "zł", RUB: "₽" })[alert.currency] ||
+      symOf(alert.currency) ||
       alert.currency;
     const sameCur = hist.filter((e) => e.c === latest.c).map((e) => e.p);
     const peak = Math.max(...sameCur);
@@ -479,7 +555,7 @@ async function checkWishlistWideAlerts() {
     if (notifLog[key]) continue;
 
     const sym =
-      ({ USD: "$", EUR: "€", ILS: "₪", GBP: "£", PLN: "zł", RUB: "₽" })[latest.c] || latest.c;
+      symOf(latest.c) || latest.c;
     const low = Math.min(...hist.filter((e) => e.c === latest.c).map((e) => e.p));
     const outcome = await emit({
       id: key,
@@ -530,7 +606,7 @@ async function checkTagAlerts() {
     const key = `tagAlert:${hit.slug}:${hit.tag}:${hit.threshold}`;
     if (notifLog[key]) continue;
     const sym =
-      ({ USD: "$", EUR: "€", ILS: "₪", GBP: "£", PLN: "zł", RUB: "₽" })[hit.currency] || hit.currency;
+      symOf(hit.currency) || hit.currency;
     const hist = priceHistory[hit.slug] || [];
     const latest = hist[hist.length - 1];
     const low = Math.min(...hist.filter((e) => e.c === latest?.c).map((e) => e.p));
@@ -751,32 +827,37 @@ async function maybeNotifyWishlistJump(prevCount, newCount) {
 
 /* ---------------- lifecycle ---------------- */
 
+/**
+ * Every scheduled job. Alarms are not guaranteed to survive a browser restart
+ * or an update, and they were only ever created on install: a job could stop
+ * for good. This list is checked on every worker start, creating only what is
+ * missing (so a normal start does not reset anyone's schedule).
+ */
+const ALARM_DEFS = [
+  [FX_ALARM, FX_INTERVAL_MIN, 5000],
+  [MODS_ALARM, MODS_INTERVAL_MIN, 30000],
+  [WL_ALARM, WL_INTERVAL_MIN, 60000],
+  [DAILY_ALARM, DAILY_INTERVAL_MIN, 90000],
+  [DIGEST_ALARM, DIGEST_INTERVAL_MIN, 120000],
+  [FLUSH_ALARM, FLUSH_INTERVAL_MIN, 150000],
+  [AUTOSYNC_ALARM, AUTOSYNC_INTERVAL_MIN, 180000],
+];
+
+async function ensureAlarms() {
+  for (const [name, periodInMinutes, delay] of ALARM_DEFS) {
+    try {
+      const existing = await chrome.alarms.get(name);
+      if (!existing) chrome.alarms.create(name, { periodInMinutes, when: Date.now() + delay });
+    } catch (e) {
+      console.warn("[GOG+ bg] could not check alarm", name, e);
+    }
+  }
+}
+
 chrome.runtime.onInstalled.addListener(async (details) => {
   await self.GOGPlusMigrations.run();
   await ensureDefaults();
-
-  chrome.alarms.create(FX_ALARM, {
-    periodInMinutes: FX_INTERVAL_MIN,
-    when: Date.now() + 5000,
-  });
-  chrome.alarms.create(MODS_ALARM, {
-    periodInMinutes: MODS_INTERVAL_MIN,
-    when: Date.now() + 30000,
-  });
-  chrome.alarms.create(WL_ALARM, {
-    periodInMinutes: WL_INTERVAL_MIN,
-    when: Date.now() + 60000,
-  });
-  chrome.alarms.create(DAILY_ALARM, {
-    periodInMinutes: DAILY_INTERVAL_MIN,
-    when: Date.now() + 90000,
-  });
-  chrome.alarms.create(DIGEST_ALARM, {
-    periodInMinutes: DIGEST_INTERVAL_MIN,
-    when: Date.now() + 120000,
-  });
-  chrome.alarms.create(FLUSH_ALARM, { periodInMinutes: FLUSH_INTERVAL_MIN, when: Date.now() + 150000 });
-  chrome.alarms.create(AUTOSYNC_ALARM, { periodInMinutes: AUTOSYNC_INTERVAL_MIN, when: Date.now() + 180000 });
+  await ensureAlarms();
 
   if (details.reason === "install") {
     chrome.tabs.create({
@@ -789,13 +870,22 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     if (major < 4 && tourSeen !== "4") {
       await self.GOGPlusStorage.set({ tourSeen: "4" });
       chrome.tabs.create({ url: chrome.runtime.getURL("tour/tour.html") });
+    } else if (details.previousVersion && details.previousVersion !== chrome.runtime.getManifest().version) {
+      // Every other update: one tab that says what changed, so nobody wonders whether it happened.
+      const from = encodeURIComponent(details.previousVersion);
+      chrome.tabs.create({ url: chrome.runtime.getURL(`tour/whatsnew.html?from=${from}`) });
     }
   }
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await ensureDefaults();
+  await ensureAlarms();
 });
+
+// A worker that was stopped and restarted by the browser (neither an install
+// nor a browser start) also gets here: make sure nothing is missing.
+ensureAlarms();
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === FX_ALARM) fetchLiveRates();
@@ -890,7 +980,9 @@ let statusStampQueue = Promise.resolve();
 async function stampStatusDates(oldValue, newValue) {
   const o = oldValue || {};
   const n = newValue || {};
-  const today = new Date().toISOString().slice(0, 10);
+  // The user's calendar day (a game finished at 01:30 on the 1st belongs to the new month).
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const { statusDates = {} } = await self.GOGPlusStorage.get({ statusDates: {} });
   const next = { ...statusDates };
   let changed = false;
@@ -938,7 +1030,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 if (chrome.omnibox) {
   chrome.omnibox.setDefaultSuggestion({
-    description: "Search your GOG Enhancer library — a game name, tag:rpg or status:backlog",
+    description: "Search your GOG Enhancer library — a game name, tag:rpg, status:backlog, year:2015, owned:yes",
   });
 
   chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
@@ -949,6 +1041,8 @@ if (chrome.omnibox) {
       "purchaseLog",
       "wishlistSlugs",
       "priceHistory",
+      "ownedSlugs",
+      "gameFacts",
     ]);
     const { searchLibrary, suggestionFor } = self.GOGPlusLibrarySearch;
     suggest(searchLibrary(data, text).map(suggestionFor));

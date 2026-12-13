@@ -45,7 +45,7 @@
     <h1>Privacy Policy</h1>
     <div class="policy-meta">
       <span>Last updated: October 3, 2026</span>
-      <span>Extension version: 2.4.1+</span>
+      <span>Extension version: 4.5.1+</span>
       <span><a href="https://github.com/DrummingBird1/GOGEnhancer/issues" target="_blank" rel="noopener" style="color:var(--accent-cyan)">Contact / file an issue</a></span>
     </div>
     <p class="policy-lede">
@@ -71,7 +71,7 @@
       show ads, and does not share your data with anyone. It makes a small, fixed set of
       network requests, all to public unauthenticated endpoints, none of which
       transmit information about <strong>you</strong>:
-      (a) currency exchange rates from <code>api.frankfurter.app</code>,
+      (a) currency exchange rates from <code>api.frankfurter.dev</code>,
       (b) a periodic read of the public GOG mods page at <code>gog.com/en/mods</code>, and
       (c), if you leave the "Price comparison table" feature on, a per-game
       title search against <code>cheapshark.com</code>'s public deals API when
@@ -102,7 +102,7 @@
           <tr><td>Your feature toggles (which UI pieces are on, including the refund timer and desktop notifications switches)</td><td><code>chrome.storage.sync</code></td><td>So your preferences survive across devices if you are signed into Chrome with sync enabled</td></tr>
           <tr><td>Your currency choice, VAT rate, region preset, and selected theme</td><td><code>chrome.storage.sync</code></td><td>Same — small preferences that should travel with you</td></tr>
           <tr><td>Tags, per-tag colors, your custom tag ordering, and notes you add to games</td><td><code>chrome.storage.local</code></td><td>Personal organization on the GOG store</td></tr>
-          <tr><td>Price snapshots from game pages you visit</td><td><code>chrome.storage.local</code></td><td>Personal price-history charts (up to 100 snapshots per game; duplicates of the same price are collapsed)</td></tr>
+          <tr><td>Price snapshots from game pages you visit</td><td><code>chrome.storage.local</code></td><td>Personal price-history charts (100 snapshots per game by default, adjustable from 10 to 500; duplicates of the same price are collapsed; if the total grows past about 2 MB, the games updated least recently are dropped first)</td></tr>
           <tr><td>Manual purchase dates you enter for the refund-window timer</td><td><code>chrome.storage.local</code></td><td>Local-only countdown of GOG's 30-day refund window</td></tr>
           <tr><td>Dedup log for desktop notifications you've already received</td><td><code>chrome.storage.local</code></td><td>So we don't fire the same alert twice</td></tr>
           <tr><td>Cached list of moddable games</td><td><code>chrome.storage.local</code></td><td>To show the "★ MOD" badge without re-fetching constantly</td></tr>
@@ -123,7 +123,7 @@
           <tr><td>A short list of features that failed on a gog.com page: the feature's name, an error message, the page path without its query, how often and when — at most 40 entries</td><td><code>chrome.storage.local</code></td><td>So the popup can tell you something stopped working after a site change and offer a report you copy or open on GitHub. The report has no web addresses or personal data and is never sent by the extension: "Report on GitHub" only opens a page with it filled in, and you decide whether to submit it</td></tr>
           <tr><td>The days you looked at gog.com in a row (last day, current run, best run), and which monthly challenges you completed</td><td><code>chrome.storage.local</code></td><td>Only for the streak, the monthly challenges and the achievements in the tag dashboard — local progress, never sent anywhere</td></tr>
           <tr><td>Your computer description if you choose to type one (operating system, processor, graphics card)</td><td><code>chrome.storage.local</code></td><td>Compared as plain text with a game's requirements; never read from your machine automatically and never sent anywhere</td></tr>
-          <tr><td>Notification rules (quiet hours, a one-summary-a-day mode, thresholds, season radar), notifications held back until their time, and display preferences (calm mode, plain look, palette, text size, panel order and fold state, profiles, the tour-seen flag)</td><td><code>chrome.storage.sync</code> / <code>chrome.storage.local</code></td><td>So the extension behaves the way you asked and notifications arrive when you wanted them</td></tr>
+          <tr><td>Notification rules (quiet hours and quiet weekdays, a one-summary-a-day mode, thresholds, season radar), notifications held back until their time, and display preferences (calm mode, plain look, palette, text size, panel order and fold state, profiles, the tour-seen flag)</td><td><code>chrome.storage.sync</code> / <code>chrome.storage.local</code></td><td>So the extension behaves the way you asked and notifications arrive when you wanted them</td></tr>
           <tr><td>The address of your own webhook, and whether it is switched on</td><td><code>chrome.storage.local</code></td><td>Only if you set one up (3.7). It is a secret: it is <strong>never</strong> written to a backup, an export or the sync file, and is ignored if found in one</td></tr>
           <tr><td>Which conflicts the last folder sync had to resolve, the timestamps it compared them to, and whether auto-sync and dated backups are switched on</td><td><code>chrome.storage.local</code></td><td>So the options page can tell you what was overwritten. Per-browser: never exported or synced</td></tr>
         </tbody>
@@ -191,12 +191,12 @@
       webhook (3.7).
     </p>
 
-    <h3>3.1 api.frankfurter.app — currency exchange rates</h3>
+    <h3>3.1 api.frankfurter.dev — currency exchange rates</h3>
     <ul>
-      <li><strong>What is sent:</strong> A simple <code>GET https://api.frankfurter.app/latest?from=USD&amp;to=ILS,EUR,GBP,PLN</code>. No headers identifying you, no cookies, no referrer linking back to you, no User-Agent uniqueness.</li>
+      <li><strong>What is sent:</strong> A simple <code>GET https://api.frankfurter.dev/v2/rates?base=USD&amp;quotes=ILS,EUR,GBP,PLN,RUB,BRL,AUD,CAD,CHF,SEK,NOK,DKK,CZK,HUF,RON,TRY,CNY,JPY,MXN,ZAR,NZD,SGD,THB,IDR</code>. No headers identifying you, no cookies, no referrer linking back to you, no User-Agent uniqueness.</li>
       <li><strong>What is received:</strong> A small JSON object with the day's published exchange rates from the European Central Bank.</li>
-      <li><strong>Frequency:</strong> Once every 12 hours, plus once when you press "Refresh rates" manually.</li>
-      <li><strong>Why frankfurter.app:</strong> They are a public, unauthenticated, ad-free, ECB-backed rate service that requires no API key. Their privacy policy is at <a href="https://www.frankfurter.app/" target="_blank" rel="noopener">frankfurter.app</a>.</li>
+      <li><strong>Frequency:</strong> Once every 12 hours, plus once when you press the refresh button (the popup's "↻ rates" or "Refresh now" in Advanced Options).</li>
+      <li><strong>Why frankfurter.dev:</strong> They are a public, unauthenticated, ad-free, ECB-backed rate service that requires no API key. Their privacy policy is at <a href="https://frankfurter.dev/" target="_blank" rel="noopener">frankfurter.dev</a>.</li>
       <li><strong>What this could reveal:</strong> Your IP address (as with any HTTP request from a browser). The service has no way to associate that IP with your identity, your GOG account, or any of your data inside this extension.</li>
     </ul>
 
@@ -204,7 +204,7 @@
     <ul>
       <li><strong>What is sent:</strong> A standard <code>GET https://www.gog.com/en/mods</code> with <code>credentials: "omit"</code> (no cookies). This is the same request anyone gets when visiting that public page.</li>
       <li><strong>What is received:</strong> The HTML of the public mods catalog page, which we parse to extract game slugs.</li>
-      <li><strong>Frequency:</strong> Once every 24 hours, plus when you press "Refresh mods" manually in Advanced Settings.</li>
+      <li><strong>Frequency:</strong> Once every 24 hours, plus when you press the mods list's "force run" in Advanced Options.</li>
       <li><strong>Why:</strong> To keep the list of "★ MOD" badges accurate without your having to visit /mods yourself.</li>
       <li><strong>What this could reveal:</strong> That you visited a public page. GOG cannot tie this request to your account because we explicitly omit your cookies.</li>
     </ul>
@@ -234,7 +234,7 @@
     <ul>
       <li><strong>What happens:</strong> Only when you press "Sync now" on the options page, the extension reads <code>gog-enhancer-sync.json</code> from the folder you picked, merges it with your local data, and writes back whichever side changed. Folder access is granted by you through the browser's own folder picker, one folder at a time, and can be revoked in the browser or by pressing "Stop syncing".</li>
       <li><strong>Why it's not a network request:</strong> Everything happens against files on your own disk. If your folder is synced by a cloud client, that client — not this extension — does the uploading.</li>
-      <li><strong>Automatic runs (since v4):</strong> if you switch on "Sync automatically", the same read-merge-write also runs when you open the tag dashboard and every 30 minutes in the background, and "Keep dated backups" additionally writes timestamped copies into the same folder (keeping the number you choose). The background run cannot show a permission prompt or ask for a passphrase, so it simply does nothing when either is needed.</li>
+      <li><strong>Automatic runs (since v4):</strong> if you switch on "Sync automatically", the same read-merge-write also runs when you open the tag dashboard and every 30 minutes in the background, and "Keep dated backups" additionally writes timestamped copies into the same folder (at most once a day, when you open the tag dashboard — not by the background timer) (keeping the number you choose). The background run cannot show a permission prompt or ask for a passphrase, so it simply does nothing when either is needed.</li>
     </ul>
 
     <h3>3.7 Your own webhook — optional, off by default, requires your approval</h3>
@@ -252,6 +252,7 @@
       <li><strong>catalog.gog.com — endless scrolling.</strong> <code>GET https://catalog.gog.com/v1/catalog?…</code> with the same filter and sort parameters the catalog page you are looking at already uses, plus a page number — only while "Endless scrolling" is on (off by default), once each time you scroll to the end of the list. It continues the list you are already viewing and appends nothing it cannot match to it.</li>
       <li><strong>What this could reveal:</strong> your IP address and the product id or catalog filters of pages you are already viewing, to GOG — the company whose site you are on, not a new third party.</li>
       <li><strong>Frequency and visibility:</strong> only as described; each request appears in the list under Advanced Options → Privacy &amp; transparency.</li>
+      <li><strong>Cover images.</strong> The insights panel samples a game's cover colour, and appended endless-scrolling cards show covers, by loading the same image address the page itself shows. The extension loads such an image only if it is an <code>https</code> address on GOG's own domains (<code>gog.com</code>, <code>gog-statics.com</code>); any other address is ignored. These are image loads by the browser, not requests of the extension's own, so they are not in the request list.</li>
     </ul>
 
     <h2 id="permissions">4. Permissions we request and why</h2>
@@ -262,12 +263,9 @@
         </thead>
         <tbody>
           <tr><td><code>storage</code></td><td>To save your settings, tags, notes, and price history on your device</td></tr>
-          <tr><td><code>activeTab</code></td><td>When you click the toolbar icon, this lets the popup reload the active tab if you press the "Reload tab" button</td></tr>
-          <tr><td><code>alarms</code></td><td>To schedule four periodic background jobs: exchange-rate refresh (12h), mods-catalog refresh (24h), wishlist sale-count badge update (6h), and a once-daily local check for refund windows about to close</td></tr>
-          <tr><td><code>notifications</code></td><td><strong>Opt-in only.</strong> When you enable "Desktop notifications" in Advanced Options, the extension can show a system notification when a refund window has 1–2 days left or when new wishlist items go on sale. Uses <code>chrome.notifications</code>, local to the browser — nothing is transmitted off-device. Off by default.</td></tr>
+          <tr><td><code>alarms</code></td><td>To schedule seven periodic background jobs: exchange-rate refresh (12h), mods-catalog refresh (24h), wishlist sale-count badge update (6h), a once-daily local check for refund windows and price alerts, the weekly digest, releasing held-back notifications (hourly) and the optional folder auto-sync (30 min). Only the first two make a network request</td></tr>
+          <tr><td><code>notifications</code></td><td><strong>Opt-in only.</strong> When you enable "Desktop notifications" in Advanced Options, the extension can show a system notification when a refund window has 1–2 days left, when a price alert or a per-tag alert fires, when wishlisted games go on sale, when a sale you follow is about to end, and as a weekly digest. Uses <code>chrome.notifications</code>, local to the browser — nothing is transmitted off-device. Off by default.</td></tr>
           <tr><td>Host permission for <code>https://www.gog.com/*</code></td><td>To run the content script on GOG pages and to fetch the public /en/mods page in the background</td></tr>
-          <tr><td>Host permission for <code>https://api.frankfurter.app/*</code></td><td>To fetch currency exchange rates</td></tr>
-          <tr><td>Host permission for <code>https://www.cheapshark.com/*</code></td><td>To fetch the cross-store price comparison table shown on game pages (opt-out toggle in the popup)</td></tr>
           <tr><td>Optional host permission for <code>https://*/*</code></td><td><strong>Optional and never granted at install.</strong> Declared as <code>optional_host_permissions</code> so that, <em>only if you enter your own webhook address</em>, the browser can ask you to allow that single origin. Without it nothing can be sent anywhere new.</td></tr>
         </tbody>
       </table>
@@ -349,8 +347,8 @@
       <a href="privacy.html">Privacy Policy</a>
       <a href="https://github.com/DrummingBird1/GOGEnhancer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       <a href="https://ko-fi.com/idanlights" target="_blank" rel="noopener">Ko-fi</a>
-      <a href="https://buymeacoffee.com/MrIdan" target="_blank" rel="noopener">Buy Me a Coffee</a>
-      <a href="https://www.patreon.com/c/IdanLights" target="_blank" rel="noopener">Patreon</a>
+      <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener">Buy Me a Coffee</a>
+      <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener">Patreon</a>
     </div>
   </div>
   <p class="disclaimer">

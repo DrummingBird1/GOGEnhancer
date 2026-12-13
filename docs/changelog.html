@@ -131,7 +131,58 @@
   <div class="cl-list wrap">
 
     <div class="cl-entry is-current">
-      <div class="cl-version-row"><span class="cl-version">v4.0.0</span><span class="cl-badge-current">Current</span></div>
+      <div class="cl-version-row"><span class="cl-version">v4.5.1</span><span class="cl-badge-current">Current</span></div>
+      <p class="cl-title">Sturdier imports and sync, a calmer insights panel, working endless scrolling, live ruble rates and two new themes.</p>
+      <h4>Fixes</h4>
+      <ul>
+        <li>💱 <strong>Exchange rates</strong> now come straight from Frankfurter's current API (<code>api.frankfurter.dev</code>, v2 with the old v1 as a fallback) instead of through a redirect, and the Russian ruble is refreshed live like the other currencies. The extension no longer declares a host permission for it.</li>
+        <li>🛡️ <strong>Imported data is checked before it is stored.</strong> A backup, a sync file or a shared tag pack is now validated — unknown items, wrong types, odd dates, currencies and colours and unsafe names are dropped, and the import says how many items it skipped. Dated backups written by the extension can now be restored with the same Import button, and per-browser items (the request list, failure list, tour flag…) stay out of them. Tooltips are rebuilt from a short allow-list, and share links are size-limited.</li>
+        <li>🔐 <strong>Encrypted backups</strong> use 600,000 key-derivation rounds (older files still open), the file records its own settings, the password is typed twice and the file is test-opened before it is offered.</li>
+        <li>🧩 <strong>The insights panel</strong> no longer sits between the title and the buy box (which it pushed far down the page), is not rebuilt while you type a note or tag, rebuilds once for a burst of changes, and asks CheapShark once per game. CheapShark matching no longer lets a sequel or spin-off replace the real game's price.</li>
+        <li>♾️ <strong>Endless scrolling</strong> skips games already on screen, starts over when you sort, filter or change page inside the catalog, ignores answers that arrive late, keeps keyboard focus, and shows the star rating on appended cards.</li>
+        <li>💲 <strong>Prices</strong>: Brazilian-real pages are no longer read as dollars, thousands separated by a space or non-breaking space (1&nbsp;097,99 zł) are read as one number, a catalog that renders late no longer gets stuck on a guessed currency, and "Only prices up to" compares in your target currency.</li>
+        <li>📈 <strong>Price history</strong> keeps the day a price was first seen, so the weekly digest and monthly challenges count real changes rather than visits; days follow your local calendar.</li>
+        <li>🔔 <strong>Notifications</strong>: "one a day" mode combined with quiet hours can no longer hold the queue indefinitely, and the background alarms are re-created if the browser lost them.</li>
+        <li>☁️ <strong>Sync</strong>: a device whose clock is far in the future can no longer win every conflict, and the first sync after upgrading from before v4 keeps both sides' tags and notes instead of choosing by text order.</li>
+        <li>🗂️ <strong>Dashboard and options</strong>: the open dashboard follows changes made elsewhere instead of overwriting them; renaming, merging or deleting a tag moves its price alert and its place in the order (merge now needs an existing tag and can be undone); "Clear tags &amp; notes" also clears note history; "Reset everything" also forgets the sync folder and revokes the webhook permission; "Choose folder" no longer stays disabled; the custom-theme picker saves once per choice; a region preset switches conversion on or off consistently; CSV exports neutralise spreadsheet formulas and open correctly in Excel, and CSV import accepts semicolons and old line endings.</li>
+        <li>🔑 <strong>Fewer permissions</strong>: the unused <code>activeTab</code> permission and the CheapShark host permission are gone (CheapShark allows cross-origin reads, so the price comparison works without it). The Patreon and Buy Me a Coffee links point to their new pages.</li>
+        <li>🪙 A price the site changes in place gets a fresh converted note instead of keeping the old one; the panel's price-history figures include the same VAT estimate as the note next to the buy button; "finished" dates and the monthly goal follow your local calendar; cover badges are no longer hung on thumbnail holders too small to carry them; a saved search can only lead to a catalog page on gog.com; endless scrolling does not ask for a second page of a one-page list.</li>
+        <li>🧹 Switching the extension off now also removes the catalog bar, review bar, endless-scrolling box and tile controls it added. Cover images the extension loads by itself are limited to GOG's own domains. The DRM-free banner is described as the bottom banner it is, in every language, and several documents were corrected to match the code.</li>
+        <li>⌨️ <strong>Shortcuts</strong> (Ctrl/Cmd+K and J / K / T / W / N / A) work on Hebrew, Russian and other layouts.</li>
+        <li>🎨 <strong>Cover effects</strong> no longer collapse the cover art of "Good Old Game" tiles; the monospace price style no longer reaches the Add to cart button; the loading shimmer no longer paints the catalog filter sidebar; the pinned banner leaves room for the footer; quick-add buttons no longer stack up.</li>
+        <li>🌓 <strong>Light theme and muted text:</strong> contrast is fixed on the light theme and for the dimmer secondary text on every theme, so labels stay readable.</li>
+        <li>⏳ <strong>Offer countdown:</strong> the countdown on a card no longer keeps running (and holding memory) after the card is replaced.</li>
+        <li>💖 <strong>Wishlist bar on a real account:</strong> the bar is mounted in the list that holds the rows, not in a hidden empty list that came first.</li>
+        <li>🔤 One row of the English popup showed Hebrew text; it now says “Loading animation”.</li>
+        <li>🗂️ <strong>Dashboard:</strong> the search waits for you to stop typing, the filter builder lists every tag, and zip exports are built more defensively.</li>
+        <li>📥 Settings with a fixed set of choices (theme, language, units…) are checked against that set on import, so a hand-edited backup cannot store a value the page does not know.</li>
+        <li>🔧 Hide-expired-sales understands GOG's new <code>/promo/YYYYMMDD_name</code> links, pack contents are no longer cached when a lookup was incomplete, and the "Check this page" translation walker leaves the extension's own panels alone.</li>
+      </ul>
+      <h4>New</h4>
+      <ul>
+        <li>💱 <strong>24 currencies</strong> instead of five: the Brazilian real, Australian, Canadian, New Zealand and Singapore dollars, Swiss franc, Swedish / Norwegian / Danish krona, Czech koruna, Hungarian forint, Romanian leu, Turkish lira, yuan, yen, Mexican peso, rand, baht and rupiah join the shekel, euro, pound, złoty and ruble — as the currency of the page you are on (all the stores GOG serves were checked live) and as your target. The catalog and home pages, which carry no currency marker and print a bare “$” in six stores, are now read from the page's own catalog request.</li>
+        <li>🌐 <strong>The extension's own text on gog.com</strong> — the insights panel, the catalog, wishlist and review bars, dialogs and toasts — now follows the interface language (about 215 strings in the original six languages). It only ever touches the extension's own elements, never the site's text or what you wrote.</li>
+        <li>🈶 <strong>Two more interface languages</strong>: 中文（简体） (the seventh language gog.com offers) and Português (Brasil). They cover the popup, the setup wizard, the tour's buttons, the options page, the tag dashboard and everything the extension adds to gog.com (the long tour paragraphs still show in English; anything without a translation stays English).</li>
+        <li>🆕 <strong>A tab opens after every update</strong> and lists what changed since the version you had, in your interface language. Your data is not touched.</li>
+        <li>✨ <strong>A new logo</strong> and refreshed icons: a violet-to-cyan tile with a bold plus and a small spark.</li>
+        <li>🎨 Two themes, <strong>AMOLED</strong> (true black) and <strong>Amber</strong> (retro monitor).</li>
+        <li>📋 Click a converted price to copy it.</li>
+        <li>🕯️ <strong>Quiet weekdays</strong>: pick whole days (for example Saturday) with no notifications; what arrives waits and comes together afterwards.</li>
+        <li>⌨️ The <kbd>?</kbd> key opens a small help dialog with the shortcuts for the page you are on.</li>
+        <li>🔎 The address-bar search (<code>gog …</code>) understands <code>year:2015</code> (or a range), <code>owned:yes</code> / <code>owned:no</code> and <code>wishlist:yes</code>, and shows the game titles it has learned.</li>
+        <li>🔗 Game page: <strong>Copy clean link</strong> and <strong>Copy summary</strong>, quick note templates, and a one-click price alert at 25% below the lowest price seen.</li>
+        <li>🎲 Wishlist: <strong>Pick one on sale</strong> chooses a random discounted game you do not own.</li>
+        <li>💾 Backups from Advanced Options now include your note images, and a new button clears the price history of games not seen for a year.</li>
+        <li>♿ Labels for the unnamed number fields in the options, and the text-size setting now applies to the dashboard.</li>
+        <li>🔤 Numbers, prices and signs keep their own direction in the Hebrew dashboard.</li>
+        <li>🩺 The insights panel says so when a feature could not run on the page (after a site change), instead of failing silently.</li>
+        <li>🌙 Everything the extension animates stops when your system asks for reduced motion; the dock / compact switches act on the open panel at once; applying a settings profile refreshes the page; and the first-run wizard no longer leaves another country's VAT in place if you skip choosing a region.</li>
+      </ul>
+      <a class="cl-release-link" href="https://github.com/DrummingBird1/GOGEnhancer/releases/tag/v4.5.1" target="_blank" rel="noopener">View release →</a>
+    </div>
+
+    <div class="cl-entry">
+      <div class="cl-version-row"><span class="cl-version">v4.0.0</span></div>
       <p class="cl-title">Built to survive a redesign — plus smarter prices, a smart wishlist and catalog, library knowledge, seven languages everywhere, a privacy dashboard, automatic folder sync and calmer notifications</p>
       <h4>Resilience to site changes</h4>
       <ul>
@@ -200,7 +251,7 @@
       </ul>
       <h4>Languages &amp; accessibility</h4>
       <ul>
-        <li>🌍 The <strong>tag dashboard, Advanced Options, popup and first-run wizard</strong> are available in all seven interface languages — English, Hebrew, Russian, Polish, German, French and Spanish — about 600 strings each, including sentences with highlighted words (translated as a whole so the word order can differ), Russian and Polish plural forms, and the dialogs. Hebrew is laid out right-to-left. What you wrote yourself (tag names, notes, game titles) is never translated. The store-translation overlay for gog.com's redesigned catalog, home page and filters was extended too.</li>
+        <li>🌍 The <strong>tag dashboard, Advanced Options, popup and first-run wizard</strong> are available in all seven interface languages — English, Hebrew, Russian, Polish, German, French and Spanish — about 800 strings each, including sentences with highlighted words (translated as a whole so the word order can differ), Russian and Polish plural forms, and the dialogs. Hebrew is laid out right-to-left. What you wrote yourself (tag names, notes, game titles) is never translated. The store-translation overlay for gog.com's redesigned catalog, home page and filters was extended too.</li>
         <li>♿ <strong>Keyboard and screen readers on the dashboard</strong>: a skip link and landmarks, tags that are focusable list items (<kbd>Enter</kbd> filters, <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> reorders, with the new position announced), menus with arrow keys, <kbd>Home</kbd>/<kbd>End</kbd> and <kbd>Esc</kbd>, and the colour picker and filter builder as dialogs that hold focus and give it back.</li>
       </ul>
       <h4>Achievements, streaks &amp; challenges</h4>
@@ -474,8 +525,8 @@
       <a href="privacy.html">Privacy Policy</a>
       <a href="https://github.com/DrummingBird1/GOGEnhancer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       <a href="https://ko-fi.com/idanlights" target="_blank" rel="noopener">Ko-fi</a>
-      <a href="https://buymeacoffee.com/MrIdan" target="_blank" rel="noopener">Buy Me a Coffee</a>
-      <a href="https://www.patreon.com/c/IdanLights" target="_blank" rel="noopener">Patreon</a>
+      <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener">Buy Me a Coffee</a>
+      <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener">Patreon</a>
     </div>
   </div>
   <p class="disclaimer">

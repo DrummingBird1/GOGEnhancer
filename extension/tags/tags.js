@@ -2,7 +2,7 @@
  * GOG+ tag dashboard orchestrator (v2.8.0+, post module-split).
  *
  * Was a single ~1028-line top-level script through v2.7.0; the individual
- * features are now tags/state.js and tags/features/*.js — see CLAUDE.md's
+ * features are now tags/state.js and tags/features/*.js — see ARCHITECTURE.md's
  * content-script/tag-dashboard load-order notes. This file is left with
  * only what's genuinely orchestration: loading storage into state on boot,
  * wiring up the top-level DOM event listeners, and the density toggle.
@@ -105,10 +105,61 @@ async function renderAll() {
   window.GOGPlusTagsLibraryHub?.renderHub();
 }
 
+/**
+ * The dashboard holds its own copy of the data and writes whole objects back.
+ * Without this, a tag added on a game page while the dashboard sat open in
+ * another tab was silently overwritten by the dashboard's next save. Here the
+ * copy follows storage: when a watched key changes to something the page
+ * doesn't already hold, the data is reloaded and redrawn (never while the user
+ * is typing in a field of the page — then after they leave it).
+ */
+const WATCHED = {
+  tags: "allTags", notes: "allNotes", gameStatus: "allStatus", purchaseLog: "allPurchases",
+  tagColors: "tagColors", tagOrder: "tagOrder", priceAlerts: "alerts", priceHistory: "allHistory",
+  ownedSlugs: "allOwned", gameFacts: "allFacts", gameGenres: "allGenres", statusDates: "statusDates",
+};
+/** @type {ReturnType<typeof setTimeout> | null} */
+let followTimer = null;
+function followStorage() {
+  window.GOGPlusStorage.onChange(({ key, newValue }) => {
+    const field = WATCHED[key];
+    if (!field) return;
+    // The page's own save writes the very value it already holds: nothing to do.
+    if (JSON.stringify(state[field]) === JSON.stringify(newValue ?? (Array.isArray(state[field]) ? [] : {}))) return;
+    if (followTimer) clearTimeout(followTimer);
+    followTimer = setTimeout(async function reload() {
+      const a = document.activeElement;
+      if (a && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+        a.addEventListener("blur", () => void reload(), { once: true });
+        return;
+      }
+      followTimer = null;
+      await loadData();
+      await renderAll();
+    }, 400);
+  });
+}
+
+/** The "text size" setting, which the game panel already honours, applies to the dashboard too. */
+async function applyTextSize() {
+  try {
+    const { uiScale } = await window.GOGPlusStorage.get({ uiScale: 1 });
+    const scale = Math.min(1.6, Math.max(0.8, Number(uiScale) || 1));
+    document.documentElement.style.zoom = scale === 1 ? "" : String(scale);
+  } catch (_) {
+    /* keep the default size */
+  }
+}
+
 async function init() {
+  await applyTextSize();
+  window.GOGPlusStorage.onChange(({ key }) => {
+    if (key === "uiScale") applyTextSize();
+  });
   await loadData();
   await renderAll();
   bind();
+  followStorage();
   // Syncs / backs up by itself when the browser allows it without asking
   // (see lib/folder-sync-core.js); redraws the hub with what happened.
   window.GOGPlusTagsLibraryHub?.runAutoSync().catch((err) => console.warn("[GOG+] auto-sync failed:", err));
@@ -146,9 +197,13 @@ function applyThemeClassToHtml(theme, customColors) {
 }
 
 function bind() {
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let searchTimer = null;
   $("search").addEventListener("input", (e) => {
     state.searchTerm = e.target.value.trim().toLowerCase();
-    renderGames();
+    // A large library redraws every card (and reads IndexedDB per card): wait for a pause in typing.
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderGames(), 150);
   });
   $("exportCsv").addEventListener("click", exportCsv);
   $("densityToggle").addEventListener("click", async () => {

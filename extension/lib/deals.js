@@ -146,7 +146,7 @@
    * list price (`b`) when the snapshot has one, otherwise the highest price
    * seen so far.
    *
-   * @param {Array<{ d: string, p: number, c: string, b?: number }>} history
+   * @param {Array<{ d: string, l?: string, p: number, c: string, b?: number }>} history
    * @returns {{
    *   count: number,
    *   episodes: Array<{ start: string, end: string, minPrice: number, depthPct: number }>,
@@ -176,9 +176,9 @@
       const onSale = e.p <= ref * 0.85;
       if (onSale) {
         const depth = round(((ref - e.p) / ref) * 100);
-        if (!run) run = { start: e.d, end: e.d, minPrice: e.p, depthPct: depth };
+        if (!run) run = { start: e.d, end: e.l || e.d, minPrice: e.p, depthPct: depth };
         else {
-          run.end = e.d;
+          run.end = e.l || e.d;
           run.minPrice = Math.min(run.minPrice, e.p);
           run.depthPct = Math.max(run.depthPct, depth);
         }
@@ -267,7 +267,7 @@
    *
    * @param {{
    *   purchaseLog: Record<string, any>,
-   *   priceHistory: Record<string, Array<{ d: string, p: number, c: string, b?: number }>>,
+   *   priceHistory: Record<string, Array<{ d: string, l?: string, p: number, c: string, b?: number }>>,
    *   rates: Record<string, number>,
    *   target: string,
    * }} p

@@ -100,13 +100,20 @@ describe("one-a-day mode", () => {
 
   it("the hourly check leaves a daily-mode queue alone", async () => {
     await setSync({ desktopNotifications: true, notifyMode: "daily" });
-    await setLocal({ notifyQueue: [{ id: "x", kind: "sale", title: "T", message: "M", t: 1 }] });
+    await setLocal({ notifyQueue: [{ id: "x", kind: "sale", title: "T", message: "M", t: Date.now() - 3600e3 }] });
     fireAlarm("gog-plus-flush");
     await settle();
     expect(created()).toHaveLength(0);
     expect((await getLocal(["notifyQueue"])).notifyQueue).toHaveLength(1);
     expect(await fireMessage({ type: "force-flush" })).toEqual({ ok: true });
     expect(created()).toHaveLength(1);
+  });
+
+  it("releases a daily-mode queue that quiet hours held past its day", async () => {
+    await setSync({ desktopNotifications: true, notifyMode: "daily" });
+    await setLocal({ notifyQueue: [{ id: "x", kind: "sale", title: "T", message: "M", t: Date.now() - 30 * 3600e3 }] });
+    fireAlarm("gog-plus-flush");
+    await vi.waitFor(() => expect(created()).toHaveLength(1));
   });
 
   it("drops a queue nobody is listening for any more", async () => {
@@ -362,5 +369,25 @@ describe("weekly digest: offers ending soon", () => {
   it("is empty without wishlist data", async () => {
     await fireMessage({ type: "force-digest-refresh" });
     expect((await getLocal(["weeklyDigest"])).weeklyDigest.endingSoon).toEqual([]);
+  });
+});
+
+describe("quiet weekdays", () => {
+  it("holds everything back on a chosen weekday, and releases it the next day", async () => {
+    const NP = self.GOGPlusNotifyPolicy;
+    const saturday = new Date(2026, 10, 14, 12, 0); // 14 Nov 2026 is a Saturday
+    const sunday = new Date(2026, 10, 15, 12, 0);
+    expect(saturday.getDay()).toBe(6);
+    expect(NP.deliveryFor(saturday, { notifyMode: "instant", quietDays: [6] })).toBe("queue");
+    expect(NP.deliveryFor(sunday, { notifyMode: "instant", quietDays: [6] })).toBe("send");
+    expect(NP.shouldFlush(saturday, { quietDays: [6] }, 3)).toBe(false);
+    expect(NP.shouldFlush(sunday, { quietDays: [6] }, 3)).toBe(true);
+  });
+
+  it("is off when no day is chosen, and combines with quiet hours", () => {
+    const NP = self.GOGPlusNotifyPolicy;
+    const night = new Date(2026, 10, 12, 23, 0);
+    expect(NP.deliveryFor(night, { notifyMode: "instant", quietDays: [] })).toBe("send");
+    expect(NP.deliveryFor(night, { notifyMode: "instant", quietDays: [], quietHours: { enabled: true, from: "22:00", to: "08:00" } })).toBe("queue");
   });
 });

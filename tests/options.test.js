@@ -27,6 +27,9 @@ function fixtureHtml() {
         <input id="rate-GBP" type="number">
         <input id="rate-PLN" type="number">
         <input id="rate-RUB" type="number">
+        <input id="rate-BRL" type="number">
+        <input id="rate-AUD" type="number">
+        <input id="rate-CAD" type="number">
         <button id="refreshRates">refresh</button>
         <input id="vatPercent" type="number">
         <input id="vatLabel" type="text">
@@ -71,6 +74,7 @@ function fixtureHtml() {
         <button id="importTagsCsv">import csv</button>
         <input type="file" id="importTagsCsvFile" hidden>
         <button id="clearHistory">clear history</button>
+        <button id="clearOldHistory">clear old history</button>
         <button id="clearTags">clear tags</button>
         <button id="clearAll">reset everything</button>
       </div>
@@ -207,7 +211,12 @@ describe("load()", () => {
     document.getElementById("customColorMagenta").value = "#abcdef";
     document.getElementById("customColorMagenta").dispatchEvent(new Event("input"));
     await new Promise((r) => setTimeout(r, 0));
+    // Dragging only previews; nothing is written until the choice is made.
     expect(document.documentElement.style.getPropertyValue("--accent-magenta")).toBe("#abcdef");
+    const before = await new Promise((r) => chrome.storage.sync.get(["customThemeColors"], r));
+    expect(before.customThemeColors?.magenta).not.toBe("#abcdef");
+    document.getElementById("customColorMagenta").dispatchEvent(new Event("change"));
+    await new Promise((r) => setTimeout(r, 0));
     const s = await new Promise((r) => chrome.storage.sync.get(["customThemeColors"], r));
     expect(s.customThemeColors.magenta).toBe("#abcdef");
   });
@@ -300,6 +309,19 @@ describe("rate inputs, VAT, and other simple fields", () => {
     const s = await new Promise((r) => chrome.storage.sync.get(["rates"], r));
     expect(s.rates.ILS).toBe(4);
     expect(s.rates.EUR).toBe(0.9); // untouched
+  });
+
+  it("shows and edits the rates of the Brazilian real, Australian and Canadian dollar too", async () => {
+    await new Promise((r) => chrome.storage.sync.set({ rates: { ILS: 3.65, BRL: 5.5 } }, r));
+    await bootOptions();
+    expect(document.getElementById("rate-BRL").value).toBe("5.5");
+    const inp = document.getElementById("rate-CAD");
+    inp.value = "1.41";
+    inp.dispatchEvent(new Event("change"));
+    await new Promise((r) => setTimeout(r, 0));
+    const s = await new Promise((r) => chrome.storage.sync.get(["rates"], r));
+    expect(s.rates.CAD).toBe(1.41);
+    expect(s.rates.BRL).toBe(5.5);
   });
 
   it("ignores a non-numeric or non-positive rate edit", async () => {
@@ -733,6 +755,21 @@ describe("danger zone", () => {
     await new Promise((r) => setTimeout(r, 0));
     const s = await new Promise((r) => chrome.storage.local.get(["priceHistory"], r));
     expect(s.priceHistory).toEqual({});
+  });
+
+  it("clearOldHistory removes only games not seen for a year", async () => {
+    const recent = new Date().toISOString().slice(0, 10);
+    await new Promise((r) =>
+      chrome.storage.local.set(
+        { priceHistory: { old: [{ d: "2020-01-01", p: 1, c: "USD" }], fresh: [{ d: "2020-01-01", l: recent, p: 1, c: "USD" }] } },
+        r
+      )
+    );
+    await bootOptions();
+    document.getElementById("clearOldHistory").click();
+    await new Promise((r) => setTimeout(r, 0));
+    const s = await new Promise((r) => chrome.storage.local.get(["priceHistory"], r));
+    expect(Object.keys(s.priceHistory)).toEqual(["fresh"]);
   });
 
   it("clearHistory does nothing when the confirmation is declined", async () => {

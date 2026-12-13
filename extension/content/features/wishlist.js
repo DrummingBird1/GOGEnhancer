@@ -4,7 +4,7 @@
  * discount / price / distance to your tracked low, "near my low" and "ending
  * soon" filters, grouping, a live total, exports), and the content-script→
  * background round-trip that reports the discounted-item count for the
- * toolbar badge (see background/background.js and CLAUDE.md's "wishlist
+ * toolbar badge (see background/background.js and ARCHITECTURE.md's "wishlist
  * badge dance" section — the SW can't scrape /account/wishlist directly,
  * it's an Angular SPA route). Pulled out of the former single-file
  * content.js during the v2.8.0 module split.
@@ -111,10 +111,36 @@
 
   /* ============== quick filters ============== */
 
+  // The chosen quick filter survives the bar being rebuilt (a settings change
+  // rebuilds it), and the observer of a removed bar must not keep running.
+  let activeQuickFilter = "all";
+  let keepFilterOnce = false;
+  /** Called right before the bar is rebuilt for a settings change (not a page change). */
+  function keepFilter() {
+    keepFilterOnce = true;
+  }
+  /** @type {MutationObserver | null} */
+  let barObserver = null;
+
   function ensureWishlistFilters() {
     if (!state.settings.wishlistFilters) return;
     if (!location.pathname.includes("/account/wishlist")) return;
-    if (document.getElementById("gog-plus-wlfilters")) return;
+    const existing = document.getElementById("gog-plus-wlfilters");
+    if (existing) {
+      // A bar that was mounted before the real list had rendered can sit in a
+      // hidden container: move it by rebuilding it where the rows are.
+      const root = Dom.wishlistRoot();
+      if (!root || existing.parentElement === root) return;
+      keepFilter();
+      existing.remove();
+    }
+    if (!keepFilterOnce) activeQuickFilter = "all";
+    keepFilterOnce = false;
+    if (barObserver) {
+      barObserver.disconnect();
+      state.observers = state.observers.filter((o) => o !== barObserver);
+      barObserver = null;
+    }
 
     const target = Dom.wishlistRoot();
     if (!target) return;
@@ -134,7 +160,7 @@
       ${filters
         .map(
           (f, i) => `
-        <button data-f="${f.id}" class="gog-plus-wlfilter ${i === 0 ? "active" : ""}" type="button">
+        <button data-f="${f.id}" class="gog-plus-wlfilter ${f.id === activeQuickFilter || (i === 0 && !filters.some((x) => x.id === activeQuickFilter)) ? "active" : ""}" type="button">
           <span class="gog-plus-wlfilter-icon" aria-hidden="true">${f.icon}</span>
           <span class="gog-plus-wlfilter-label">${f.label}</span>
           <span class="gog-plus-wlfilter-count" aria-hidden="true"></span>
@@ -152,9 +178,12 @@
       if (!btn) return;
       bar.querySelectorAll("button[data-f]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      applyWishlistFilter(/** @type {HTMLElement} */ (btn).dataset.f);
+      activeQuickFilter = /** @type {HTMLElement} */ (btn).dataset.f || "all";
+      applyWishlistFilter(activeQuickFilter);
       applySmart();
     });
+    // A rebuilt bar re-applies the filter it remembers, so the chip and the rows agree.
+    if (activeQuickFilter !== "all") applyWishlistFilter(activeQuickFilter);
 
     // Live counts: recompute when the wishlist DOM mutates (debounced). The
     // bar lives inside the observed node, so changes this feature makes itself
@@ -174,6 +203,7 @@
     });
     observer.observe(target, { childList: true, subtree: true });
     state.observers.push(observer);
+    barObserver = observer;
     setTimeout(() => {
       updateWishlistFilterCounts(bar);
       applySmart();
@@ -205,6 +235,7 @@
     }
     bar.querySelectorAll("button[data-f]").forEach((btn) => {
       const f = btn.dataset.f;
+      if (f && f.startsWith("genre-")) return; // the genre chips carry their own count
       const span = btn.querySelector(".gog-plus-wlfilter-count");
       if (!span) return;
       const n = counts[f];
@@ -272,7 +303,7 @@
             total,
             // The slug list itself — background.js has no other way to know
             // which games are wishlisted (it can't scrape the Angular SPA
-            // route directly; see CLAUDE.md's "wishlist badge dance").
+            // route directly; see ARCHITECTURE.md's "wishlist badge dance").
             // Enables wishlist-wide price alerts (checkWishlistWideAlerts).
             slugs: cards.map((c) => c.slug).filter(Boolean),
           });
@@ -446,6 +477,23 @@
       exp.appendChild(b);
     }
     row.appendChild(exp);
+
+    // Can't decide? Pick one at random from the games on sale that aren't owned.
+    const pick = /** @type {HTMLButtonElement} */ (el("button", "gog-plus-bar-btn", "🎲 Pick one on sale"));
+    pick.type = "button";
+    pick.addEventListener("click", () => {
+      const pool = wishlistCards().filter((c) => c.real && c.model && c.model.discountPct > 0 && !c.model.owned && /** @type {HTMLElement} */ (c.el).offsetParent !== null);
+      if (!pool.length) {
+        window.GOGPlusToasts?.show("Nothing on sale in this list right now", { variant: "muted" });
+        return;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      chosen.el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      chosen.el.classList.add("gog-plus-wl-picked");
+      setTimeout(() => chosen.el.classList.remove("gog-plus-wl-picked"), 3000);
+      window.GOGPlusToasts?.show(`How about: ${chosen.model.title || chosen.slug}`);
+    });
+    row.appendChild(pick);
     return row;
   }
 
@@ -604,6 +652,7 @@
 
   window.GOGPlusWishlistFeature = {
     ensureWishlistFilters,
+    keepFilter,
     updateWishlistFilterCounts,
     reportWishlistCount,
     applyWishlistFilter,

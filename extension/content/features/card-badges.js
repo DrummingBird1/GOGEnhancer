@@ -4,7 +4,7 @@
  * on every game card. Pulled out of the former single-file content.js
  * during the module split.
  *
- * applyCardBadges() is CLAUDE.md's own documented "hot zone" — regression
+ * applyCardBadges() is ARCHITECTURE.md's own documented "hot zone" — regression
  * coverage lives in tests/apply-card-badges.test.js. Read that file's
  * comments, and cardCoverHost() in content/gog-dom.js, before touching the
  * cover-host resolution logic.
@@ -43,7 +43,7 @@
       if (ph.length >= 2) body += buildMiniSparkline(ph);
     }
     if (tags.length) {
-      const chips = tags.map((t) => `<span class="gog-plus-ql-tag">${escapeHtml(t)}</span>`).join("");
+      const chips = tags.map((t) => `<span class="gog-plus-ql-tag" data-no-i18n>${escapeHtml(t)}</span>`).join("");
       body += `<div class="gog-plus-ql-tags">${chips}</div>`;
     }
     return body;
@@ -74,6 +74,21 @@
       <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="1.6" fill="currentColor"/>
     </svg>`;
   }
+
+  /**
+   * The overlay the era/genre cover effects are drawn on (see
+   * design-injection.css): a child of the cover host, so the host's own
+   * ::before/::after (GOG's aspect-ratio spacer) are never replaced.
+   * @param {Element} host
+   */
+  function ensureFx(host) {
+    if (host.querySelector(":scope > .gog-plus-fx")) return;
+    const fx = document.createElement("span");
+    fx.className = "gog-plus-fx";
+    fx.setAttribute("aria-hidden", "true");
+    host.appendChild(fx);
+  }
+
 
   function applyCardBadges(root = document) {
     // Tighter selector: skip cards we already processed, and only consider
@@ -126,6 +141,7 @@
         '[class*="good-old-game"], [class*="goodOldGame"]'
       ) || /good old game/i.test(card.textContent || "");
       if (isClassic && state.settings.designInjection) {
+        ensureFx(host);
         host.classList.add("gog-plus-cover--classic");
       }
       if (/cyberpunk|witcher/i.test(slug) && state.settings.designInjection) {
@@ -138,6 +154,7 @@
         // hand-listed in GENRE_PATTERNS.
         const genre = (state.settings.gameGenres && state.settings.gameGenres[slug]) || matchGenrePattern(slug);
         if (genre) {
+          ensureFx(host);
           host.classList.add(`gog-plus-cover--genre-${genre}`);
         }
       }
@@ -242,7 +259,7 @@
       // customTags same as the dot above. Lets a user tag a game straight
       // from a listing page without opening it — see openQuickAddTag() for
       // the popover this opens.
-      if (state.settings.customTags) {
+      if (state.settings.customTags && !host.querySelector(":scope > .gog-plus-quickadd-btn")) {
         const addBtn = document.createElement("button");
         addBtn.type = "button";
         addBtn.className = "gog-plus-quickadd-btn";

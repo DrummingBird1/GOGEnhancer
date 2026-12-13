@@ -99,6 +99,20 @@ describe("look and feel", () => {
     expect(html.style.getPropertyValue("--gp-scale")).toBe("");
   });
 
+  it("applies the AMOLED and Amber themes, and a malformed stored theme costs the look but not the features", async () => {
+    await boot();
+    await set("sync", { theme: "amoled" });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(html.classList.contains("gog-plus-theme--amoled")).toBe(true);
+    await set("sync", { theme: "amber" });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(html.classList.contains("gog-plus-theme--amber")).toBe(true);
+    // A value no theme list knows (a bad import) falls back to the default theme.
+    await set("sync", { theme: { not: "a string" } });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(html.classList.contains("gog-plus-theme--neon")).toBe(true);
+  });
+
   it("clamps an absurd text size", async () => {
     await boot();
     await set("sync", { uiScale: 9 });
@@ -158,7 +172,7 @@ describe("storage changes", () => {
     const first = document.getElementById("gog-plus-gamepanel");
     expect(first).not.toBeNull();
     await set("local", { gameFacts: { the_witcher_3: { t: 1, title: "x" } } });
-    await vi.advanceTimersByTimeAsync(400);
+    await vi.advanceTimersByTimeAsync(1200);
     expect(document.getElementById("gog-plus-gamepanel")).not.toBe(first);
   });
 });
@@ -197,6 +211,19 @@ describe("following the site's light / dark mode", () => {
     html.style.backgroundColor = "rgb(250, 250, 250)";
     await vi.advanceTimersByTimeAsync(2000);
     expect(detect).not.toHaveBeenCalled();
+  });
+});
+
+describe("switching the extension off", () => {
+  it("removes the bars and boxes it added, not only hides the badges", async () => {
+    document.body.innerHTML = gridHtml([{ slug: "a" }]);
+    await boot();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(document.getElementById("gog-plus-catbar")).not.toBeNull();
+    await set("sync", { enabled: false });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(document.getElementById("gog-plus-catbar")).toBeNull();
+    expect(document.querySelectorAll(".gog-plus-tilectl")).toHaveLength(0);
   });
 });
 

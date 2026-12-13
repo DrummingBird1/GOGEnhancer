@@ -243,7 +243,7 @@ try {
       pickerLeftAlone: document.getElementById("uiLanguage").options[0].textContent,
     }));
     check("options: the page is right-to-left and its heading is Hebrew", o.dir === "rtl" && /הגדרות מתקדמות/.test(o.title || ""), JSON.stringify(o));
-    check("options: a sentence with a link in it is translated as a whole, link intact", /כל 12 שעות/.test(o.sentence || "") && o.link === "frankfurter.app", o.sentence);
+    check("options: a sentence with a link in it is translated as a whole, link intact", /כל 12 שעות/.test(o.sentence || "") && o.link === "frankfurter.dev", o.sentence);
     check("options: the language picker keeps each language's own name", o.pickerLeftAlone === "English", o.pickerLeftAlone);
     // what the page draws later is translated too, and switching back restores the English
     await options.selectOption("#uiLanguage", "de");
@@ -526,6 +526,220 @@ try {
     check("no uncaught page errors", page.errors.length === 0, page.errors.join(" | "));
     await shot(page, "v4-wishlist");
     await page.close();
+  }
+
+  console.log("v4.5 — small extras (wishlist pick, copy buttons, note templates, one-click alert, image backup, old history, text size)");
+  {
+    const stored = (area, key) => sw.evaluate(([a, k]) => new Promise((r) => chrome.storage[a].get(k, (v) => r(v[k]))), [area, key]);
+
+    // Wishlist: a random discounted game that is not owned.
+    await setSettings({ sync: { wishlistFilters: true, wishlistSmart: true, targetCurrency: "ILS" }, local: { notInterested: {} } });
+    let page = await open("/en/account/wishlist");
+    await page.waitForSelector("#gog-plus-wlfilters", { timeout: 6000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1000));
+    const pickBtn = await page.$("#gog-plus-wlfilters button:has-text('Pick one on sale')");
+    check("wishlist: the 'Pick one on sale' button is there", !!pickBtn);
+    if (pickBtn) {
+      const seen = new Set();
+      for (let i = 0; i < 8; i++) {
+        await pickBtn.click();
+        const t = await page.evaluate(() => document.querySelector(".gog-plus-wl-picked .product-row__title")?.textContent.trim() || null);
+        if (t) seen.add(t);
+      }
+      check("…it highlights only games that are on sale and not owned", seen.size > 0 && [...seen].every((t) => /Deal Game|Cheap Game/.test(t)), [...seen].join());
+    }
+    check("wishlist: no uncaught page errors", page.errors.length === 0, page.errors.join(" | "));
+    await page.close();
+
+    // Game page: copy buttons, note templates, one-click alert.
+    await setSettings({
+      sync: { targetCurrency: "ILS", priceCompareTable: false },
+      local: { priceHistory: { alpha_game: [{ d: "2026-01-01", p: 2, c: "USD" }] }, notes: {}, priceAlerts: {} },
+    });
+    page = await open("/en/game/alpha_game?utm_source=x");
+    await page.waitForSelector("#gog-plus-gamepanel", { timeout: 6000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 800));
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: "https://www.gog.com" }).catch(() => {});
+    const copied = [];
+    for (const label of ["Copy clean link", "Copy summary"]) {
+      await page.click(`#gog-plus-gamepanel button:has-text('${label}')`);
+      await new Promise((r) => setTimeout(r, 400));
+      copied.push(await page.evaluate(() => navigator.clipboard.readText()).catch((e) => `ERR ${e.message}`));
+    }
+    check("game page: 'Copy clean link' copies the address without the query string", copied[0] === "https://www.gog.com/en/game/alpha_game", JSON.stringify(copied));
+    check("game page: 'Copy summary' has the title, the discount, the lowest price seen and the link", /Alpha Game/i.test(copied[1] || "") && /lowest seen/.test(copied[1] || "") && /alpha_game$/.test(copied[1] || ""), JSON.stringify(copied[1]));
+
+    await page.click('#gog-plus-gamepanel button[data-tpl="Wait for a sale"]');
+    await page.click('#gog-plus-gamepanel button[data-tpl="Gift idea"]');
+    await new Promise((r) => setTimeout(r, 800));
+    const note = (await stored("local", "notes"))?.alpha_game;
+    check("game page: note templates append lines and the note is saved", note === "Wait for a sale\nGift idea", JSON.stringify(note));
+
+    await page.click("#gog-plus-alert-low");
+    await new Promise((r) => setTimeout(r, 800));
+    const alert = (await stored("local", "priceAlerts"))?.alpha_game;
+    check("game page: '−25% of lowest' stores a threshold from the recorded history (2 USD × 4 × 0.75 = 6 ₪)", alert && alert.threshold === 6 && alert.currency === "ILS", JSON.stringify(alert));
+    check("game page: no uncaught page errors", page.errors.length === 0, page.errors.join(" | "));
+    await page.close();
+
+    // Options page against a real IndexedDB: image backup round trip, downloads, old history.
+    const opt = await context.newPage();
+    const optErrors = [];
+    opt.on("pageerror", (e) => optErrors.push(e.message));
+    await opt.goto(`chrome-extension://${extId}/options/options.html`);
+    const idb = await opt.evaluate(async () => {
+      const A = window.GOGPlusAttachments;
+      const bytes = Uint8Array.from([255, 216, 255, 224, 1, 2, 3]);
+      await A.saveAttachment("alpha_game", new Blob([bytes], { type: "image/jpeg" }));
+      const out = await A.exportAll();
+      await A.deleteAttachment("alpha_game");
+      const gone = (await A.getAttachment("alpha_game")) === undefined;
+      const n = await A.importAll([...out, { slug: "../evil", dataUrl: out[0].dataUrl }, { slug: "x", dataUrl: "data:text/html;base64,AAAA" }]);
+      const back = await A.getAttachment("alpha_game");
+      const buf = back ? new Uint8Array(await back.blob.arrayBuffer()) : null;
+      await A.deleteAttachment("alpha_game");
+      return { exported: out.length, gone, n, same: !!buf && buf.join() === bytes.join() };
+    });
+    check("options: note images survive an export → delete → import round trip in a real IndexedDB, bytes intact", idb.exported >= 1 && idb.gone && idb.n === 1 && idb.same, JSON.stringify(idb));
+
+    await opt.evaluate(async () => {
+      const A = window.GOGPlusAttachments;
+      await A.saveAttachment("alpha_game", new Blob([new Uint8Array([1, 2, 3])], { type: "image/jpeg" }));
+    });
+    const [download] = await Promise.all([opt.waitForEvent("download", { timeout: 8000 }).catch(() => null), opt.click("#exportAll")]);
+    let exported = null;
+    if (download) {
+      const { readFile } = await import("node:fs/promises");
+      exported = JSON.parse(await readFile(await download.path(), "utf8"));
+    }
+    check("options: the plain export file carries the note images", !!exported && Array.isArray(exported.noteImages) && exported.noteImages.some((i) => i.slug === "alpha_game" && /^data:image\/jpeg;base64,/.test(i.dataUrl)), exported ? Object.keys(exported).join() : "no download");
+    await opt.evaluate(() => window.GOGPlusAttachments.deleteAttachment("alpha_game"));
+
+    // Import that file back through the real Import button (confirm/alert answered).
+    if (download) {
+      opt.on("dialog", (d) => d.accept());
+      await opt.evaluate(() => window.GOGPlusAttachments.deleteAttachment("alpha_game"));
+      await opt.setInputFiles("#importFile", await download.path());
+      await new Promise((r) => setTimeout(r, 1500));
+      const restored = await opt.evaluate(async () => !!(await window.GOGPlusAttachments.getAttachment("alpha_game")));
+      check("options: importing that file through the Import button restores the image", restored);
+      await opt.evaluate(() => window.GOGPlusAttachments.deleteAttachment("alpha_game"));
+    }
+
+    const recent = new Date().toISOString().slice(0, 10);
+    await setSettings({ local: { priceHistory: { old_game: [{ d: "2020-01-01", p: 1, c: "USD" }], fresh_game: [{ d: "2020-01-01", l: recent, p: 1, c: "USD" }] } } });
+    await opt.reload();
+    opt.removeAllListeners("dialog");
+    opt.on("dialog", (d) => d.accept());
+    await opt.click("#clearOldHistory");
+    await new Promise((r) => setTimeout(r, 700));
+    const hist = await stored("local", "priceHistory");
+    check("options: 'Clear history not seen in a year' removes only the stale game", hist && !("old_game" in hist) && "fresh_game" in hist, JSON.stringify(Object.keys(hist || {})));
+    const labels = await opt.evaluate(() => ["backupKeep", "wishlistAlertPercent", "historyMaxEntries", "monthlyBudgetAmount"].map((id) => document.getElementById(id)?.getAttribute("aria-label") || ""));
+    check("options: the number fields have accessible names", labels.every(Boolean), labels.join(" | "));
+    check("options: no uncaught page errors", optErrors.length === 0, optErrors.join(" | "));
+    await shot(opt, "options-v45");
+    await opt.close();
+
+    // Dashboard: the text-size setting applies.
+    await setSettings({ sync: { uiScale: 1.25 } });
+    const dash = await context.newPage();
+    await dash.goto(`chrome-extension://${extId}/tags/tags.html`);
+    await new Promise((r) => setTimeout(r, 800));
+    const zoom = await dash.evaluate(() => document.documentElement.style.zoom);
+    check("dashboard: the text-size setting scales the page", zoom === "1.25", zoom);
+    await setSettings({ sync: { uiScale: 1 } });
+    await dash.close();
+
+    // Quiet weekdays on the options page (real storage), and the ? help dialog on a game page.
+    const o2 = await context.newPage();
+    await o2.goto(`chrome-extension://${extId}/options/options.html`);
+    await o2.waitForSelector("#quietDay6", { state: "attached", timeout: 5000 }).catch(() => {});
+    const boxes = await o2.evaluate(() => [...document.querySelectorAll(".weekday-box")].length);
+    await o2.evaluate(() => { const c = document.getElementById("quietDay6"); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); });
+    await new Promise((r) => setTimeout(r, 500));
+    const days = await sw.evaluate(() => new Promise((r) => chrome.storage.sync.get("quietDays", (v) => r(v.quietDays))));
+    check("options: seven weekday boxes, and ticking one saves quiet days", boxes === 7 && JSON.stringify(days) === "[6]", `${boxes} ${JSON.stringify(days)}`);
+    await o2.close();
+    await setSettings({ sync: { quietDays: [], keyboardNav: true } });
+
+    const g2 = await open("/en/game/alpha_game");
+    await g2.waitForSelector("#gog-plus-gamepanel", { timeout: 6000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1200));
+    await g2.evaluate(() => document.body.focus());
+    await g2.keyboard.press("?");
+    const help = await g2.waitForSelector("#gog-plus-keyhelp", { timeout: 3000 }).then(() => g2.evaluate(() => document.getElementById("gog-plus-keyhelp").textContent), () => "");
+    check("game page: ? opens the shortcut help for game pages, and Esc closes it", /Jump to the note box/.test(help), help.slice(0, 120));
+    await g2.keyboard.press("Escape");
+    const gone = await g2.waitForFunction(() => !document.getElementById("gog-plus-keyhelp"), null, { timeout: 2000 }).then(() => true, () => false);
+    check("…and Esc closes it", gone);
+    await g2.close();
+  }
+
+  console.log("v4.5 — the extension's own text inside gog.com pages, in the interface language");
+  {
+    await setSettings({
+      sync: { uiLanguage: "he", targetCurrency: "ILS", rates: { ILS: 4 }, currencyConverter: true, catalogTools: true, wishlistFilters: true, wishlistSmart: true, priceCompareTable: false, customTags: true, hebrewTranslations: false },
+      local: { tags: { alpha_game: ["Backlog", "rpg"] }, notes: {}, priceHistory: { alpha_game: [{ d: "2026-08-01", p: 29.99, c: "USD" }, { d: "2026-10-30", p: 14.99, c: "USD" }] }, notInterested: {} },
+    });
+    const g = await open("/en/game/alpha_game");
+    await g.waitForSelector("#gog-plus-gamepanel", { timeout: 6000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1500));
+    const t = await g.evaluate(() => ({
+      panel: document.getElementById("gog-plus-gamepanel")?.innerText || "",
+      siteTitle: document.querySelector("h1")?.textContent.trim(),
+      siteBuy: document.querySelector("button.buy")?.textContent.trim(),
+      chips: [...document.querySelectorAll(".gog-plus-tag-chip")].map((c) => c.textContent.replace("×", "").trim()),
+      banner: document.querySelector(".gog-plus-banner")?.innerText || "",
+    }));
+    check("in-page: the panel is in Hebrew (headings and buttons)", /בדיקת מבצע|היסטוריית מחירים/.test(t.panel) && /העתקת קישור נקי/.test(t.panel), t.panel.slice(0, 200));
+    check("in-page: the site's own text is untouched (title, Add to cart)", t.siteTitle === "Alpha Game" && t.siteBuy === "Add to cart", JSON.stringify({ a: t.siteTitle, b: t.siteBuy }));
+    check("in-page: what the user wrote is never translated (a tag named 'Backlog' stays as written)", t.chips.includes("Backlog") && t.chips.includes("rpg"), JSON.stringify(t.chips));
+    check("in-page: the pinned banner is Hebrew", /מה שקניתם שייך לכם/.test(t.banner), t.banner.slice(0, 80));
+    // a section added later (a rebuild) is translated too, and switching back to English restores it
+    await g.click("#gog-plus-alert-low").catch(() => {});
+    await new Promise((r) => setTimeout(r, 800));
+    const after = await g.evaluate(() => document.getElementById("gog-plus-gamepanel")?.innerText || "");
+    check("in-page: after the panel rebuilds it is still Hebrew", /התראת מחיר/.test(after), after.slice(0, 120));
+    await g.close();
+
+    const c = await open("/en/games/v4");
+    await c.waitForSelector("#gog-plus-catbar", { timeout: 6000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1200));
+    const bar = await c.evaluate(() => document.getElementById("gog-plus-catbar")?.innerText || "");
+    check("in-page: the catalog bar is Hebrew", /מיון|הסתרה|משחקים/.test(bar), bar.slice(0, 160));
+    await c.close();
+
+    const w = await open("/en/account/wishlist");
+    await w.waitForSelector("#gog-plus-wlfilters", { timeout: 6000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1200));
+    const wl = await w.evaluate(() => document.getElementById("gog-plus-wlfilters")?.innerText || "");
+    check("in-page: the wishlist bar is Hebrew", /סינון מהיר|במבצע|ייצוא/.test(wl), wl.slice(0, 160));
+    await w.close();
+    for (const [lang, headingRe, popupRe] of [["zh", /优惠检查|价格历史/, /货币与价格/], ["pt", /Análise da oferta|Histórico de preços/i, /Moeda e preços/i]]) {
+      await setSettings({ sync: { uiLanguage: lang } });
+      const pg = await open("/en/game/alpha_game");
+      await pg.waitForSelector("#gog-plus-gamepanel", { timeout: 6000 }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 1200));
+      const txt = await pg.evaluate(() => document.getElementById("gog-plus-gamepanel")?.innerText || "");
+      check(`in-page: ${lang}: the panel is in the new language`, headingRe.test(txt), txt.slice(0, 120));
+      await pg.close();
+      const pop = await context.newPage();
+      await pop.goto(`chrome-extension://${extId}/popup/popup.html`);
+      await new Promise((r) => setTimeout(r, 700));
+      const ptxt = await pop.evaluate(() => document.body.innerText);
+      check(`${lang}: the popup is in the new language, and its currency list names currencies in it`, popupRe.test(ptxt), ptxt.slice(0, 120));
+      const cur = await pop.evaluate(() => [...document.querySelectorAll("#targetCurrency option")].map((o) => o.textContent).slice(0, 12));
+      check(`${lang}: the popup's currency picker lists "Off" and the 25 currencies`, (await pop.evaluate(() => document.querySelectorAll("#targetCurrency option").length)) === 26, JSON.stringify(cur)); // Off + the 25 in the table
+      await pop.close();
+    }
+    await setSettings({ sync: { uiLanguage: "en" } });
+    const e = await open("/en/game/alpha_game");
+    await e.waitForSelector("#gog-plus-gamepanel", { timeout: 6000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1000));
+    const en = await e.evaluate(() => document.getElementById("gog-plus-gamepanel")?.innerText || "");
+    check("in-page: in English the panel is untouched", /deal check/i.test(en) && /copy clean link/i.test(en) && !/בדיקת מבצע|העתקת קישור/.test(en), en.slice(0, 120));
+    await e.close();
   }
 
   console.log("v4 — game page (deal check, offer timer, languages, collapsible panel, review filter)");

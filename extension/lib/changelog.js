@@ -91,6 +91,16 @@
       "🩺 “Check this page” reports which lookups still work on the page you have open, and the popup offers a one-click, address-free report when a feature stops working after a site change",
       "🦊 An experimental Firefox build is attached to the release (clean under web-ext lint, but not yet tried in a real Firefox)",
     ],
+    "4.5.1": [
+      "💱 Exchange rates moved to Frankfurter's current API — and the Russian ruble is now refreshed live too",
+      "🛡️ Sturdier handling of imported backups, sync files and shared tag packs: they are checked before anything is stored, and a damaged one can no longer break a page",
+      "🧩 The insights panel no longer pushes the buy box down the page, no longer loses what you are typing when something else is saved, and asks CheapShark once per game instead of several times",
+      "♾️ Endless scrolling no longer repeats games already on screen, and starts over when you sort or filter the list",
+      "🎨 Two new themes, AMOLED and Amber — and click a converted price to copy it",
+      "💱 24 currencies instead of five, two more interface languages (中文, Português), and the extension's own text on gog.com now follows your language",
+      "🆕 A tab now opens after every update and lists what changed since the version you had, in your interface language",
+      "✨ A new logo and refreshed icons — a violet-to-cyan tile with a plus and a spark",
+    ],
   };
 
   // Dotted-numeric version compare (3.9.0 < 3.10.0, unlike string sort).

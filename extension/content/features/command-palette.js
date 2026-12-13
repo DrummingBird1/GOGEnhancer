@@ -51,7 +51,7 @@
     {
       id: "refresh-rates",
       label: "Refresh exchange rates now",
-      hint: "Force-fetch from frankfurter.app",
+      hint: "Force-fetch from frankfurter.dev",
       run: () => chrome.runtime.sendMessage({ type: "force-fx-refresh" }),
     },
     {
@@ -218,7 +218,9 @@
 
   document.addEventListener("keydown", (e) => {
     if (!state.settings.enabled) return;
-    const isToggleCombo = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k";
+    // e.code too: on a Hebrew/Russian layout the K key does not produce "k".
+    const isToggleCombo =
+      (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (String(e.key).toLowerCase() === "k" || e.code === "KeyK");
     if (isToggleCombo) {
       e.preventDefault();
       overlay ? close() : open();

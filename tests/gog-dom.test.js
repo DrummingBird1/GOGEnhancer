@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
+await import("../extension/lib/defaults.js");
 await import("../extension/content/gog-dom.js");
 
 const Dom = window.GOGPlusGogDom;
@@ -75,6 +76,14 @@ describe("cardCoverHost", () => {
     expect(Dom.cardCoverHost(card).id).toBe("mid");
   });
 
+  it("rejects a strip-sized wrapper (a list row's 80x14 thumbnail holder) so no badge is hung over the wishlist heart", () => {
+    document.body.innerHTML = `<a href="/en/game/a" id="card"><div id="thumb"><img src="a.png"></div></a>`;
+    const card = document.getElementById("card");
+    card.getBoundingClientRect = rect(400, 60);
+    document.getElementById("thumb").getBoundingClientRect = rect(80, 14);
+    expect(Dom.cardCoverHost(card)).toBeNull();
+  });
+
   it("accepts a cover that spans the card's full width but only part of its height (vertical tile)", () => {
     document.body.innerHTML = `
       <a href="/en/game/a" id="card"><div id="cover"><img src="a.png"></div><div id="info">title</div></a>`;
@@ -109,6 +118,29 @@ describe("cardCoverHost", () => {
   });
 });
 
+describe("currencyHint", () => {
+  beforeEach(() => {
+    document.body.className = "";
+    document.documentElement.className = "";
+    Dom._resetCurrencyHint();
+  });
+
+  it("reads the body class on game pages", () => {
+    document.body.className = "productcard _prices-in-sek";
+    expect(Dom.currencyHint()).toBe("SEK");
+  });
+
+  it("falls back to the catalog call recorded in the server-rendered state (pages with no class and a bare $)", () => {
+    document.body.innerHTML = `<script id="gogcom-store-state" type="application/json">{"catalog.gog/v1/catalog?limit=48&a;currencyCode=AUD&a;countryCode=AU":{"body":{"products":[]}}}</script>`;
+    expect(Dom.currencyHint()).toBe("AUD");
+  });
+
+  it("ignores a currency the extension has no rate for", () => {
+    document.body.innerHTML = `<script id="gogcom-store-state" type="application/json">{"catalog.gog/v1/catalog?currencyCode=XYZ":{}}</script>`;
+    expect(Dom.currencyHint()).toBeNull();
+  });
+});
+
 describe("findPriceNodes", () => {
   it("prefers class-name matches", () => {
     document.body.innerHTML = `<span class="product-price">$9.99</span>`;
@@ -122,6 +154,13 @@ describe("findPriceNodes", () => {
     const r = Dom.findPriceNodes();
     expect(r.strategy).toBe("attribute");
     expect(r.nodes).toHaveLength(1);
+  });
+
+  it("last resort: a price with a space or non-breaking space between thousands is still one price", () => {
+    document.body.innerHTML = `<div><b>1 097,99 zł</b><em>26 069 ₽</em><u>from 1 000 to 2 000 zł</u></div>`;
+    const r = Dom.findPriceNodes();
+    expect(r.strategy).toBe("text-shape");
+    expect(r.nodes.map((n) => n.tagName)).toEqual(["B", "EM"]);
   });
 
   it("last resort: elements whose entire text is one price, symbol first or last", () => {
@@ -228,6 +267,11 @@ describe("app shell lookups", () => {
     expect(Dom.spaRoot().id).toBe("m");
     document.body.innerHTML = `<div role="main" id="r"></div>`;
     expect(Dom.spaRoot().id).toBe("r");
+  });
+
+  it("wishlistRoot picks the list that holds the rows when an empty one comes first", () => {
+    document.body.innerHTML = `<div class="account__products" id="empty"></div><div class="account__products" id="real"><div class="product-row--wishlist"></div></div>`;
+    expect(Dom.wishlistRoot().id).toBe("real");
   });
 
   it("wishlistRoot finds main or a wishlist-classed container", () => {

@@ -1,14 +1,13 @@
 {
   "manifest_version": 3,
   "name": "GOG Enhancer",
-  "version": "4.0.0",
-  "description": "תוסף third-party (לא רשמי) ל-GOG.com: המרת מטבע חיה, מעקב היסטוריית מחירים, תגיות, עברית + RTL.",
+  "version": "4.5.1",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
 
-  "permissions": ["storage", "activeTab", "alarms", "notifications"],
+  "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": [
-    "https://www.gog.com/*",
-    "https://api.frankfurter.app/*",
-    "https://www.cheapshark.com/*"
+    "https://www.gog.com/*"
   ],
   "optional_host_permissions": ["https://*/*"],
 
@@ -40,6 +39,7 @@
         "lib/browser-compat.js",
         "lib/defaults.js",
         "lib/storage.js",
+        "lib/validate.js",
         "lib/net.js",
         "lib/failure-log.js",
         "lib/streak.js",
@@ -68,9 +68,14 @@
         "content/price-history.js",
         "content/tooltips.js",
         "content/toasts.js",
+        "lib/i18n-pages.js",
+        "lib/i18n-pages-content.js",
+        "lib/i18n-lang-zh-content.js",
+        "lib/i18n-lang-pt-content.js",
         "content/announce.js",
         "content/native-theme.js",
         "content/state.js",
+        "content/ui-i18n.js",
         "content/utils.js",
         "content/features/currency.js",
         "content/features/knowledge.js",
