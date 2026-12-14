@@ -804,6 +804,7 @@ kbd {
   transition: filter 0.15s ease, transform 0.15s ease;
 }
 .support-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.solvaris-more { margin: 14px 0 0; font-size: 13px; }
 
 /* ============================================================
    v4 — settings built by options/settings-v4.js

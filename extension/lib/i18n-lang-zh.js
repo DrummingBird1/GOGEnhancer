@@ -10,6 +10,8 @@
 (() => {
   "use strict";
   window.GOGPlusI18n?.addLanguage("zh", "中文（简体）", {
+    "common.moreFromSolvaris": "Solvaris 的更多作品",
+    "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
     "popup.subtitle": "增强版",
     "popup.rate.bundled": "使用内置汇率 · 点击 ↻ 刷新",
     "popup.section.currency": "货币与价格",
