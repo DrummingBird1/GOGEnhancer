@@ -9,6 +9,8 @@
 (() => {
   "use strict";
   window.GOGPlusI18n?.addLanguage("pt", "Português (Brasil)", {
+    "common.moreFromSolvaris": "Mais da Solvaris",
+    "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
     "popup.subtitle": "Aprimorado",
     "popup.rate.bundled": "Usando taxas incluídas · clique em ↻ para atualizar",
     "popup.section.currency": "Moeda e preços",

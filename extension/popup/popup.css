@@ -606,6 +606,14 @@ body::-webkit-scrollbar-thumb:hover {
   transform: translateY(-1px);
 }
 
+.solvaris-more {
+  margin: -6px 18px 14px;
+  text-align: center;
+  font-size: 11px;
+}
+.solvaris-more a { color: var(--text-secondary); text-decoration: underline; }
+.solvaris-more a:hover { color: var(--text-primary); }
+
 body.disabled .content,
 body.disabled .rate-strip { opacity: 0.4; pointer-events: none; }
 
