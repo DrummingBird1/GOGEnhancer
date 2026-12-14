@@ -219,4 +219,4 @@ become a supporter on any of these:
 
 Entirely optional — every feature stays free for everyone regardless.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)

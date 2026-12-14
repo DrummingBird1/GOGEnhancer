@@ -220,4 +220,4 @@ GOG Enhancer הוא תוסף חינמי, קוד פתוח, ללא פרסומות,
 
 לחלוטין אופציונלי — כל הפיצ'רים נשארים חינמיים לכולם בכל מקרה.
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.vercel.app/he/)
+נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)
