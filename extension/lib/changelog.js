@@ -101,6 +101,9 @@
       "🆕 A tab now opens after every update and lists what changed since the version you had, in your interface language",
       "✨ A new logo and refreshed icons — a violet-to-cyan tile with a plus and a spark",
     ],
+    "4.5.2": [
+      "🔗 A new \"More from Solvaris\" link in the popup and on the options page",
+    ],
   };
 
   // Dotted-numeric version compare (3.9.0 < 3.10.0, unlike string sort).

@@ -89,6 +89,7 @@
     ["Using bundled rates · click ↻ to refresh", "使用内置汇率 · 点击 ↻ 刷新"], ["just updated", "刚刚更新"], ["⚠ refresh failed", "⚠ 刷新失败"], ["{n}h ago", "{1} 小时前"], ["{n}d ago", "{1} 天前"], ["Off (USD only)", "关闭（仅美元）"], ["VAT estimator", "增值税估算"], ["Refresh exchange rates now", "立即刷新汇率"],
     ["Show gog.com without GOG Enhancer's styling — features keep working.", "显示不带 GOG Enhancer 样式的 gog.com——功能仍然可用。"], ["No glow, blur or animation.", "无发光、模糊或动画。"], ["Sort, near-my-low filter, totals, export.", "排序、接近我的最低价筛选、合计、导出。"], ["Sort a page, hide owned games, compare, save searches.", "排序页面、隐藏已拥有的游戏、比较、保存搜索。"],
     ["Save this week's digest as a web page you can keep or send", "将本周摘要保存为可留存或发送的网页"], ["Save as page", "保存为网页"], ["⏰ refund closes in {n}d", "⏰ 退款将在 {1} 天后截止"], ["🔔 {} — alert hit", "🔔 {1} — 提醒已触发"], ["📉 -{n}% off peak", "📉 较峰值下降 {1}%"], ["⏳ offer ends in under a day", "⏳ 优惠不到一天后结束"], ["⏳ offer ends in {n}d", "⏳ 优惠将在 {1} 天后结束"],
+    ["🔗 A new \"More from Solvaris\" link in the popup and on the options page", "🔗 弹出窗口和设置页新增“更多 Solvaris 作品”链接"],
     ["Copied ✓", "已复制 ✓"], ["Couldn't copy", "无法复制"], ["Buy Me a Coffee", "请我喝杯咖啡"], ["🧡 Coffee", "🧡 咖啡"],
     // first-run wizard
     ["Welcome.", "欢迎。"], ["GOG Enhancer adds the bits the store doesn't: live currency conversion, price history, custom tags, Hebrew, and a bunch of small visual upgrades. Two minutes to set up.", "GOG Enhancer 补充商店没有的功能：实时货币换算、价格历史、自定义标签、希伯来语，以及一些小的视觉升级。两分钟即可完成设置。"],
