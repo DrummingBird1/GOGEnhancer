@@ -101,7 +101,7 @@
 
       // common
       "common.moreFromSolvaris": "More from Solvaris",
-      "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Interface language",
     },
     he: {
@@ -172,7 +172,7 @@
 
       // common
       "common.moreFromSolvaris": "עוד מ־Solvaris",
-      "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/he/projects/gog-enhancer/",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/he/projects/gog-enhancer/",
       "language.label": "שפת ממשק",
     },
     ru: {
@@ -243,7 +243,7 @@
 
       // common
       "common.moreFromSolvaris": "Другие проекты Solvaris",
-      "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Язык интерфейса",
     },
     pl: {
@@ -314,7 +314,7 @@
 
       // common
       "common.moreFromSolvaris": "Więcej od Solvaris",
-      "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Język interfejsu",
     },
     de: {
@@ -385,7 +385,7 @@
 
       // common
       "common.moreFromSolvaris": "Mehr von Solvaris",
-      "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Oberflächensprache",
     },
     fr: {
@@ -456,7 +456,7 @@
 
       // common
       "common.moreFromSolvaris": "Plus de Solvaris",
-      "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Langue de l'interface",
     },
     es: {
@@ -527,7 +527,7 @@
 
       // common
       "common.moreFromSolvaris": "Más de Solvaris",
-      "common.moreFromSolvaris.url": "https://solvaris-website.vercel.app/projects/gog-enhancer/",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Idioma de la interfaz",
     },
   };

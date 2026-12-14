@@ -217,4 +217,4 @@ GOG Enhancer 免费、开源、无广告，也不收集数据。如果它为你�
 
 完全自愿——无论如何，所有功能都对所有人保持免费。
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)

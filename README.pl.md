@@ -217,4 +217,4 @@ GOG Enhancer jest darmowy, ma otwarty kod, nie pokazuje reklam i nie zbiera dany
 
 Całkowicie dobrowolnie — wszystkie funkcje pozostają darmowe dla wszystkich niezależnie od tego.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
