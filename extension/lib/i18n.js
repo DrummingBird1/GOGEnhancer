@@ -100,6 +100,8 @@
       "options.section.language.sub": "Switch the extension UI language. Doesn't affect GOG.com itself (that's controlled by the Hebrew translations toggle in the popup).",
 
       // common
+      "common.moreFromSolvaris": "More from Solvaris",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Interface language",
     },
     he: {
@@ -169,6 +171,8 @@
       "options.section.language.sub": "החלף את שפת ה-UI של ההרחבה. לא משפיע על GOG.com עצמו (שם השליטה היא בtoggle של תרגום עברית בפופאפ).",
 
       // common
+      "common.moreFromSolvaris": "עוד מ־Solvaris",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/he/projects/gog-enhancer/",
       "language.label": "שפת ממשק",
     },
     ru: {
@@ -238,6 +242,8 @@
       "options.section.language.sub": "Меняет язык интерфейса расширения. Не влияет на сам GOG.com (это переключатель перевода на иврит в поп-апе).",
 
       // common
+      "common.moreFromSolvaris": "Другие проекты Solvaris",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Язык интерфейса",
     },
     pl: {
@@ -307,6 +313,8 @@
       "options.section.language.sub": "Zmienia język interfejsu rozszerzenia. Nie wpływa na sam GOG.com (to kontroluje przełącznik tłumaczenia na hebrajski w popupie).",
 
       // common
+      "common.moreFromSolvaris": "Więcej od Solvaris",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Język interfejsu",
     },
     de: {
@@ -376,6 +384,8 @@
       "options.section.language.sub": "Ändert die Sprache der Erweiterungsoberfläche. Hat keinen Einfluss auf GOG.com selbst (das steuert der Hebräisch-Übersetzungsschalter im Popup).",
 
       // common
+      "common.moreFromSolvaris": "Mehr von Solvaris",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Oberflächensprache",
     },
     fr: {
@@ -445,6 +455,8 @@
       "options.section.language.sub": "Change la langue de l'interface de l'extension. N'affecte pas GOG.com lui-même (c'est contrôlé par l'option de traduction hébraïque dans le popup).",
 
       // common
+      "common.moreFromSolvaris": "Plus de Solvaris",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Langue de l'interface",
     },
     es: {
@@ -514,6 +526,8 @@
       "options.section.language.sub": "Cambia el idioma de la interfaz de la extensión. No afecta a GOG.com (eso lo controla el interruptor de traducción al hebreo en el popup).",
 
       // common
+      "common.moreFromSolvaris": "Más de Solvaris",
+      "common.moreFromSolvaris.url": "https://solvaris-website.pages.dev/projects/gog-enhancer/",
       "language.label": "Idioma de la interfaz",
     },
   };
