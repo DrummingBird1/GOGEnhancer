@@ -141,13 +141,40 @@
   const LIST_PRICE_SEL = 's, del, strike, [selenium-id="ProductBasePrice"], [class*="base-amount"], [selenium-id="LowestPriceBeforeDiscount"]';
 
   /**
+   * The price in the page's own structured data (JSON-LD `offers`): the same
+   * figure the page shows, in the visitor's currency, "0" for a free game.
+   * Games that can't be bought yet have no offer.
+   * @returns {{ value: number, currency: string } | null}
+   */
+  function offerPrice() {
+    for (const item of ldItems()) {
+      const offer = Array.isArray(item?.offers) ? item.offers[0] : item?.offers;
+      const value = parseFloat(offer?.price);
+      if (Number.isFinite(value) && value >= 0 && /^[A-Z]{3}$/.test(offer?.priceCurrency)) return { value, currency: offer.priceCurrency };
+    }
+    return null;
+  }
+
+  /**
    * What this game costs now, or null when the page does not say so clearly:
-   * the site's own "final price" hook, or else the one price that stands in the
-   * buy area. Never a price from elsewhere on the page — recommendations and
-   * add-ons show prices of OTHER games.
+   * the price it shows, or else the one in its structured data. Never a price
+   * from elsewhere on the page — recommendations and add-ons show prices of
+   * OTHER games.
    * @returns {number | null}
    */
   function askingPrice() {
+    const seen = shownPrice();
+    if (seen !== null) return seen;
+    const offer = offerPrice();
+    return offer && offer.value > 0 && offer.currency === pageCurrencyCode() ? offer.value : null;
+  }
+
+  /**
+   * The price as the page shows it: the site's own "final price" hook, or else
+   * the one price that stands in the buy area.
+   * @returns {number | null}
+   */
+  function shownPrice() {
     const code = pageCurrencyCode();
     const final = priceOf(G.findFinalPrice(), code);
     if (final) return final.value;
@@ -253,23 +280,27 @@
     return [...seen];
   }
 
+  /** Every object of the page's JSON-LD. @returns {any[]} */
+  function ldItems() {
+    /** @type {any[]} */
+    const out = [];
+    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try {
+        out.push(...[JSON.parse(s.textContent || "")].flat());
+      } catch {
+        // Malformed JSON-LD is the page's problem.
+      }
+    }
+    return out;
+  }
+
   /**
    * The page's schema.org Product (JSON-LD), or null. It carries the product id
    * (`sku`) and the release date, both far more stable than any class name.
    * @returns {any | null}
    */
   function ldProduct() {
-    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-      try {
-        const data = JSON.parse(s.textContent || "");
-        for (const item of Array.isArray(data) ? data : [data]) {
-          if (item && (item.sku || item.releaseDate)) return item;
-        }
-      } catch {
-        // Malformed JSON-LD is the page's problem.
-      }
-    }
-    return null;
+    return ldItems().find((item) => item && (item.sku || item.releaseDate)) || null;
   }
 
   /** Release year from the page's JSON-LD, or null. */
@@ -418,6 +449,16 @@
     return out;
   }
 
+  /**
+   * How many links to games the page's own content has, whatever they look
+   * like. What tells "the tiles were renamed" from "nothing to show".
+   */
+  function gameLinkCount() {
+    const root = G.pageType() === "wishlist" ? document.querySelector(".account__products") : document;
+    if (!root) return 0;
+    return G.findCards(root, { includeProcessed: true }).filter((a) => !a.closest(".menu-v3, header, footer")).length;
+  }
+
   /** The grid that holds the catalog tiles, or null. */
   function catalogGrid() {
     const sel = document.querySelector(".paginated-products-grid");
@@ -535,6 +576,8 @@
     isGameOwned,
     readGamePrices,
     askingPrice,
+    shownPrice,
+    offerPrice,
     promoEndRaw,
     readLanguages,
     readRating,
@@ -550,6 +593,7 @@
     readReviews,
     reviewsMount,
     catalogTiles,
+    gameLinkCount,
     catalogGrid,
     readTile,
     wishlistRows,

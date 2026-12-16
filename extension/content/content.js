@@ -164,6 +164,7 @@
     ["wishlist tools", () => ensureWishlistFilters()],
     ["game page", () => enhanceGamePage()],
     ["review tools", () => window.GOGPlusReviewTools?.applyReviewFilter()],
+    ["page contract", () => window.GOGPlusDomContract?.schedule()],
     ["site signals", () => window.GOGPlusSiteSignals?.reportSaleBanner()],
   ];
 

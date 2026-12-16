@@ -925,8 +925,44 @@ try {
       const sections = await page.evaluate(() => [...document.querySelectorAll("#gog-plus-gp-body > [data-section-id]")].map((x) => x.dataset.sectionId));
       check("game page: the panel's sections are built and identified", sections.includes("history") && sections.includes("tags"), sections.join());
       check("no uncaught page errors", page.errors.length === 0, page.errors.slice(0, 3).join(" | "));
+      const twice = await page.evaluate(() => {
+        const shown = document.querySelector('[selenium-id="ProductFinalPrice"]')?.firstChild?.textContent?.trim();
+        const offers = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => JSON.parse(s.textContent)).map((x) => x.offers?.[0] || x.offers).find(Boolean);
+        return { shown, offer: offers?.price, currency: offers?.priceCurrency, body: document.body.className.match(/prices-in-([a-z]{3})/)?.[1] };
+      });
+      check("game page: the shown price and its currency agree with the page's structured data", Number(twice.shown) === Number(twice.offer) && twice.currency?.toLowerCase() === twice.body, JSON.stringify(twice));
       await shot(page, "live-game");
       await page.close();
+    }
+
+    {
+      // Pages that rightly have no price: the page contract must stay silent.
+      const pick = async (query, re) => {
+        const list = await open(`/en/games?${query}`);
+        await list.waitForSelector("product-tile", { timeout: 20000 }).catch(() => {});
+        await new Promise((r) => setTimeout(r, 2500));
+        const path = await list.evaluate((src) => {
+          const t = [...document.querySelectorAll("product-tile")].find((e) => new RegExp(src, "i").test(e.textContent));
+          const a = t?.querySelector("a[href*='/game/']");
+          return a ? new URL(a.href).pathname : null;
+        }, re);
+        await list.close();
+        return path;
+      };
+      for (const [label, query, re] of [["free", "priceRange=0,0", "free"], ["coming soon", "releaseStatuses=upcoming", "soon"]]) {
+        const path = await pick(query, re);
+        check(`a ${label} game was found in the catalog`, !!path, query);
+        if (!path) continue;
+        await setSettings({ local: { contractMisses: {}, failureLog: [], priceHistory: {} } });
+        const page = await open(path);
+        const panel = await page.waitForSelector("#gog-plus-gamepanel", { timeout: 20000 }).then(() => true, () => false);
+        await new Promise((r) => setTimeout(r, 7000));
+        const after = await storageGet("local", ["contractMisses", "failureLog", "priceHistory"]);
+        const quiet = !Object.keys(after.contractMisses || {}).length && !(after.failureLog || []).length;
+        check(`${label} game page: the panel mounts, nothing is reported broken and no price is recorded`, panel && quiet && !Object.keys(after.priceHistory || {}).length, JSON.stringify({ path, panel, ...after }).slice(0, 400));
+        check("no uncaught page errors", page.errors.length === 0, page.errors.slice(0, 3).join(" | "));
+        await page.close();
+      }
     }
 
     if (AUTH) {

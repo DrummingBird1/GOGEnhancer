@@ -20,7 +20,7 @@
   const PER_BROWSER_KEYS = [
     "syncFolderName", "lastFolderSyncAt", "syncBaseMeta", "syncConflicts",
     "autoSync", "autoBackup", "lastAutoBackupAt", "webhookUrl", "webhookEnabled",
-    "notifyQueue", "tourSeen", "netLog", "failureLog", "failureSeenAt",
+    "notifyQueue", "tourSeen", "netLog", "failureLog", "failureSeenAt", "contractMisses", "storeLows",
   ];
 
   /** Price points kept per game: the `historyMaxEntries` setting's range, and what an import may carry. */

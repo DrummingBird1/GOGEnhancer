@@ -256,3 +256,26 @@ describe("the currency table and the stores GOG prints", () => {
     expect(document.querySelector("#p .gog-plus-conv-note").textContent).toContain("34"); // 85.5 / 10 x 4
   });
 });
+
+// What the catalog shows a visitor whose region formats money right to left
+// (seen live on 2026-12-16): invisible direction marks on both sides of the space.
+describe("prices with invisible direction marks", () => {
+  const MARKED = "\u200f37.20\u00a0\u200f\u20aa";
+  beforeEach(() => {
+    window.GOGPlusContentState.settings = { ...window.GOG_PLUS_DEFAULTS, targetCurrency: "EUR", rates: { ILS: 4, EUR: 0.8 }, currencyConverter: true, taxEstimator: false, richTooltips: false };
+    window.GOGPlusContentState.pageCurrency = { code: "ILS", symbol: "\u20aa" };
+  });
+
+  it("are read", () => {
+    expect(window.GOGPlusCurrency.parsePrice(MARKED, "ILS")).toBe(37.2);
+    expect(window.GOGPlusCurrency.parsePrice(MARKED)).toBe(37.2);
+  });
+  it("are converted once, and stay converted on the next pass", () => {
+    document.body.innerHTML = `<product-tile><product-price><price-value><span class="final-value">${MARKED}</span></price-value></product-price></product-tile>`;
+    window.GOGPlusCurrencyFeature.applyCurrencyConversion();
+    window.GOGPlusCurrencyFeature.applyCurrencyConversion();
+    const notes = [...document.querySelectorAll(".gog-plus-conv-note")].map((n) => n.textContent.trim());
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toContain("7.44");
+  });
+});

@@ -157,6 +157,7 @@ The **"native" theme** (`content/native-theme.js`) hard-codes no palette: it rea
 
 ### When gog.com changes its markup (playbook)
 
+0. Users are told too: `content/dom-contract.js` compares each page with itself (its JSON-LD names a price, but none can be read; it links to games, but has no tiles) and, after two such pages in a row, writes to the local failure log the popup shows. While the shown price can't be read, `askingPrice()` uses the JSON-LD one. Free and coming-soon pages have no price and are not failures.
 1. Reproduce with `E2E_LIVE=1 npm run e2e` — a failing live check names the lookup that stopped working; the options page's "Check this page" shows which adapter strategy matched.
 2. Inspect the real page (the in-app browser works logged-out), update **only** the lookup in `gog-dom.js` / `gog-dom-facts.js`, and add the new shape to `e2e/fixtures-real.mjs` (structure only, no content) **and** `tests/helpers/fixtures.js`.
 3. Re-run `E2E_ONLY=real npm run e2e`, then the full gates. Note the inspection date in the "Site adapter" section above.

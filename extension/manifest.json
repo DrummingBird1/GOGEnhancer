@@ -93,6 +93,7 @@
         "content/features/site-signals.js",
         "content/features/command-palette.js",
         "content/features/keyboard-nav.js",
+        "content/dom-contract.js",
         "content/content.js"
       ],
       "css": [

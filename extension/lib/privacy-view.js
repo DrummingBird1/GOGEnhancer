@@ -35,7 +35,7 @@
     { id: "sync", label: "Folder-sync and backup bookkeeping", keys: ["syncMeta", "syncConflicts", "syncBaseMeta", "lastFolderSyncAt", "syncFolderName", "syncEncrypt", "autoSync", "autoBackup", "autoBackupKeep", "lastAutoBackupAt"] },
     { id: "webhook", label: "Your webhook address (a secret — never exported)", keys: ["webhookUrl", "webhookEnabled"] },
     { id: "caches", label: "Caches (mods list, wishlist badge)", keys: ["modsList", "modsUpdatedAt", "wishlistCache", "wishlistCacheUpdatedAt", "wishlistSlugs", "storeLows"] },
-    { id: "log", label: "The request list below, and the record of features that failed", keys: ["netLog", "failureLog", "failureSeenAt"] },
+    { id: "log", label: "The request list below, and the record of features that failed", keys: ["netLog", "failureLog", "failureSeenAt", "contractMisses"] },
     { id: "misc", label: "Small flags", keys: ["tagDashboardDensity", "lastSeenVersion", "tourSeen"] },
   ];
 

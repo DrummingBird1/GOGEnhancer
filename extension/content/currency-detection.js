@@ -30,6 +30,13 @@
     { code: "PLN", symbol: "zł", guess: true },
   ];
 
+  // Invisible direction marks: right-to-left regions print "37.20 ₪" with one
+  // before the number and one before the symbol, which would hide the symbol
+  // from every pattern that expects it next to the number.
+  const MARKS_RE = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+  /** @param {string | null | undefined} text */
+  const withoutMarks = (text) => String(text || "").replace(MARKS_RE, "");
+
   /** @type {Record<string, string>} */
   const SYMBOL_TO_CODE = {};
   /** @type {Record<string, string>} */
@@ -81,7 +88,7 @@
 
   function codesIn(text) {
     const found = [];
-    let rest = String(text || "");
+    let rest = withoutMarks(text);
     for (const sym of SYMBOLS_LONGEST_FIRST) {
       if (!rest.includes(sym)) continue;
       const { lead, trail, esc } = symbolPattern(sym);
@@ -202,6 +209,7 @@
    */
   function parsePrice(text, knownCurrency = null) {
     if (!text) return null;
+    text = withoutMarks(text);
 
     // Symbol-first ("$19.99") or symbol-last ("19,99 €") — which side the
     // symbol sits on varies by locale and by how GOG's markup is built.
@@ -244,5 +252,6 @@
     CODE_TO_SYMBOL,
     symbolPattern,
     symbolGroup,
+    withoutMarks,
   };
 })();

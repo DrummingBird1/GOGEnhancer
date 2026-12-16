@@ -147,6 +147,7 @@
     "failureSeenAt",
     "packInfo",
     "storeLows",
+    "contractMisses",
   ]);
 
   /**

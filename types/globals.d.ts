@@ -167,6 +167,7 @@ declare global {
     GOGPlusSyncCore?: GogPlusLooseApi;
     GOGPlusHistoryCore?: GogPlusLooseApi;
     GOGPlusVerdict?: GogPlusLooseApi;
+    GOGPlusDomContract?: GogPlusLooseApi;
     GOGPlusNotifyText?: GogPlusLooseApi;
     GOGPlusLibrarySearch?: GogPlusLooseApi;
     GOGPlusDeals?: GogPlusLooseApi;
