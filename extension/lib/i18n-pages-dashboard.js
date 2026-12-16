@@ -397,5 +397,6 @@
     ["Watching it again.", "המשחק חזר למעקב.", "Снова отслеживается.", "Znów obserwowana.", "Wird wieder beobachtet.", "De nouveau suivi.", "Se sigue de nuevo."],
     ["Put back.", "השינוי בוטל.", "Возвращено.", "Przywrócono.", "Zurückgesetzt.", "Rétabli.", "Restaurado."],
     ["No game matches.", "אין משחק מתאים.", "Нет подходящих игр.", "Brak pasujących gier.", "Kein passendes Spiel.", "Aucun jeu ne correspond.", "Ningún juego coincide."],
+    ["{}% full — delete old price history in Advanced Options", "{1}% מלא — מחקו היסטוריית מחירים ישנה באפשרויות המתקדמות", "Заполнено на {1}% — удалите старую историю цен в расширенных настройках", "Zajęte {1}% — usuń starą historię cen w opcjach zaawansowanych", "{1} % belegt – lösche alten Preisverlauf in den erweiterten Optionen", "Rempli à {1} % — supprimez l'ancien historique des prix dans les options avancées", "{1} % lleno: borra el historial de precios antiguo en las opciones avanzadas"],
   ]);
 })();

@@ -126,6 +126,7 @@ for (const [area, seed] of [["sync", sync], ["local", local]]) {
 }
 // The FX job may legitimately refresh the rates on first start.
 check("every setting and every piece of data the user had is intact", lost.filter((k) => !k.startsWith("sync.rates")).length === 0, lost.join(" || "));
+check("the look the profile had stays, although new installs start quieter", after.sync.theme === "crt" && after.sync.drmFreeBanner === true && after.sync.designInjection === true, JSON.stringify([after.sync.theme, after.sync.drmFreeBanner, after.sync.designInjection]));
 check("nothing the old release stored was dropped", Object.keys(before.local).every((k) => k in after.local) && Object.keys(before.sync).every((k) => k in after.sync));
 
 // 5. Pages still work with that data.

@@ -146,6 +146,14 @@ describe("GOGPlusMigrations.run — v2→v3 (purchaseLog: string → {date, pric
     expect(local.purchaseLog.celeste).toEqual({ date: "2026-02-20", price: 5 });
   });
 
+  it("also runs when another device already raised the synced version", async () => {
+    await new Promise((r) => chrome.storage.sync.set({ settingsVersion: 4 }, r));
+    await new Promise((r) => chrome.storage.local.set({ purchaseLog: { hades: "2026-01-10" } }, r));
+    await window.GOGPlusMigrations.run();
+    const local = await new Promise((r) => chrome.storage.local.get(["purchaseLog"], r));
+    expect(local.purchaseLog.hades).toEqual({ date: "2026-01-10" });
+  });
+
   it("is a safe no-op when purchaseLog is empty or absent", async () => {
     await new Promise((r) => chrome.storage.sync.set({ settingsVersion: 2 }, r));
     await window.GOGPlusMigrations.run();

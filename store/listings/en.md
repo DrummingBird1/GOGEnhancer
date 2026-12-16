@@ -22,8 +22,8 @@ code.
   cross-currency conversion via the rate matrix.
 
 ▸ Price-history tracking + sale-event markers
-  Records a price snapshot every time you visit a game page. The game
-  panel shows the current price, the lowest you have seen and the
+  Records a price snapshot when you open a game page or your wishlist.
+  The game panel shows the current price, the lowest you have seen and the
   average on a sparkline with
   hover tooltips for each data point and dashed markers at every 30%+
   price drop. A celebratory banner highlights when the current price
@@ -80,10 +80,11 @@ code.
   now also surfaces your "most patient purchase" and a multi-year trend.
 
 ▸ Weekly digest + auto-tag suggestions
-  A new "This week" panel in the popup summarizes refund windows closing
-  soon, price-alert hits, and wishlist drops — computed regardless of the
-  desktop-notifications toggle, so it's useful even with notifications
-  off. Untagged games in the tag dashboard also show a one-click suggested
+  The popup opens on the games you follow: which are at a good price
+  now, what ends soon, and which reached your target. A Watching tab in
+  the dashboard lists them all, with a target for each or one for all.
+  Prices are the ones you saw on gog.com; a weekly digest can be
+  downloaded. Untagged games in the tag dashboard also show a one-click suggested
   tag based on GOG's own genre metadata, never applied without a click.
 
 ▸ Accessibility, custom themes, and smarter filtering
@@ -183,7 +184,7 @@ code.
   notification when wishlist deals appear (opt-in).
 
 ▸ Theme picker + visual upgrade
-  Neon (default), Classic GOG, CRT Green, Sunset, Light, Auto, a new
+  Native (default for new installs), Neon, Classic GOG, CRT Green, Sunset, Light, Auto, a new
   High Contrast theme, and a Custom theme editor for picking your own
   colors. System-font monospace numerals for prices, era-aware accents
   (CRT scan-lines for classics, neon underglow for cyberpunk/witcher,

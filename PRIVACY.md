@@ -48,7 +48,7 @@ extension:
 | Your feature toggles (which UI pieces are on, including the refund timer and desktop notifications switches) | `chrome.storage.sync` | So your preferences survive across devices if you are signed into Chrome with sync enabled |
 | Your currency choice, VAT rate, region preset, and selected theme | `chrome.storage.sync` | Same — small preferences that should travel with you |
 | Tags, per-tag colors, your custom tag ordering, and notes you add to games | `chrome.storage.local` | Personal organization on the GOG store |
-| Price snapshots from game pages you visit | `chrome.storage.local` | Personal price-history charts (100 snapshots per game by default, adjustable from 10 to 500; duplicates of the same price are collapsed; if the total grows past about 2 MB, the games updated least recently are dropped first) |
+| Price snapshots from game pages you visit | `chrome.storage.local` | Personal price-history charts (100 snapshots per game by default, adjustable from 10 to 500; duplicates of the same price are collapsed; if the total grows past about 4 MB, the games updated least recently are dropped first, and games you watch or wrote a note about last) |
 | Manual purchase dates you enter for the refund-window timer | `chrome.storage.local` | Local-only countdown of GOG's 30-day refund window |
 | Dedup log for desktop notifications you've already received | `chrome.storage.local` | So we don't fire the same alert twice |
 | Cached list of moddable games | `chrome.storage.local` | To show the "★ MOD" badge without re-fetching constantly |

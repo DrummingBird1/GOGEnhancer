@@ -201,7 +201,7 @@ ES module service worker. Three responsibilities:
    - `gog-plus-wishlist` (every 6 h) — update toolbar badge from cached count (see below).
    - `gog-plus-daily` (every 24 h) — local-only. Scans `purchaseLog`, fires `chrome.notifications` for refund windows with 1–2 days left. Only runs if the user enabled `desktopNotifications`; dedupes via `notifLog`.
    - `FLUSH_ALARM` — delivers notifications that quiet hours or the "daily batch" mode held back; `AUTOSYNC_ALARM` (30 min) — folder auto-sync (see Folder sync).
-2. **Lifecycle**: on `onInstalled`, run `GOGPlusMigrations.run()` → `ensureDefaults()` → create alarms → open onboarding tab if `reason === "install"`.
+2. **Lifecycle**: on `onInstalled`, run `GOGPlusMigrations.run()` → `ensureDefaults()` → create alarms → open onboarding tab if `reason === "install"`. After an update, only a new major version opens the "what's new" tab; any other one sets `updateDot`, a dot on the toolbar icon that goes when the popup is opened.
 3. **Message handler** for `force-fx-refresh`, `force-mods-refresh`, `force-wishlist-refresh`, `wishlist-report`, `open-tag-dashboard`, plus the v4 `sale-radar` (content script reports prices it saw → radar heuristic), `webhook-test` and `force-flush`.
 
    **Notifications go through one pipeline** (`emit` → `deliver` → `flushQueue` → optional `postWebhook`) governed by the pure `lib/notify-policy.js`: quiet hours (may wrap midnight), "daily" batching, price thresholds, per-tag alerts, the sale radar, and a digest that includes ending-soon offers. Status-change dates and note revisions are stamped from `storage.onChanged` in the SW too, so no write site needs to know.

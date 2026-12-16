@@ -149,6 +149,7 @@
     "storeLows",
     "contractMisses",
     "watchMuted",
+    "updateDot",
   ]);
 
   /**

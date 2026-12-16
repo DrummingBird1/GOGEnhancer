@@ -114,8 +114,8 @@ describe("price-history total-size eviction (evictLeastRecentlyUpdated)", () => 
   });
 
   // ~19KB per fully-populated (500-entry) game, so ~111 games clears the
-  // 2MB budget — 140 gives headroom without the test getting too slow.
-  const GAMES_TO_EXCEED_BUDGET = 140;
+  // 4MB budget at about twice that — 240 gives headroom without the test getting too slow.
+  const GAMES_TO_EXCEED_BUDGET = 240;
   const bigEntries = (lastDate) =>
     Array.from({ length: 500 }, (_, i) => ({
       d: i === 499 ? lastDate : "2020-01-01",
@@ -137,6 +137,25 @@ describe("price-history total-size eviction (evictLeastRecentlyUpdated)", () => 
     expect(history.game_0).toBeUndefined();
     expect(history[`game_${GAMES_TO_EXCEED_BUDGET - 1}`]).toBeDefined();
     expect(JSON.stringify(history).length).toBeLessThanOrEqual(TOTAL_BUDGET_BYTES);
+  });
+
+  it("keeps watched and noted games while there is anything else to evict", () => {
+    const history = {};
+    for (let g = 0; g < GAMES_TO_EXCEED_BUDGET; g++) history[`game_${g}`] = bigEntries(`${1990 + g}-01-01`);
+    evictLeastRecentlyUpdated(history, new Set(["game_0"]));
+    expect(history.game_0).toBeDefined(); // the stalest of all, but watched
+    expect(history.game_1).toBeUndefined();
+    expect(JSON.stringify(history).length).toBeLessThanOrEqual(TOTAL_BUDGET_BYTES);
+  });
+
+  it("the writer keeps the games in the user's alerts, wishlist and notes", async () => {
+    const priceHistory = {};
+    for (let g = 0; g < GAMES_TO_EXCEED_BUDGET; g++) priceHistory[`game_${g}`] = bigEntries(`${1990 + g}-01-01`);
+    await new Promise((r) => chrome.storage.local.set({ priceHistory, wishlistSlugs: ["game_0"], priceAlerts: { game_1: { threshold: 5, currency: "USD" } }, notes: { game_2: "gift" } }, r));
+    await History.record("fresh_game", 9.99, "USD");
+    const after = (await new Promise((r) => chrome.storage.local.get(["priceHistory"], r))).priceHistory;
+    expect(Object.keys(after)).toEqual(expect.arrayContaining(["game_0", "game_1", "game_2", "fresh_game"]));
+    expect(after.game_3).toBeUndefined();
   });
 
   it("never evicts every game if evicting fewer already fits the budget", () => {

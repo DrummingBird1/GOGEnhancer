@@ -123,6 +123,7 @@
    * @property {Record<string, true | string>} notInterested slug -> date hidden from catalogs
    * @property {Record<string, { p: number, at: number, checked: number }>} storeLows lowest price ever per CheapShark (USD), a one-week cache
    * @property {Record<string, string[]>} contractMisses check id → pages where a required part was missing (content/dom-contract.js)
+   * @property {string} updateDot the version whose "what's new" dot is on the toolbar icon, or ""
    * @property {Record<string, string>} watchMuted slug -> day the user stopped watching it
    * @property {Record<string, GameFacts>} gameFacts per-game facts read from game pages (languages, ratings, last price…)
    * @property {Record<string, string>} catalogPresets name -> saved catalog path + query
@@ -301,7 +302,7 @@
     currencyConverter: true,
     taxEstimator: false,
     refundBadge: true,
-    drmFreeBanner: true,
+    drmFreeBanner: false,
     hideExpiredSales: true,
     hebrewTranslations: false,
     rtlLayout: false,
@@ -309,7 +310,7 @@
     wishlistFilters: true,
     modIndicator: true,
     cleanLayout: true,
-    designInjection: true,
+    designInjection: false,
     priceHistoryTracking: true,
     lowestPriceBadge: true,
     itadCompare: true,
@@ -330,7 +331,7 @@
     vatPercent: 0,
     vatLabel: "",
     regionPreset: "none",
-    theme: "neon",
+    theme: "native",
     uiLanguage: "en",
     wishlistAlertPercent: 20,
     priceCompareTable: true,
@@ -410,6 +411,7 @@
     storeLows: {},
     contractMisses: {},
     watchMuted: {},
+    updateDot: "",
     catalogPresets: {},
     tagAlerts: {},
     statusDates: {},

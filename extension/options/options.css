@@ -874,3 +874,6 @@ html.gog-plus-calm *::after { animation: none !important; transition: none !impo
 .priv-table .priv-total { font-weight: 700; }
 .priv-perm { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 0; font-family: var(--mono); font-size: 13px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.odd-points ul { margin: 0 0 12px; padding: 0; list-style: none; max-height: 260px; overflow-y: auto; }
+.odd-points li { padding: 4px 0; }

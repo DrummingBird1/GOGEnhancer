@@ -291,10 +291,16 @@ function renderGames() {
 // see ARCHITECTURE.md's content-script load-order notes on why there's no shared
 // abstraction across the content-script/dashboard boundary.
 /**
- * @param {Array<{d: string, p: number, c: string}>} entries
+ * @param {Array<{d: string, p: number, c: string}>} all
  * @returns {string}
  */
-function buildDashboardChart(entries) {
+function buildDashboardChart(all) {
+  // Prices in another currency would sit on the same scale as if they were this one.
+  const entries = window.GOGPlusHistoryCore.comparable(all);
+  if (entries.length < 2) {
+    const last = entries[entries.length - 1];
+    return last ? `<div class="game-card-chart-legend"><span>Latest: ${symbolFor(last.c || "USD")}${last.p.toFixed(2)}</span></div>` : "";
+  }
   const W = 400, H = 90, PAD_X = 8, PAD_Y = 10;
   const prices = entries.map((e) => e.p);
   const minP = Math.min(...prices);

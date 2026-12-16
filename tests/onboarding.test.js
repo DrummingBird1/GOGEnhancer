@@ -1,61 +1,16 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/i18n.js");
 await import("../extension/lib/storage.js");
 
-function fixtureHtml() {
-  const currencies = ["ILS", "EUR", "GBP", "PLN", "RUB", "none"]
-    .map((c) => `<button class="currency-card" data-cur="${c}"></button>`)
-    .join("\n");
-  const regions = ["il", "eu", "uk", "pl", "us", "none"]
-    .map((p) => `<button class="region-card" data-preset="${p}"></button>`)
-    .join("\n");
-  const themes = ["neon", "classic", "crt", "sunset", "light"]
-    .map((t) => `<button class="theme-card" data-theme="${t}"></button>`)
-    .join("\n");
-  const featureIds = [
-    "f-design", "f-banner", "f-refund", "f-mods", "f-history",
-    "f-itad", "f-wlAlerts", "f-tags", "f-hebrew", "f-rtl",
-  ];
-  const features = featureIds.map((id) => `<input type="checkbox" id="${id}" checked>`).join("\n");
-
-  return `
-    <span id="onboardingVersion">v2.4</span>
-    <span class="step-dot active" data-step="1">1</span>
-    <span class="step-dot" data-step="2">2</span>
-    <span class="step-dot" data-step="3">3</span>
-    <span class="step-dot" data-step="4">4</span>
-
-    <section class="step active" data-step="1">
-      <div id="currencyGrid">${currencies}</div>
-      <select id="moreCurrency"><option value="">Another currency…</option></select>
-      <button data-action="next" disabled id="next1">Continue</button>
-    </section>
-
-    <section class="step" data-step="2">
-      <div id="regionGrid">${regions}</div>
-      <button data-action="back">Back</button>
-      <button data-action="next" id="next2">Continue</button>
-    </section>
-
-    <section class="step" data-step="3">
-      ${features}
-      <button data-action="back">Back</button>
-      <button id="next3">Continue</button>
-    </section>
-
-    <section class="step" data-step="4">
-      <div id="onboardingThemes">${themes}</div>
-      <button data-action="back">Back</button>
-      <button id="finish">Finish setup</button>
-    </section>
-
-    <section class="step" data-step="5">
-      <button id="closeBtn">Close window</button>
-    </section>
-  `;
-}
+// The real page, so a control that is renamed or dropped fails here.
+const fixtureHtml = () =>
+  readFileSync(resolve(__dirname, "../extension/onboarding/onboarding.html"), "utf8")
+    .match(/<body[^>]*>([\s\S]*)<\/body>/)[1]
+    .replace(/<script[\s\S]*?<\/script>/g, "");
 
 async function bootOnboarding() {
   document.body.innerHTML = fixtureHtml();
@@ -97,16 +52,17 @@ describe("step 1 — currency", () => {
     expect(document.querySelector('.currency-card[data-cur="ILS"]').classList.contains("selected")).toBe(true);
   });
 
-  it("persists the chosen currency and advances to step 2 pre-selecting the mapped region", async () => {
+  it("persists the chosen currency and advances, adding no tax unless asked", async () => {
     await bootOnboarding();
     document.querySelector('.currency-card[data-cur="EUR"]').click();
     document.getElementById("next1").click();
     await new Promise((r) => setTimeout(r, 0));
-    const s = await new Promise((r) => chrome.storage.sync.get(["targetCurrency", "currencyConverter"], r));
+    const s = await new Promise((r) => chrome.storage.sync.get(["targetCurrency", "currencyConverter", "taxEstimator", "vatPercent"], r));
     expect(s.targetCurrency).toBe("EUR");
+    expect(s.taxEstimator).toBe(false);
+    expect(s.vatPercent).toBe(0);
     expect(s.currencyConverter).toBe(true);
     expect(document.querySelector('.step[data-step="2"]').classList.contains("active")).toBe(true);
-    expect(document.querySelector('.region-card[data-preset="eu"]').classList.contains("selected")).toBe(true);
   });
 
   it("sets currencyConverter to false when 'none' is chosen", async () => {
@@ -151,91 +107,59 @@ describe("step 1 — the other currencies", () => {
   });
 });
 
-describe("step 2 — region preset", () => {
-  it("applies the selected preset's currency/VAT and enables the tax estimator when VAT > 0", async () => {
+const sync = (keys) => new Promise((r) => chrome.storage.sync.get(keys, r));
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+describe("step 1 — tax, only if asked for", () => {
+  it("adds the region's tax and keeps the chosen currency", async () => {
     await bootOnboarding();
-    document.querySelector('.currency-card[data-cur="RUB"]').click(); // no auto-region mapping for RUB
-    document.getElementById("next1").click();
+    document.querySelector('.currency-card[data-cur="ILS"]').click();
     document.querySelector('.region-card[data-preset="uk"]').click();
-    document.getElementById("next2").click();
-    await new Promise((r) => setTimeout(r, 0));
-    const s = await new Promise((r) =>
-      chrome.storage.sync.get(["targetCurrency", "vatPercent", "regionPreset", "taxEstimator"], r)
-    );
-    expect(s.targetCurrency).toBe("GBP");
-    expect(s.vatPercent).toBe(20);
-    expect(s.regionPreset).toBe("uk");
-    expect(s.taxEstimator).toBe(true);
+    document.getElementById("next1").click();
+    await tick();
+    expect(await sync(["targetCurrency", "vatPercent", "taxEstimator"])).toEqual({ targetCurrency: "ILS", vatPercent: 20, taxEstimator: true });
   });
 
-  it("leaves taxEstimator off for the zero-VAT 'us' preset", async () => {
+  it("stays off for a region without tax", async () => {
     await bootOnboarding();
+    document.querySelector('.currency-card[data-cur="EUR"]').click();
     document.querySelector('.region-card[data-preset="us"]').click();
-    document.getElementById("next2").click();
-    await new Promise((r) => setTimeout(r, 0));
-    const s = await new Promise((r) => chrome.storage.sync.get(["taxEstimator"], r));
-    expect(s.taxEstimator).toBe(false);
+    document.getElementById("next1").click();
+    await tick();
+    expect((await sync(["taxEstimator"])).taxEstimator).toBe(false);
   });
+});
 
-  it("advances to step 3 even with no region selected", async () => {
+describe("step 2 — notifications and finish", () => {
+  it("leaves notifications off when nothing is ticked, and completes the setup", async () => {
     await bootOnboarding();
-    document.getElementById("next2").click();
-    await new Promise((r) => setTimeout(r, 0));
+    document.getElementById("finish").click();
+    await tick();
+    expect(await sync(["desktopNotifications", "wishlistPriceAlerts", "onboardingComplete"])).toEqual({
+      desktopNotifications: false, wishlistPriceAlerts: false, onboardingComplete: true,
+    });
     expect(document.querySelector('.step[data-step="3"]').classList.contains("active")).toBe(true);
   });
-});
 
-describe("step 3 — features", () => {
-  it("persists every feature checkbox and forces enabled=true", async () => {
+  it("ticking wishlist drops turns notifications on with it, and off again together", async () => {
     await bootOnboarding();
-    document.getElementById("f-hebrew").checked = true;
-    document.getElementById("f-mods").checked = false;
-    document.getElementById("next3").click();
-    await new Promise((r) => setTimeout(r, 0));
-    const s = await new Promise((r) =>
-      chrome.storage.sync.get(["hebrewTranslations", "modIndicator", "enabled"], r)
-    );
-    expect(s.hebrewTranslations).toBe(true);
-    expect(s.modIndicator).toBe(false);
-    expect(s.enabled).toBe(true);
-  });
-
-  it("pre-selects the neon theme entering step 4", async () => {
-    await bootOnboarding();
-    document.getElementById("next3").click();
-    await new Promise((r) => setTimeout(r, 0));
-    expect(document.querySelector('.theme-card[data-theme="neon"]').classList.contains("selected")).toBe(true);
-    expect(document.querySelector('.step[data-step="4"]').classList.contains("active")).toBe(true);
-  });
-});
-
-describe("step 4 — theme + finish", () => {
-  it("switches the selected theme card on click", async () => {
-    await bootOnboarding();
-    document.querySelector('.theme-card[data-theme="crt"]').click();
-    expect(document.querySelector('.theme-card[data-theme="crt"]').classList.contains("selected")).toBe(true);
-    expect(document.querySelector('.theme-card[data-theme="neon"]').classList.contains("selected")).toBe(false);
-  });
-
-  it("finish persists the chosen theme, marks onboarding complete, and shows step 5", async () => {
-    await bootOnboarding();
-    document.querySelector('.theme-card[data-theme="sunset"]').click();
+    const notify = document.getElementById("f-notify");
+    const drops = document.getElementById("f-wishlistDrops");
+    drops.click();
+    expect(notify.checked).toBe(true);
+    notify.click();
+    expect(drops.checked).toBe(false);
+    drops.click();
     document.getElementById("finish").click();
-    await new Promise((r) => setTimeout(r, 0));
-    const s = await new Promise((r) => chrome.storage.sync.get(["theme", "onboardingComplete"], r));
-    expect(s.theme).toBe("sunset");
-    expect(s.onboardingComplete).toBe(true);
-    expect(document.querySelector('.step[data-step="5"]').classList.contains("active")).toBe(true);
+    await tick();
+    expect(await sync(["desktopNotifications", "wishlistPriceAlerts"])).toEqual({ desktopNotifications: true, wishlistPriceAlerts: true });
   });
 
-  it("defaults to the neon theme if the user never picks one", async () => {
+  it("closing the page halfway stores nothing but the answers given", async () => {
     await bootOnboarding();
-    document.getElementById("next3").click(); // pre-selects neon per step-3 handler
-    await new Promise((r) => setTimeout(r, 0));
-    document.getElementById("finish").click();
-    await new Promise((r) => setTimeout(r, 0));
-    const s = await new Promise((r) => chrome.storage.sync.get(["theme"], r));
-    expect(s.theme).toBe("neon");
+    document.querySelector('.currency-card[data-cur="EUR"]').click();
+    const s = await sync(["targetCurrency", "taxEstimator", "desktopNotifications"]);
+    expect(s).toEqual({});
   });
 });
 
@@ -246,6 +170,19 @@ describe("navigation", () => {
     document.getElementById("next1").click();
     await new Promise((r) => setTimeout(r, 0));
     expect(document.querySelector('.step[data-step="2"]').classList.contains("active")).toBe(true);
+    document.querySelector('[data-action="back"]').click();
+    expect(document.querySelector('.step[data-step="1"]').classList.contains("active")).toBe(true);
+  });
+
+  it("the last step leads to all settings", async () => {
+    chrome.runtime.openOptionsPage = vi.fn();
+    await bootOnboarding();
+    document.getElementById("openSettings").click();
+    expect(chrome.runtime.openOptionsPage).toHaveBeenCalled();
+  });
+
+  it("back on the first step stays there", async () => {
+    await bootOnboarding();
     document.querySelector('[data-action="back"]').click();
     expect(document.querySelector('.step[data-step="1"]').classList.contains("active")).toBe(true);
   });

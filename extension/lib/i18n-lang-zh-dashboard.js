@@ -381,5 +381,6 @@
     ["Watching it again.", "已重新关注。"],
     ["Put back.", "已还原。"],
     ["No game matches.", "没有匹配的游戏。"],
+    ["{}% full — delete old price history in Advanced Options", "已用 {1}% — 请在高级选项中删除旧的价格历史"],
   ]);
 })();

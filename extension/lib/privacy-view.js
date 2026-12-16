@@ -36,7 +36,7 @@
     { id: "webhook", label: "Your webhook address (a secret — never exported)", keys: ["webhookUrl", "webhookEnabled"] },
     { id: "caches", label: "Caches (mods list, wishlist badge)", keys: ["modsList", "modsUpdatedAt", "wishlistCache", "wishlistCacheUpdatedAt", "wishlistSlugs", "storeLows"] },
     { id: "log", label: "The request list below, and the record of features that failed", keys: ["netLog", "failureLog", "failureSeenAt", "contractMisses"] },
-    { id: "misc", label: "Small flags", keys: ["tagDashboardDensity", "lastSeenVersion", "tourSeen"] },
+    { id: "misc", label: "Small flags", keys: ["tagDashboardDensity", "lastSeenVersion", "updateDot", "tourSeen"] },
   ];
 
   /** Keys the "forget what you learned" button removes. */

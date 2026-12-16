@@ -267,10 +267,31 @@ describe("onInstalled", () => {
     });
   });
 
-  it("does not open onboarding on an update within v4, but shows what changed in one new tab", async () => {
-    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.0.0" })));
+  it("puts a dot on the icon after an ordinary update, and opens no tab", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.1" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.0" })));
+    version.mockRestore();
+    expect(chrome.tabs.create).not.toHaveBeenCalled();
+    expect((await getLocal(["updateDot"])).updateDot).toBe("5.0.1");
+    expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: "•" });
+  });
+
+  it("opens what's new in a tab for a major version", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.5.2" })));
+    version.mockRestore();
     expect(chrome.tabs.create).toHaveBeenCalledTimes(1);
-    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=4.0.0" });
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=4.5.2" });
+  });
+
+  it("keeps the look of an existing profile and starts a new one quiet", async () => {
+    await setSync({ settingsVersion: 3, targetCurrency: "EUR" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.5.2" })));
+    const keys = ["theme", "drmFreeBanner", "designInjection"];
+    expect(await getSync(keys)).toEqual({ theme: "neon", drmFreeBanner: true, designInjection: true });
+    globalThis.__resetChromeStores();
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "install" })));
+    expect(await getSync(keys)).toEqual({ theme: "native", drmFreeBanner: false, designInjection: false });
   });
 
   it("shows the v4 tour once to someone updating from an older version", async () => {

@@ -57,7 +57,7 @@ async function capture(name, page, { selector, mask = [] } = {}) {
 
 try {
   await setSettings({
-    sync: { theme: "neon", targetCurrency: "ILS", rates: { ILS: 4, EUR: 0.9 }, currencyConverter: true, taxEstimator: false, onboardingComplete: true, lastSeenVersion: "4.0.0", preferredLanguages: ["English"] },
+    sync: { theme: "neon", designInjection: true, drmFreeBanner: true, targetCurrency: "ILS", rates: { ILS: 4, EUR: 0.9 }, currencyConverter: true, taxEstimator: false, onboardingComplete: true, lastSeenVersion: "4.0.0", preferredLanguages: ["English"] },
     local: { tourSeen: "4.0.0", weeklyDigest: SAMPLE_DIGEST },
   });
 

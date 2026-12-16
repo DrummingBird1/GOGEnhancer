@@ -68,7 +68,7 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 - 🌍 **Automatic on-page currency detection** — if GOG already shows EUR (EU users), the extension doesn't convert again.
 - 🎯 **Proper RTL** — using `inline-start`/`end` instead of `left`/`right`, and `unicode-bidi: isolate` for prices.
 - ⌨️ **Keyboard shortcuts** — `Alt+G` opens the popup, `Alt+Shift+G` toggles on/off, `Alt+Shift+H` toggles Hebrew; `Ctrl/Cmd+K` opens a command palette for everything else.
-- 🧙 **Onboarding wizard** — 4 steps (currency, region, features, theme), opens automatically on first install.
+- 🧙 **Onboarding wizard** — 2 short steps (currency, notifications), opens automatically on first install.
 - ☁️ **Sync across devices through a folder you choose** (Dropbox, OneDrive, Google Drive, Syncthing…) — merges tags, notes, status, purchases, alerts and price history per record, optionally encrypted. Nothing of ours is in the middle. Chrome / Edge / Brave.
 - 🔎 **Address-bar library search** — type `gog` + Tab, then a game name, `tag:rpg` or `status:backlog`.
 - 🎨 **Native theme** — samples gog.com's own colors and font so injected UI blends in with whatever the site looks like.

@@ -68,7 +68,7 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 - 🌍 **Automatyczne rozpoznawanie waluty na stronie** — jeśli GOG już pokazuje EUR (użytkownicy z UE), rozszerzenie nie przelicza ponownie.
 - 🎯 **Poprawny RTL** — `inline-start`/`end` zamiast `left`/`right` oraz `unicode-bidi: isolate` dla cen.
 - ⌨️ **Skróty klawiszowe** — `Alt+G` otwiera okno, `Alt+Shift+G` włącza i wyłącza rozszerzenie, `Alt+Shift+H` przełącza hebrajski; `Ctrl/Cmd+K` otwiera paletę poleceń do całej reszty.
-- 🧙 **Kreator pierwszego uruchomienia** — 4 kroki (waluta, region, funkcje, motyw), otwiera się automatycznie po pierwszej instalacji.
+- 🧙 **Kreator pierwszego uruchomienia** — 2 krótkie kroki (waluta, powiadomienia), otwiera się automatycznie po pierwszej instalacji.
 - ☁️ **Synchronizacja między urządzeniami przez wybrany folder** (Dropbox, OneDrive, Google Drive, Syncthing…) — scala tagi, notatki, statusy, zakupy, alerty i historię cen rekord po rekordzie, opcjonalnie szyfrowane. Żaden nasz pośrednik nie bierze w tym udziału. Chrome / Edge / Brave.
 - 🔎 **Wyszukiwanie biblioteki z paska adresu** — wpisz `gog` + Tab, a potem nazwę gry, `tag:rpg` lub `status:backlog`.
 - 🎨 **Motyw „Native”** — pobiera kolory i czcionkę samego gog.com, więc dodane elementy zlewają się ze stroną, jakkolwiek będzie wyglądać.

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/i18n.js");
 await import("../extension/lib/storage.js");
+await import("../extension/lib/history-core.js");
 await import("../extension/lib/migrations.js");
 await import("../extension/lib/game-status.js");
 await import("../extension/lib/backup-crypto.js");
@@ -75,6 +76,8 @@ function fixtureHtml() {
         <input type="file" id="importTagsCsvFile" hidden>
         <button id="clearHistory">clear history</button>
         <button id="clearOldHistory">clear old history</button>
+        <button id="findOddPoints">find</button>
+        <div id="oddPoints" hidden><p id="oddPointsNote"></p><ul id="oddPointsList"></ul><button id="removeOddPoints">remove</button></div>
         <button id="clearTags">clear tags</button>
         <button id="clearAll">reset everything</button>
       </div>
@@ -755,6 +758,26 @@ describe("danger zone", () => {
     await new Promise((r) => setTimeout(r, 0));
     const s = await new Promise((r) => chrome.storage.local.get(["priceHistory"], r));
     expect(s.priceHistory).toEqual({});
+  });
+
+  it("shows price points that don't fit and removes only the ticked ones", async () => {
+    const day = (n) => `2026-01-0${n}`;
+    const list = [{ d: day(1), p: 60, c: "USD" }, { d: day(2), p: 2, c: "USD" }, { d: day(3), p: 60, c: "USD" }];
+    await new Promise((r) => chrome.storage.local.set({ priceHistory: { hades: list, celeste: list } }, r));
+    await bootOptions();
+    document.getElementById("findOddPoints").click();
+    await new Promise((r) => setTimeout(r, 20));
+    const ticks = [...document.querySelectorAll("#oddPointsList input")];
+    expect(ticks).toHaveLength(2);
+    expect(ticks.some((t) => t.checked)).toBe(false); // the user decides
+    document.getElementById("removeOddPoints").click();
+    await new Promise((r) => setTimeout(r, 20));
+    const read = async () => (await new Promise((r) => chrome.storage.local.get(["priceHistory"], r))).priceHistory;
+    expect(await read()).toEqual({ hades: list, celeste: list }); // nothing ticked, nothing removed
+    ticks[0].checked = true;
+    document.getElementById("removeOddPoints").click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(await read()).toEqual({ hades: [list[0], list[2]], celeste: list });
   });
 
   it("clearOldHistory removes only games not seen for a year", async () => {

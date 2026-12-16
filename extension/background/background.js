@@ -179,39 +179,34 @@ const THEME_BADGE_COLORS = {
 
 async function refreshWishlistBadge() {
   try {
-    const { wishlistAlerts, wishlistCache, wishlistCacheUpdatedAt, theme } =
+    const { wishlistAlerts, wishlistCache, wishlistCacheUpdatedAt, theme, updateDot } =
       await self.GOGPlusStorage.get({
         wishlistAlerts: true,
         wishlistCache: { discountedCount: 0 },
         wishlistCacheUpdatedAt: 0,
         theme: "neon",
+        updateDot: "",
       });
-
-    if (!wishlistAlerts) {
-      chrome.action.setBadgeText({ text: "" });
-      chrome.action.setTitle({ title: "GOG Enhancer Settings" });
-      return;
-    }
 
     const fresh = wishlistCacheUpdatedAt && Date.now() - wishlistCacheUpdatedAt < WL_TTL_MS;
-    const count = fresh ? wishlistCache?.discountedCount || 0 : 0;
-
-    if (count > 0) {
-      chrome.action.setBadgeText({ text: String(Math.min(count, 99)) });
-      chrome.action.setBadgeBackgroundColor({
-        color: THEME_BADGE_COLORS[theme] || THEME_BADGE_COLORS.neon,
-      });
-      chrome.action.setTitle({
-        title: `GOG Enhancer — ${count} wishlist item${count === 1 ? "" : "s"} on sale`,
-      });
-    } else {
-      chrome.action.setBadgeText({ text: "" });
-      chrome.action.setTitle({
-        title: fresh
-          ? "GOG Enhancer — no wishlist deals right now"
-          : "GOG Enhancer — visit your wishlist to refresh deal alerts",
-      });
+    const count = wishlistAlerts && fresh ? wishlistCache?.discountedCount || 0 : 0;
+    // The sale count wins over the "updated" dot: the popup says what's new either way.
+    chrome.action.setBadgeText({ text: count > 0 ? String(Math.min(count, 99)) : updateDot ? "•" : "" });
+    if (count > 0 || updateDot) {
+      chrome.action.setBadgeBackgroundColor({ color: THEME_BADGE_COLORS[theme] || THEME_BADGE_COLORS.neon });
     }
+    chrome.action.setTitle({
+      title:
+        count > 0
+          ? `GOG Enhancer — ${count} wishlist item${count === 1 ? "" : "s"} on sale`
+          : updateDot
+            ? `GOG Enhancer — updated to ${updateDot}`
+            : !wishlistAlerts
+              ? "GOG Enhancer Settings"
+              : fresh
+                ? "GOG Enhancer — no wishlist deals right now"
+                : "GOG Enhancer — visit your wishlist to refresh deal alerts",
+    });
   } catch (err) {
     console.warn("[GOG+ bg] wishlist check failed", err);
     chrome.action.setBadgeText({ text: "" });
@@ -909,16 +904,21 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       url: chrome.runtime.getURL("onboarding/onboarding.html"),
     });
   } else if (details.reason === "update") {
-    // A short "what's new" tour, once, for people coming from before v4.
-    const major = parseInt(String(details.previousVersion || "0").split(".")[0], 10);
+    const version = chrome.runtime.getManifest().version;
+    const from = details.previousVersion;
+    if (!from || from === version) return; // a reload, not an update
+    const major = (/** @type {string} */ v) => parseInt(v.split(".")[0], 10) || 0;
     const { tourSeen } = await self.GOGPlusStorage.get({ tourSeen: "" });
-    if (major < 4 && tourSeen !== "4") {
+    if (major(from) < 4 && tourSeen !== "4") {
+      // Coming from before v4: the short tour, once.
       await self.GOGPlusStorage.set({ tourSeen: "4" });
       chrome.tabs.create({ url: chrome.runtime.getURL("tour/tour.html") });
-    } else if (details.previousVersion && details.previousVersion !== chrome.runtime.getManifest().version) {
-      // Every other update: one tab that says what changed, so nobody wonders whether it happened.
-      const from = encodeURIComponent(details.previousVersion);
-      chrome.tabs.create({ url: chrome.runtime.getURL(`tour/whatsnew.html?from=${from}`) });
+    } else if (major(from) < major(version)) {
+      chrome.tabs.create({ url: chrome.runtime.getURL(`tour/whatsnew.html?from=${encodeURIComponent(from)}`) });
+    } else {
+      // Every other update only puts a dot on the icon, until the popup is opened.
+      await self.GOGPlusStorage.set({ updateDot: version });
+      await refreshWishlistBadge();
     }
   }
 });

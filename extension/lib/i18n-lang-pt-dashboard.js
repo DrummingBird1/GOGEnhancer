@@ -381,5 +381,6 @@
     ["Watching it again.", "Acompanhando de novo."],
     ["Put back.", "Desfeito."],
     ["No game matches.", "Nenhum jogo corresponde."],
+    ["{}% full — delete old price history in Advanced Options", "{1}% cheio — apague o histórico de preços antigo nas opções avançadas"],
   ]);
 })();

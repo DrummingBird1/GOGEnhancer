@@ -21,17 +21,14 @@
       <span class="step-dot" data-step="2">2</span>
       <span class="step-line"></span>
       <span class="step-dot" data-step="3">3</span>
-      <span class="step-line"></span>
-      <span class="step-dot" data-step="4">4</span>
     </div>
 
     <!-- ===== STEP 1: Welcome + currency ===== -->
     <section class="step active" data-step="1">
       <h1>Welcome.</h1>
       <p class="lead">
-        GOG Enhancer adds the bits the store doesn't: live currency conversion, price
-        history, custom tags, Hebrew, and a bunch of small visual upgrades.
-        Two minutes to set up.
+        GOG Enhancer shows prices in your currency, remembers what games cost, and
+        tells you when one is worth buying. Two short questions and you're done.
       </p>
 
       <h2 class="step-h2">First, your currency</h2>
@@ -76,40 +73,32 @@
         </select>
       </p>
 
-      <footer class="wizard-foot">
-        <span></span>
-        <button class="next-btn" data-action="next" disabled id="next1">Continue →</button>
-      </footer>
-    </section>
-
-    <!-- ===== STEP 2: Region preset ===== -->
-    <section class="step" data-step="2">
-      <h1>Tax estimator</h1>
-      <p class="lead">
-        GOG shows USD without sales tax. We can show you the post-tax price too,
-        based on a region preset. Pick what fits, or skip.
-      </p>
-
+      <details class="tax-extra">
+        <summary>Also estimate tax (optional)</summary>
+        <p class="step-sub">
+          Adds a percentage to the converted price. GOG's price may already include
+          tax where you live, so leave this alone unless you know you need it.
+        </p>
       <div class="region-grid" id="regionGrid">
         <button class="region-card" data-preset="il">
           <span class="flag">🇮🇱</span>
           <strong>Israel</strong>
-          <span>18% VAT · ILS</span>
+          <span>18% VAT</span>
         </button>
         <button class="region-card" data-preset="eu">
           <span class="flag">🇪🇺</span>
           <strong>European Union</strong>
-          <span>20% VAT (varies) · EUR</span>
+          <span>20% VAT (varies)</span>
         </button>
         <button class="region-card" data-preset="uk">
           <span class="flag">🇬🇧</span>
           <strong>United Kingdom</strong>
-          <span>20% VAT · GBP</span>
+          <span>20% VAT</span>
         </button>
         <button class="region-card" data-preset="pl">
           <span class="flag">🇵🇱</span>
           <strong>Poland</strong>
-          <span>23% VAT · PLN</span>
+          <span>23% VAT</span>
         </button>
         <button class="region-card" data-preset="us">
           <span class="flag">🇺🇸</span>
@@ -122,133 +111,36 @@
           <span>No tax estimation</span>
         </button>
       </div>
+      </details>
 
       <footer class="wizard-foot">
-        <button class="back-btn" data-action="back">← Back</button>
-        <button class="next-btn" data-action="next" id="next2">Continue →</button>
+        <span></span>
+        <button class="next-btn" data-action="next" disabled id="next1">Continue →</button>
       </footer>
     </section>
 
-    <!-- ===== STEP 3: Features ===== -->
-    <section class="step" data-step="3">
-      <h1>Choose your toggles</h1>
+    <!-- ===== STEP 2: Notifications ===== -->
+    <section class="step" data-step="2">
+      <h1>Notifications</h1>
       <p class="lead">
-        Everything is on by default. Untick anything you don't want — you can
-        change all of these later from the popup.
+        Off unless you turn them on. They use the prices you saw while browsing, so
+        open your GOG wishlist now and then to keep them current.
       </p>
-
       <div class="feature-list">
         <label class="feature-row">
-          <input type="checkbox" id="f-design" checked />
+          <input type="checkbox" id="f-notify" />
           <span>
-            <strong>Visual upgrade</strong>
-            <small>Mono prices, era-aware cards (retro CRT for classics, neon for cyber/witcher), depth.</small>
+            <strong>Price alerts and refund reminders</strong>
+            <small>A desktop notification when a game reaches the price you set, or its refund window is about to close.</small>
           </span>
         </label>
         <label class="feature-row">
-          <input type="checkbox" id="f-banner" checked />
+          <input type="checkbox" id="f-wishlistDrops" />
           <span>
-            <strong>DRM-free banner</strong>
-            <small>Bottom-of-page reminder of GOG's "you own it" promise.</small>
+            <strong>Wishlist price drops</strong>
+            <small>Also when a game on your wishlist is at least 20% below its highest price you've seen.</small>
           </span>
         </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-refund" checked />
-          <span>
-            <strong>30-day refund badges</strong>
-            <small>Adds a refund chip to every game card.</small>
-          </span>
-        </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-mods" checked />
-          <span>
-            <strong>Mod indicator</strong>
-            <small>★ MOD badge on cards for moddable titles.</small>
-          </span>
-        </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-history" checked />
-          <span>
-            <strong>Price history</strong>
-            <small>Records prices on visit. Mini-stats panel on game pages.</small>
-          </span>
-        </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-itad" checked />
-          <span>
-            <strong>Compare via IsThereAnyDeal</strong>
-            <small>One-click button to check Steam/Epic/Humble/Fanatical.</small>
-          </span>
-        </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-wlAlerts" checked />
-          <span>
-            <strong>Wishlist sale alerts</strong>
-            <small>Toolbar badge counts wishlist items currently on sale.</small>
-          </span>
-        </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-tags" checked />
-          <span>
-            <strong>Custom tags &amp; notes</strong>
-            <small>Tag any game with autocomplete + dashboard.</small>
-          </span>
-        </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-hebrew" />
-          <span>
-            <strong>Hebrew translations</strong>
-            <small>Translates stable nav &amp; UI strings to Hebrew. Off by default.</small>
-          </span>
-        </label>
-        <label class="feature-row">
-          <input type="checkbox" id="f-rtl" />
-          <span>
-            <strong>RTL layout</strong>
-            <small>Right-to-left mirroring. Off by default.</small>
-          </span>
-        </label>
-      </div>
-
-      <footer class="wizard-foot">
-        <button class="back-btn" data-action="back">← Back</button>
-        <button class="next-btn" id="next3">Continue →</button>
-      </footer>
-    </section>
-
-    <!-- ===== STEP 4: Theme picker ===== -->
-    <section class="step" data-step="4">
-      <h1>Pick a look</h1>
-      <p class="lead">
-        Sets the accent colors across badges, the game-page panel, and the
-        era-aware card effects. Change anytime in Advanced Options.
-      </p>
-      <div class="theme-grid" id="onboardingThemes">
-        <button class="theme-card" data-theme="neon">
-          <span class="theme-card-preview theme-card--neon" aria-hidden="true"></span>
-          <strong>Neon</strong>
-          <small>magenta + cyan (default)</small>
-        </button>
-        <button class="theme-card" data-theme="classic">
-          <span class="theme-card-preview theme-card--classic" aria-hidden="true"></span>
-          <strong>Classic GOG</strong>
-          <small>deep purple</small>
-        </button>
-        <button class="theme-card" data-theme="crt">
-          <span class="theme-card-preview theme-card--crt" aria-hidden="true"></span>
-          <strong>CRT Green</strong>
-          <small>phosphor screen</small>
-        </button>
-        <button class="theme-card" data-theme="sunset">
-          <span class="theme-card-preview theme-card--sunset" aria-hidden="true"></span>
-          <strong>Sunset</strong>
-          <small>orange + pink</small>
-        </button>
-        <button class="theme-card" data-theme="light">
-          <span class="theme-card-preview theme-card--light" aria-hidden="true"></span>
-          <strong>Light</strong>
-          <small>inverted palette</small>
-        </button>
       </div>
       <footer class="wizard-foot">
         <button class="back-btn" data-action="back">← Back</button>
@@ -256,8 +148,8 @@
       </footer>
     </section>
 
-    <!-- ===== STEP 5: Done ===== -->
-    <section class="step" data-step="5">
+    <!-- ===== STEP 3: Done ===== -->
+    <section class="step" data-step="3">
       <div class="done-wrap">
         <div class="done-icon">✓</div>
         <h1>You're set.</h1>
@@ -272,8 +164,9 @@
           <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> — toggle Hebrew</li>
         </ul>
         <p class="step-sub">
-          You can revisit any of these settings from the toolbar icon.
+          Everything else is in the settings, including a bolder look for the store's pages.
         </p>
+        <button class="back-btn" id="openSettings">All settings</button>
         <button class="primary-btn" id="closeBtn">Close window</button>
         <p class="support-note">
           GOG Enhancer is free, open-source, and ad-free. If you'd like to support

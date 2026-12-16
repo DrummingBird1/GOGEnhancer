@@ -530,7 +530,7 @@ async function renderStats() {
   const localKb = (localBytes / 1024).toFixed(1);
   const quotaBytes = chrome.storage.local.QUOTA_BYTES || 5 * 1024 * 1024;
   const quotaPct = Math.min(100, (localBytes / quotaBytes) * 100);
-  const storageSub = `${quotaPct < 1 ? "<1" : quotaPct.toFixed(1)}% of ${Math.round(quotaBytes / 1048576)} MB local quota`;
+  const storageSub = quotaPct >= 80 ? `${quotaPct.toFixed(0)}% full — delete old price history in Advanced Options` : `${quotaPct < 1 ? "<1" : quotaPct.toFixed(1)}% of ${Math.round(quotaBytes / 1048576)} MB local quota`;
 
   const cards = [
     { label: "Tagged games", value: taggedGames, sub: `${uniqueTags.size} unique tag${uniqueTags.size === 1 ? "" : "s"} · ${totalTagsSpent} total` },

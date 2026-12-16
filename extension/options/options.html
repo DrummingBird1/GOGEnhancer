@@ -339,8 +339,14 @@
         <input type="file" id="importTagsCsvFile" accept=".csv,text/csv" hidden />
         <button id="clearHistory" class="danger">Clear price history</button>
         <button id="clearOldHistory" class="danger">Clear history not seen in a year</button>
+        <button type="button" class="ghost" id="findOddPoints">Find price points that don't fit</button>
         <button id="clearTags" class="danger">Clear tags &amp; notes</button>
         <button id="clearAll" class="danger">Reset everything</button>
+      </div>
+      <div id="oddPoints" class="odd-points" hidden>
+        <p class="card-sub" id="oddPointsNote" role="status"></p>
+        <ul id="oddPointsList"></ul>
+        <button type="button" class="ghost" id="removeOddPoints">Remove the ticked points</button>
       </div>
     </section>
 
@@ -617,6 +623,7 @@
   <script src="../lib/notify-policy.js"></script>
   <script src="../lib/settings-profiles.js"></script>
   <script src="settings-v4.js"></script>
+  <script src="../lib/history-core.js"></script>
   <script src="options.js"></script>
   <script src="folder-sync.js"></script>
   <script src="tools-section.js"></script>

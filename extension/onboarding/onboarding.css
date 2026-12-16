@@ -464,3 +464,8 @@ kbd {
   color: var(--text-primary);
   margin: 0 1px;
 }
+
+.tax-extra { margin-top: 20px; }
+.tax-extra summary { cursor: pointer; min-height: 28px; font-weight: 600; }
+
+.done-wrap .lead { margin-inline: auto; }

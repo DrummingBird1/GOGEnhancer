@@ -346,5 +346,9 @@
     ["What it records and shows for the games you look at. Everything stays on this device.", "O que é registrado e mostrado dos jogos que você vê. Tudo fica neste dispositivo."],
     ["An optional extra, off unless you turn it on: it adds the percentage below to the converted price. GOG's price may already include tax where you live — the extension can't know.", "Um extra opcional, desligado até você ativar: soma a porcentagem abaixo ao preço convertido. O preço da GOG pode já incluir imposto onde você mora — a extensão não tem como saber."],
     ["Added to converted prices only, and marked on them.", "Somado apenas aos preços convertidos e indicado neles."],
+    ["Find price points that don't fit", "Encontrar preços que não batem"],
+    ["These are far below the game's other prices. A deep sale can look the same, so nothing is ticked for you.", "Esses preços estão bem abaixo dos outros preços do jogo. Uma grande promoção pode parecer igual, por isso nada vem marcado."],
+    ["No price point stands out.", "Nenhum preço fora do comum."],
+    ["Remove the ticked points", "Remover os marcados"],
   ]);
 })();

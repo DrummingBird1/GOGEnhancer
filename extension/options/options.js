@@ -677,6 +677,41 @@ function bind() {
     flashSaved();
     load();
   });
+  $("findOddPoints").addEventListener("click", async () => {
+    const { priceHistory = {}, gameFacts = {} } = await window.GOGPlusStorage.get({ priceHistory: {}, gameFacts: {} });
+    const odd = window.GOGPlusHistoryCore.oddPoints(priceHistory);
+    const box = $("oddPoints");
+    box.hidden = false;
+    $("oddPointsNote").textContent = odd.length
+      ? "These are far below the game's other prices. A deep sale can look the same, so nothing is ticked for you."
+      : "No price point stands out.";
+    $("removeOddPoints").hidden = !odd.length;
+    $("oddPointsList").replaceChildren(...odd.slice(0, 200).map((o) => {
+      const li = document.createElement("li");
+      const label = document.createElement("label");
+      const tick = document.createElement("input");
+      tick.type = "checkbox";
+      tick.dataset.point = JSON.stringify([o.slug, o.d, o.p, o.c]);
+      const text = document.createElement("span");
+      text.setAttribute("translate", "no");
+      text.textContent = `${gameFacts[o.slug]?.title || o.slug.replace(/_/g, " ")} · ${o.d} · ${o.p.toFixed(2)} ${o.c} (${o.usual.toFixed(2)} ${o.c})`;
+      label.append(tick, " ", text);
+      li.appendChild(label);
+      return li;
+    }));
+  });
+  $("removeOddPoints").addEventListener("click", async () => {
+    const ticked = new Set([...document.querySelectorAll("#oddPointsList input:checked")].map((i) => /** @type {HTMLElement} */ (i).dataset.point));
+    if (!ticked.size) return;
+    const { priceHistory = {} } = await window.GOGPlusStorage.get({ priceHistory: {} });
+    for (const slug of Object.keys(priceHistory)) {
+      priceHistory[slug] = priceHistory[slug].filter((e) => !ticked.has(JSON.stringify([slug, e.d, e.p, e.c])));
+      if (!priceHistory[slug].length) delete priceHistory[slug];
+    }
+    await window.GOGPlusStorage.set({ priceHistory });
+    flashSaved();
+    $("findOddPoints").click();
+  });
   $("clearTags").addEventListener("click", async () => {
     if (!confirm(tx("Clear ALL tags and notes? This cannot be undone."))) return;
     // The note revision history keeps old note text, so it goes too; so do the

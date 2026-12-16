@@ -68,7 +68,7 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 - 🌍 **Automatische Währungserkennung auf der Seite** — zeigt GOG bereits EUR an (Nutzer in der EU), rechnet die Erweiterung nicht noch einmal um.
 - 🎯 **Echtes RTL** — `inline-start`/`end` statt `left`/`right` und `unicode-bidi: isolate` für Preise.
 - ⌨️ **Tastenkürzel** — `Alt+G` öffnet das Popup, `Alt+Shift+G` schaltet die Erweiterung ein/aus, `Alt+Shift+H` schaltet Hebräisch um; `Strg/Cmd+K` öffnet eine Befehlspalette für alles andere.
-- 🧙 **Einrichtungsassistent** — 4 Schritte (Währung, Region, Funktionen, Design), öffnet sich bei der Erstinstallation automatisch.
+- 🧙 **Einrichtungsassistent** — 2 kurze Schritte (Währung, Benachrichtigungen), öffnet sich bei der Erstinstallation automatisch.
 - ☁️ **Sync zwischen Geräten über einen Ordner deiner Wahl** (Dropbox, OneDrive, Google Drive, Syncthing …) — führt Tags, Notizen, Status, Käufe, Alarme und Preisverlauf Datensatz für Datensatz zusammen, auf Wunsch verschlüsselt. Es steht nichts von uns dazwischen. Chrome / Edge / Brave.
 - 🔎 **Bibliothekssuche in der Adressleiste** — `gog` + Tab eingeben, dann einen Spielnamen, `tag:rpg` oder `status:backlog`.
 - 🎨 **Native-Design** — übernimmt die Farben und die Schrift von gog.com selbst, sodass sich die eingefügten Elemente in jedes künftige Aussehen der Seite einfügen.

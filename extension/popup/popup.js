@@ -29,6 +29,11 @@ async function load() {
   renderWhatsNew(s);
   renderRateStrip(s);
   renderWatch(s);
+  if (s.updateDot) {
+    // Opening the popup is seeing the news: the dot goes, the sale count (if any) stays.
+    await window.GOGPlusStorage.set({ updateDot: "" });
+    chrome.runtime.sendMessage({ type: "force-wishlist-refresh" })?.catch?.(() => {});
+  }
 }
 
 // "Something on gog.com isn't working" — features that failed on a gog.com page

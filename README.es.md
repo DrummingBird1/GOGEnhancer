@@ -68,7 +68,7 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 - 🌍 **Detección automática de la divisa de la página** — si GOG ya muestra EUR (usuarios de la UE), la extensión no vuelve a convertir.
 - 🎯 **RTL correcto** — `inline-start`/`end` en lugar de `left`/`right`, y `unicode-bidi: isolate` para los precios.
 - ⌨️ **Atajos de teclado** — `Alt+G` abre la ventana, `Alt+Shift+G` activa/desactiva la extensión, `Alt+Shift+H` alterna el hebreo; `Ctrl/Cmd+K` abre una paleta de comandos para todo lo demás.
-- 🧙 **Asistente de primera vez** — 4 pasos (divisa, región, funciones, tema), se abre automáticamente en la primera instalación.
+- 🧙 **Asistente de primera vez** — 2 pasos cortos (divisa, notificaciones), se abre automáticamente en la primera instalación.
 - ☁️ **Sincronización entre dispositivos mediante una carpeta que elijas** (Dropbox, OneDrive, Google Drive, Syncthing…) — fusiona etiquetas, notas, estado, compras, alertas e historial de precios por registro, con cifrado opcional. Nada nuestro de por medio. Chrome / Edge / Brave.
 - 🔎 **Búsqueda en la biblioteca desde la barra de direcciones** — escribe `gog` + Tab y luego un nombre de juego, `tag:rpg` o `status:backlog`.
 - 🎨 **Tema «Native»** — toma los colores y la fuente del propio gog.com, de modo que lo añadido se integra con el aspecto que tenga el sitio.

@@ -44,8 +44,26 @@ void _storageGet;
 try {
   console.log(`Extension loaded (id ${extId.slice(0, 8)}…)\n`);
 
+  if (!LIVE) {
+    console.log("A new install, before any setting is touched");
+    const page = await context.newPage();
+    await page.goto("https://www.gog.com/en/games/v4");
+    await page.waitForSelector(".gog-plus-card-done", { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const s = await page.evaluate(() => ({
+      cards: document.querySelectorAll(".gog-plus-card-done").length,
+      banner: !!document.getElementById("gog-plus-banner"),
+      design: document.documentElement.classList.contains("gog-plus-design"),
+      theme: [...document.documentElement.classList].filter((c) => c.startsWith("gog-plus-theme--")).join(),
+      converted: document.querySelectorAll(".gog-plus-conv-note").length,
+    }));
+    check("the store keeps its own look: no banner, no cover effects, no converted prices", s.cards > 0 && !s.banner && !s.design && s.theme === "gog-plus-theme--native" && !s.converted, JSON.stringify(s));
+    await page.close();
+  }
+
+  // From here on, the louder look that existing users keep: every visual feature is under test.
   await setSettings({
-    sync: { targetCurrency: "ILS", rates: { ILS: 4, EUR: 0.9 }, currencyConverter: true, taxEstimator: false, keyboardNav: true },
+    sync: { theme: "neon", drmFreeBanner: true, designInjection: true, targetCurrency: "ILS", rates: { ILS: 4, EUR: 0.9 }, currencyConverter: true, taxEstimator: false, keyboardNav: true },
   });
 
   const shot = async (page, name) => {

@@ -68,7 +68,7 @@ Une extension tierce non officielle pour GOG.com : conversion de devises aux tau
 - 🌍 **Détection automatique de la devise de la page** — si GOG affiche déjà EUR (utilisateurs de l'UE), l'extension ne reconvertit pas.
 - 🎯 **Vrai RTL** — `inline-start`/`end` au lieu de `left`/`right`, et `unicode-bidi: isolate` pour les prix.
 - ⌨️ **Raccourcis clavier** — `Alt+G` ouvre la fenêtre, `Alt+Shift+G` active/désactive l'extension, `Alt+Shift+H` bascule l'hébreu ; `Ctrl/Cmd+K` ouvre une palette de commandes pour tout le reste.
-- 🧙 **Assistant de première utilisation** — 4 étapes (devise, région, fonctions, thème), s'ouvre automatiquement à la première installation.
+- 🧙 **Assistant de première utilisation** — 2 courtes étapes (devise, notifications), s'ouvre automatiquement à la première installation.
 - ☁️ **Synchronisation entre appareils via un dossier de votre choix** (Dropbox, OneDrive, Google Drive, Syncthing…) — fusionne tags, notes, statuts, achats, alertes et historique des prix enregistrement par enregistrement, avec chiffrement facultatif. Rien de chez nous au milieu. Chrome / Edge / Brave.
 - 🔎 **Recherche dans la bibliothèque depuis la barre d'adresse** — tapez `gog` + Tab, puis un nom de jeu, `tag:rpg` ou `status:backlog`.
 - 🎨 **Thème « Native »** — prélève les couleurs et la police de gog.com lui-même, pour que les éléments ajoutés se fondent dans l'apparence du site, quelle qu'elle devienne.

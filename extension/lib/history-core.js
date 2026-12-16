@@ -19,7 +19,7 @@
 
   // Total-size safety net across ALL games, next to the per-game cap. 2 MB
   // leaves headroom for tags, notes and the other keys in storage.local.
-  const TOTAL_BUDGET_BYTES = 2 * 1024 * 1024;
+  const TOTAL_BUDGET_BYTES = 4 * 1024 * 1024;
 
   /** How old a price may be and still be announced as "now". */
   const ALERT_MAX_DAYS = 1;
@@ -97,17 +97,19 @@
 
   /**
    * Evicts whole games (never single entries), least recently updated first,
-   * until the object fits the budget. A game recorded today sorts last.
+   * until the object fits the budget. A game recorded today sorts last. Games
+   * in `keep` (watched, or with a note) go only when nothing else is left.
    * @param {Record<string, Entry[]>} history changed in place
+   * @param {Set<string>} [keep]
    */
-  function evictLeastRecentlyUpdated(history) {
+  function evictLeastRecentlyUpdated(history, keep = new Set()) {
     let size = JSON.stringify(history).length;
     if (size <= TOTAL_BUDGET_BYTES) return;
     const seen = (/** @type {string} */ slug) => {
       const e = history[slug][history[slug].length - 1];
       return e?.l || e?.d || "";
     };
-    for (const slug of Object.keys(history).sort((a, b) => seen(a).localeCompare(seen(b)))) {
+    for (const slug of Object.keys(history).sort((a, b) => Number(keep.has(a)) - Number(keep.has(b)) || seen(a).localeCompare(seen(b)))) {
       if (size <= TOTAL_BUDGET_BYTES) break;
       size -= JSON.stringify(history[slug]).length;
       delete history[slug];
@@ -145,6 +147,40 @@
     return !!o && V.isSlug(o.slug) && V.isCurrency(o.currency) && typeof o.price === "number" && Number.isFinite(o.price) && o.price > 0;
   }
 
+  /** Games the user follows or wrote about. @param {{ get: (d: any) => Promise<any> }} Storage @returns {Promise<Set<string>>} */
+  async function worthKeeping(Storage) {
+    const s = await Storage.get({ wishlistSlugs: [], priceAlerts: {}, tagAlerts: {}, tags: {}, notes: {} });
+    const tagged = Object.keys(s.tags || {}).filter((slug) => Array.isArray(s.tags[slug]) && s.tags[slug].some((/** @type {string} */ t) => s.tagAlerts?.[t]));
+    return new Set([...(s.wishlistSlugs || []), ...Object.keys(s.priceAlerts || {}), ...tagged, ...Object.keys(s.notes || {})]);
+  }
+
+  /**
+   * Price points that look like another game's price: far below the points just
+   * before and after them, and a small fraction of the game's usual price. A
+   * deep one-off sale looks the same, so this only suggests; the user decides.
+   * @param {Record<string, Entry[]>} history
+   * @returns {Array<{ slug: string, d: string, p: number, c: string, usual: number }>}
+   */
+  function oddPoints(history) {
+    const out = [];
+    for (const [slug, list] of Object.entries(history || {})) {
+      if (!Array.isArray(list)) continue;
+      /** @type {Record<string, Entry[]>} */
+      const byCurrency = {};
+      for (const e of list) (byCurrency[e.c] ||= []).push(e);
+      for (const entries of Object.values(byCurrency)) {
+        if (entries.length < 3) continue;
+        const sorted = entries.map((e) => e.p).sort((a, b) => a - b);
+        const usual = sorted[Math.floor(sorted.length / 2)];
+        entries.forEach((e, i) => {
+          const around = [entries[i - 1], entries[i + 1]].filter(Boolean);
+          if (e.p < usual * 0.15 && around.every((n) => n.p > e.p * 3)) out.push({ slug, d: e.d, p: e.p, c: e.c, usual });
+        });
+      }
+    }
+    return out;
+  }
+
   /**
    * A queued writer: each observation reads what the previous one wrote.
    * @param {{ get: (d: any) => Promise<any>, set: (v: any) => Promise<any> }} Storage
@@ -164,7 +200,7 @@
         let changed = false;
         for (const o of list) changed = apply(history, o, opts) || changed;
         if (changed) {
-          evictLeastRecentlyUpdated(history);
+          if (JSON.stringify(history).length > TOTAL_BUDGET_BYTES) evictLeastRecentlyUpdated(history, await worthKeeping(Storage));
           await Storage.set({ priceHistory: history });
         }
         return true;
@@ -180,7 +216,7 @@
 
   const api = {
     TOTAL_BUDGET_BYTES, ALERT_MAX_DAYS, DIGEST_MAX_DAYS, clampMax, dayOf, isFresh, convert, comparable, lowest,
-    evictLeastRecentlyUpdated, apply, createWriter,
+    evictLeastRecentlyUpdated, oddPoints, apply, createWriter,
   };
   if (typeof window !== "undefined") /** @type {any} */ (window).GOGPlusHistoryCore = api;
   if (typeof self !== "undefined") /** @type {any} */ (self).GOGPlusHistoryCore = api;

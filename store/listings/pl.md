@@ -23,7 +23,7 @@ GOG Enhancer to nieoficjalne rozszerzenie przeglądarki, które dodaje to, czego
   Kolorowe tagi, notatki, statusy „gram / do przejścia / ukończone”, panel z wykresami, pomysły „w co zagrać dziś wieczorem” i podsumowanie roku. Rozszerzenie dowiaduje się, jakie gry masz, wyłącznie ze stron, które sam otwierasz, i nie wysyła w tym celu żadnych dodatkowych zapytań.
 
 ▸ Katalog i lista życzeń
-  Sortowanie i filtry w przeglądarce, ukrywanie lub przyciemnianie gier, które już masz, porównywanie gier, ostrzeżenie o pakietach pokrywających się z biblioteką oraz eksport do CSV, Markdown i kalendarza.
+  Sortowanie i filtry w przeglądarce, ukrywanie lub przyciemnianie gier, które już masz, porównywanie gier, ostrzeżenie o pakietach pokrywających się z biblioteką oraz eksport do CSV, Markdown i kalendarza. Okienko rozszerzenia pokazuje, które obserwowane gry mają teraz dobrą cenę i co wkrótce się kończy.
 
 ▸ Synchronizacja przez wybrany folder i kopie zapasowe
   Wskaż folder, który już synchronizuje Dropbox, OneDrive, Google Drive lub Syncthing — bez żadnego serwera. Kopie zapasowe można zaszyfrować hasłem.
