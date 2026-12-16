@@ -121,6 +121,7 @@
    * @property {number} monthlyGoal games to finish per month (0 = no goal)
    * @property {Record<string, true | string>} ownedSlugs slug -> date first seen in the library (learned from the site's own labels)
    * @property {Record<string, true | string>} notInterested slug -> date hidden from catalogs
+   * @property {Record<string, { p: number, at: number, checked: number }>} storeLows lowest price ever per CheapShark (USD), a one-week cache
    * @property {Record<string, GameFacts>} gameFacts per-game facts read from game pages (languages, ratings, last price…)
    * @property {Record<string, string>} catalogPresets name -> saved catalog path + query
    * @property {Record<string, {threshold: number, currency: string}>} tagAlerts tag name -> alert for every game with that tag
@@ -404,6 +405,7 @@
     ownedSlugs: {},
     notInterested: {},
     gameFacts: {},
+    storeLows: {},
     catalogPresets: {},
     tagAlerts: {},
     statusDates: {},

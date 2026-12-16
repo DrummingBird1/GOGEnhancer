@@ -46,6 +46,71 @@
   const fmtDate = (ms) =>
     new Date(ms).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
+  /* ============== Buy now or wait? ============== */
+
+  /** @type {Record<string, { icon: string, text: string, tier: string }>} */
+  const LEVELS = {
+    buy: { icon: "🟢", text: "A good time to buy", tier: "good" },
+    fair: { icon: "🟡", text: "A fair price", tier: "ok" },
+    wait: { icon: "🔴", text: "Better to wait", tier: "wait" },
+    unknown: { icon: "⚪", text: "Not enough history yet", tier: "unknown" },
+  };
+  /** @type {Record<string, string>} */
+  const CONFIDENCE = { low: "Confidence: low", medium: "Confidence: medium", high: "Confidence: high" };
+
+  /**
+   * One reason of lib/verdict.js as a sentence.
+   * @param {{ key: string, price?: number, n?: number, date?: string, ms?: number }} r
+   * @param {{ prices: number, days: number }} v @param {string} cur
+   */
+  function reasonText(r, v, cur) {
+    const money = `${symbolFor(cur)}${(r.price ?? 0).toFixed(2)}`;
+    switch (r.key) {
+      case "need": return `Prices seen so far: ${v.prices}, over ${v.days} days. A verdict needs at least 3 prices over 30 days.`;
+      case "low": return `At the lowest price you have seen (${money}).`;
+      case "near": return `Only ${r.n}% above the lowest price you have seen (${money}).`;
+      case "above": return `${r.n}% above the lowest price you have seen (${money}).`;
+      case "better30": return `Cheaper than GOG's lowest price of the last 30 days (${money}).`;
+      case "worse30": return `Higher than GOG's lowest price of the last 30 days (${money}).`;
+      case "cheaperOnce": return "It was cheaper once in the last year.";
+      case "cheaperTimes": return `It was cheaper ${r.n} times in the last year.`;
+      case "usual": return "This is the usual price, without a discount.";
+      case "steady": return `The price has not changed since ${r.date}.`;
+      case "ends": return `The offer ends in ${window.GOGPlusDeals.offerEndsIn(Date.now() + (r.ms ?? 0))?.label}.`;
+      default: return "";
+    }
+  }
+
+  /** The one-line answer on top of the panel. @param {string} slug @returns {HTMLElement | null} */
+  function renderVerdictSection(slug) {
+    if (Dom.isGameOwned() === true) return null;
+    const prices = Dom.readGamePrices();
+    const cur = prices.currency || state.pageCurrency.code;
+    const raw = Dom.promoEndRaw();
+    const v = window.GOGPlusVerdict.decide({
+      price: prices.final ?? Dom.askingPrice(),
+      currency: cur,
+      history: state.settings.priceHistory?.[slug] || [],
+      base: prices.base,
+      lowest30: prices.lowest30,
+      offerEndsAt: raw ? window.GOGPlusDeals.parsePromoDate(raw) : null,
+    });
+    if (!v) return null;
+    const level = LEVELS[v.level];
+    const wrap = sectionEl("Buy now or wait?");
+    const box = el("div", `gog-plus-verdict gog-plus-verdict--${level.tier}`);
+    const head = el("p", "gog-plus-verdict-head");
+    const icon = el("span", "", level.icon);
+    icon.setAttribute("aria-hidden", "true");
+    head.append(icon, el("strong", "", level.text));
+    if (v.confidence) head.appendChild(el("span", "gog-plus-verdict-conf", CONFIDENCE[v.confidence]));
+    const list = el("ul", "gog-plus-verdict-why");
+    for (const r of v.reasons) list.appendChild(el("li", "", reasonText(r, v, cur)));
+    box.append(head, list);
+    wrap.appendChild(box);
+    return wrap;
+  }
+
   /* ============== Deal check ============== */
 
   /** @param {string} raw */
@@ -133,7 +198,8 @@
         }
       }
     }
-    const pos = Deals.trackedPosition(final, state.settings.priceHistory?.[slug] || [], cur);
+    // The verdict on top already says where the price stands in the history.
+    const pos = state.settings.priceHistoryTracking ? null : Deals.trackedPosition(final, state.settings.priceHistory?.[slug] || [], cur);
     if (pos && pos.count >= 2) {
       rows.push(
         line(
@@ -510,7 +576,7 @@
     return wrap;
   }
 
-  window.GOGPlusGameExtras = {
+  window.GOGPlusGameExtras = { renderVerdictSection,
     renderDealSection,
     renderFactsSection,
     renderLibrarySection,

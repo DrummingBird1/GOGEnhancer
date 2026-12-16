@@ -42,12 +42,45 @@ describe("Deal check", () => {
     expect(X().renderDealSection(SLUG)).toBeNull();
   });
 
-  it("reports where the price sits against the user's own tracked history", () => {
+  it("reports where the price sits against the user's own tracked history only when the verdict doesn't", () => {
+    state.settings.priceHistory = { [SLUG]: [{ d: "2026-01-01", p: 30, c: "USD" }, { d: "2026-02-01", p: 20, c: "USD" }] };
+    expect(text(X().renderDealSection(SLUG))).not.toContain("tracked low");
+    state.settings.priceHistoryTracking = false;
     state.settings.priceHistory = { [SLUG]: [{ d: "2026-01-01", p: 30, c: "USD" }, { d: "2026-02-01", p: 20, c: "USD" }] };
     expect(text(X().renderDealSection(SLUG))).toContain("Your tracked low is $20.00 — this is 24.9% above it.");
     state.settings.priceHistory = { [SLUG]: [{ d: "2026-01-01", p: 30, c: "USD" }, { d: "2026-02-01", p: 25, c: "USD" }] };
     const s = X().renderDealSection(SLUG);
     expect(text(s)).toContain("✓ At your tracked low ($24.99, 2 snapshots).");
+  });
+
+  it("gives one verdict with its reasons, in the page's own currency", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
+    state.settings.priceHistory = { [SLUG]: [
+      { d: "2026-01-01", p: 49.99, c: "USD" }, { d: "2026-03-01", p: 10, c: "USD" }, { d: "2026-03-10", p: 49.99, c: "USD" }, { d: "2026-09-30", p: 1, c: "ILS" },
+    ] };
+    const s = X().renderVerdictSection(SLUG);
+    expect(text(s)).toContain("Better to wait");
+    expect(text(s)).toContain("150% above the lowest price you have seen ($10.00).");
+    expect(text(s)).toContain("It was cheaper once in the last year.");
+    expect(s.querySelector(".gog-plus-verdict--wait")).not.toBeNull();
+  });
+
+  it("says it doesn't know rather than guess from a short history", () => {
+    const s = X().renderVerdictSection(SLUG);
+    expect(text(s)).toContain("Not enough history yet");
+    expect(text(s)).toContain("Prices seen so far: 0, over 0 days.");
+    expect(text(s)).not.toContain("Confidence");
+  });
+
+  it("gives no buying advice for a game that is already owned", () => {
+    const real = window.GOGPlusGogDom.isGameOwned;
+    window.GOGPlusGogDom.isGameOwned = () => true;
+    try {
+      expect(X().renderVerdictSection(SLUG)).toBeNull();
+    } finally {
+      window.GOGPlusGogDom.isGameOwned = real;
+    }
   });
 
   it("shows the offer countdown, tiered by urgency, and keeps it ticking", () => {

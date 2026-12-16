@@ -57,7 +57,7 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 
 ### Funkcje
 - 💱 **Bieżące kursy dla 24 walut** — szekel, euro, funt, złoty, rubel, real, jen, juan i inne, pobierane automatycznie z `api.frankfurter.dev` co 12 godzin. Można je edytować ręcznie.
-- 📈 **Śledzenie cen** — każda wizyta na stronie gry zapisuje próbkę. Panel statystyk na stronie gry pokazuje cenę aktualną, najniższą, jaką widziałeś, i średnią oraz werdykt „Warto poczekać?”.
+- 📈 **Śledzenie cen** — każda wizyta na stronie gry zapisuje próbkę. Panel statystyk na stronie gry pokazuje cenę aktualną, najniższą, jaką widziałeś, i średnią oraz odpowiedź na „Kupić teraz czy poczekać?” z uzasadnieniem — albo „Za mało historii”.
 - 🔍 **Porównanie w IsThereAnyDeal** — przycisk na stronie gry szuka tego samego tytułu w Steam / Epic / Humble / Fanatical.
 - 🏷️ **Pełny panel tagów** — osobna strona z wyszukiwaniem, filtrowaniem, licznikiem przy każdym tagu i eksportem do CSV. Podpowiedzi istniejących tagów.
 - 🔔 **Alerty o promocjach z listy życzeń** — znaczek na ikonie paska liczy przecenione pozycje listy życzeń; okno pokazuje trzy największe obniżki śledzonych cen.

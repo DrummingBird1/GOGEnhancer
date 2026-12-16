@@ -146,6 +146,7 @@
     "challengesDone",
     "failureSeenAt",
     "packInfo",
+    "storeLows",
   ]);
 
   /**

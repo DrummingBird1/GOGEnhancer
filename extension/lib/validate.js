@@ -116,6 +116,8 @@
     ownedSlugs: (v) => slugMap(v),
     notInterested: (v) => slugMap(v),
     gameFacts: (v) => slugMap(v, (o) => (isPlainObject(o) ? o : undefined)),
+    storeLows: (v) =>
+      slugMap(v, (o) => (isPlainObject(o) && [o.p, o.at, o.checked].every((n) => Number.isFinite(n) && n > 0) ? o : undefined)),
     packInfo: (v) => slugMap(v, (o) => (isPlainObject(o) ? o : undefined)),
     noteHistory: (v) => slugMap(v, (o) => (Array.isArray(o) ? o : undefined)),
     wishlistSlugs: (v) => (Array.isArray(v) ? v.filter(isSlug) : []),

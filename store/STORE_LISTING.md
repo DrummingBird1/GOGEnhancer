@@ -66,8 +66,8 @@ code.
   A small table right on the game page shows what Steam, Epic, Humble
   Store, Fanatical, and GreenManGaming currently charge for the same
   title, via the free CheapShark API — no need to open a new tab.
-  Also adds a 0-100 "deal score" next to the existing worth-waiting
-  verdict, and a sale-calendar prediction for GOG's next likely
+  Also shows the lowest price ever in the stores CheapShark tracks, with
+  its date, and a sale-calendar prediction for GOG's next likely
   discount window in the tag dashboard.
 
 ▸ Personal tags & notes (with rename, merge, colors, drag-to-reorder)

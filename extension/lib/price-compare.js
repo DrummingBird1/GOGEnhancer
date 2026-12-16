@@ -18,6 +18,7 @@
   "use strict";
 
   const DEALS_URL = "https://www.cheapshark.com/api/1.0/deals";
+  const GAME_URL = "https://www.cheapshark.com/api/1.0/games";
   const REDIRECT_URL = "https://www.cheapshark.com/redirect";
 
   // CheapShark storeIDs worth surfacing on a GOG game page (verified against
@@ -73,6 +74,8 @@
   const CACHE_MS = 5 * 60 * 1000;
   /** @type {Map<string, { at: number, p: Promise<CompareDeal[]> }>} */
   const dealCache = new Map();
+  /** CheapShark's own id for a title, learned from the deals answer. @type {Map<string, string>} */
+  const gameIds = new Map();
 
   /**
    * @typedef {Object} CompareDeal
@@ -126,6 +129,10 @@
     }
     if (!Array.isArray(data)) return [];
 
+    // Only the very same title: another edition has its own, different low.
+    const same = data.find((d) => /^\d+$/.test(String(d?.gameID)) && normalizeTitle(d.title) === normalizeTitle(title));
+    if (same) gameIds.set(normalizeTitle(title), String(same.gameID));
+
     /** @type {Map<number, CompareDeal>} */
     const byStore = new Map();
     for (const d of data) {
@@ -150,7 +157,49 @@
     return [...byStore.values()].sort((a, b) => a.price - b.price);
   }
 
-  const Api = { fetchDeals, normalizeTitle, titlesMatch, STORE_NAMES, _clearCache: () => dealCache.clear() };
+  const LOW_CACHE_MS = 7 * 24 * 60 * 60 * 1000;
+  const LOW_CACHE_MAX = 300;
+
+  /**
+   * The lowest price CheapShark ever saw for this game in the stores it
+   * tracks (USD), remembered for a week: it hardly ever changes, and their
+   * API asks not to be called without need. null when they don't know the game
+   * or don't answer.
+   * @param {string} slug @param {string} title
+   * @returns {Promise<{ price: number, at: number } | null>}
+   */
+  async function fetchLowestEver(slug, title) {
+    const S = self.GOGPlusStorage;
+    const { storeLows = {} } = await S.get({ storeLows: {} });
+    const hit = Object.prototype.hasOwnProperty.call(storeLows, slug) ? storeLows[slug] : null;
+    if (hit && Date.now() - hit.checked < LOW_CACHE_MS) return { price: hit.p, at: hit.at };
+
+    await fetchDeals(title); // shared with the table: at most one request for both
+    const id = gameIds.get(normalizeTitle(title));
+    if (!id) return null;
+    let low;
+    try {
+      const res = await self.GOGPlusNet.request("compare", `${GAME_URL}?id=${id}`, { timeoutMs: 8000 });
+      if (!res?.ok) return null;
+      low = (await res.json())?.cheapestPriceEver;
+    } catch (_) {
+      return null;
+    }
+    const price = parseFloat(low?.price);
+    const at = Number(low?.date) * 1000;
+    if (!(price > 0) || !(at > 0)) return null;
+
+    const { storeLows: now = {} } = await S.get({ storeLows: {} });
+    now[slug] = { p: price, at, checked: Date.now() };
+    const slugs = Object.keys(now);
+    if (slugs.length > LOW_CACHE_MAX) {
+      slugs.sort((a, b) => now[a].checked - now[b].checked).slice(0, slugs.length - LOW_CACHE_MAX).forEach((k) => delete now[k]);
+    }
+    await S.set({ storeLows: now });
+    return { price, at };
+  }
+
+  const Api = { fetchDeals, fetchLowestEver, normalizeTitle, titlesMatch, STORE_NAMES, _clearCache: () => { dealCache.clear(); gameIds.clear(); } };
   if (typeof window !== "undefined") window.GOGPlusPriceCompare = Api;
   if (typeof self !== "undefined") self.GOGPlusPriceCompare = Api;
 })();

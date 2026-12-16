@@ -52,6 +52,7 @@
         "lib/purchases.js",
         "lib/sysreq.js",
         "lib/deals.js",
+        "lib/verdict.js",
         "lib/lang-names.js",
         "lib/links.js",
         "lib/wishlist-tools.js",

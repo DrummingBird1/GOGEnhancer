@@ -211,9 +211,9 @@
 
     <h3>3.3 www.cheapshark.com — cross-store price comparison</h3>
     <ul>
-      <li><strong>What is sent:</strong> A <code>GET https://www.cheapshark.com/api/1.0/deals?title=&lt;game title&gt;&amp;limit=30</code>, sent directly from the game-page content script (not the background service worker). No cookies, no API key (CheapShark's deals endpoint is keyless), no header identifying you beyond what your browser always sends on every request.</li>
-      <li><strong>What is received:</strong> A JSON list of that title's listings across other storefronts (Steam, Epic, Humble Store, Fanatical, GreenManGaming), used to render the "Compare prices" table on the game page.</li>
-      <li><strong>Frequency:</strong> Once per game page you open, only while the "Price comparison table" toggle (on by default) is enabled in the popup.</li>
+      <li><strong>What is sent:</strong> A <code>GET https://www.cheapshark.com/api/1.0/deals?title=&lt;game title&gt;&amp;limit=30</code>, then — when CheapShark knows that exact title — a <code>GET https://www.cheapshark.com/api/1.0/games?id=&lt;CheapShark's id of the game&gt;</code>. Both are sent directly from the game-page content script (not the background service worker). No cookies, no API key (CheapShark's deals endpoint is keyless), no header identifying you beyond what your browser always sends on every request.</li>
+      <li><strong>What is received:</strong> A JSON list of that title's listings across other storefronts (Steam, Epic, Humble Store, Fanatical, GreenManGaming), used to render the "Compare prices" table on the game page; and the lowest price CheapShark ever recorded for the game, with its date.</li>
+      <li><strong>Frequency:</strong> Once per game page you open (the lowest-ever price at most once a week per game; it is remembered in <code>chrome.storage.local</code>), only while the "Price comparison table" toggle (on by default) is enabled in the popup.</li>
       <li><strong>Why CheapShark:</strong> A free, keyless, public deal-aggregation API — no account or paid tier required, so no shared secret ships inside the extension.</li>
       <li><strong>What this could reveal:</strong> Your IP address and the title of the game page you're viewing, to CheapShark's servers, the same as visiting any public website. CheapShark has no way to tie that to your GOG account or any other data this extension holds.</li>
     </ul>

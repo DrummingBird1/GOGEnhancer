@@ -239,3 +239,17 @@ describe("route changes", () => {
     expect(document.getElementById("gog-plus-catbar")).toBeNull();
   });
 });
+
+describe("caches the page never renders", () => {
+  it("a remembered store low does not tear the page down and rebuild it", async () => {
+    window.history.replaceState({}, "", "/en/game/the_witcher_3");
+    document.body.innerHTML = gamePageHtml();
+    await boot();
+    await vi.advanceTimersByTimeAsync(1500);
+    const panel = document.getElementById("gog-plus-gamepanel");
+    expect(panel).not.toBeNull();
+    await set("local", { storeLows: { the_witcher_3: { p: 5, at: 1, checked: Date.now() } }, contractMisses: { "game-price": ["/en/game/x"] } });
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(document.getElementById("gog-plus-gamepanel")).toBe(panel);
+  });
+});

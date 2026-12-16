@@ -166,6 +166,7 @@ declare global {
     GOGPlusMarkdownExport?: GogPlusLooseApi;
     GOGPlusSyncCore?: GogPlusLooseApi;
     GOGPlusHistoryCore?: GogPlusLooseApi;
+    GOGPlusVerdict?: GogPlusLooseApi;
     GOGPlusNotifyText?: GogPlusLooseApi;
     GOGPlusLibrarySearch?: GogPlusLooseApi;
     GOGPlusDeals?: GogPlusLooseApi;

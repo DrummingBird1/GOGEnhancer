@@ -214,6 +214,7 @@
     // throws is skipped — the rest of the panel still renders.
     /** @type {Array<[string, () => Promise<HTMLElement | null> | HTMLElement | null | undefined]>} */
     const sections = [
+      ["verdict", () => (s.priceHistoryTracking ? Extras?.renderVerdictSection(slug) : null)],
       ["deal", () => Extras?.renderDealSection(slug)],
       ["facts", () => Extras?.renderFactsSection(slug)],
       ["history", () => (s.priceHistoryTracking ? renderPriceHistorySection(slug) : null)],
@@ -315,11 +316,9 @@
            Lowest price you have seen here since ${since}
          </div>`
       : "";
-    const worthWaiting = !isAtLow && stats.count >= 2 ? buildWorthWaitingVerdict(stats) : "";
     wrap.innerHTML = `
       <h3>Price history <span class="gog-plus-gp-since">since ${since}</span></h3>
       ${cheer}
-      ${worthWaiting}
       <div class="gog-plus-pricestat-grid">
         <div class="gog-plus-pricestat">
           <span class="gog-plus-pricestat-label">Current</span>
@@ -343,68 +342,16 @@
     return wrap;
   }
 
-  // "Worth waiting?" verdict — a plain-language read on where the current
-  // price sits between the lowest price this browser saw and the average,
-  // built entirely from the stats renderPriceHistorySection already
-  // computed (no new data, no new page scraping). Not shown when the game
-  // is already at that low — the cheer banner covers that case.
-  function buildWorthWaitingVerdict(stats) {
-    const sym = escapeHtml(symbolFor(stats.currency));
-    const pctAboveLow =
-      stats.min.price > 0 ? ((stats.latest.p - stats.min.price) / stats.min.price) * 100 : 0;
-    let tier, text;
-    if (pctAboveLow <= 10) {
-      tier = "good";
-      text = `Close to the lowest price you have seen, ${sym}${stats.min.price.toFixed(2)} — a reasonable time to buy.`;
-    } else if (stats.latest.p <= stats.avg) {
-      tier = "ok";
-      text = `Below its average of ${sym}${stats.avg.toFixed(2)}, but it's dropped as low as ${sym}${stats.min.price.toFixed(2)} before.`;
-    } else {
-      tier = "wait";
-      text = `Above its average of ${sym}${stats.avg.toFixed(2)} — might be worth waiting for a sale.`;
-    }
-    const score = computeDealScore(stats);
-    return `
-      <div class="gog-plus-worth-waiting gog-plus-worth-waiting--${tier}" role="status">
-        <span class="gog-plus-worth-waiting-icon" aria-hidden="true">${
-          tier === "good" ? "🟢" : tier === "ok" ? "🟡" : "🔴"
-        }</span>
-        <span>${text}</span>
-        <span class="gog-plus-deal-score" title="Deal score — 100 means it's at the lowest price you have seen">${score}/100</span>
-      </div>
-    `;
-  }
-
-  // Numeric 0-100 companion to the 3-tier verdict above. Penalizes distance
-  // above the lowest seen price (up to 60 points) and, separately, being
-  // above the tracked average (up to another 40 points) — so two games both
-  // "above average" still separate by how far above. Guards div-by-zero the
-  // same way pctAboveLow above does: a 0 tracked low/avg contributes no
-  // penalty rather than producing Infinity/NaN.
-  /**
-   * @param {{ latest: { p: number }, min: { price: number }, avg: number }} stats
-   * @returns {number}
-   */
-  function computeDealScore(stats) {
-    const distFromLow =
-      stats.min.price > 0 ? (stats.latest.p - stats.min.price) / stats.min.price : 0;
-    const distFromAvg = stats.avg > 0 ? (stats.latest.p - stats.avg) / stats.avg : 0;
-    let score = 100;
-    score -= Math.min(60, Math.max(0, distFromLow * 100));
-    score -= Math.min(40, Math.max(0, distFromAvg * 100 * 0.4));
-    return Math.max(0, Math.min(100, Math.round(score)));
-  }
-
   // Cross-store comparison table (CheapShark) — renders synchronously with a
   // "checking…" placeholder, then fills in once the fetch resolves. Returns
   // null (nothing appended) only when there's no usable game title to search
   // for; a failed/empty fetch still renders the section with a friendly
   // no-results message rather than disappearing.
   /**
-   * @param {string} _slug reserved for parity with the other renderXSection(slug) functions
+   * @param {string} slug
    * @returns {HTMLElement | null}
    */
-  function renderPriceCompareSection(_slug) {
+  function renderPriceCompareSection(slug) {
     const title = gameTitleFromPage();
     if (!title) return null;
 
@@ -415,6 +362,17 @@
       <p class="gog-plus-gp-muted" id="gog-plus-compare-status">Checking other stores…</p>
       <div id="gog-plus-compare-list" class="gog-plus-compare-list"></div>
     `;
+
+    window.GOGPlusPriceCompare.fetchLowestEver(slug, title)
+      .then((/** @type {{ price: number, at: number } | null} */ low) => {
+        if (!low) return;
+        const p = document.createElement("p");
+        p.className = "gog-plus-gp-muted gog-plus-compare-low";
+        const when = new Date(low.at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+        p.textContent = `Lowest ever in the stores CheapShark tracks: $${low.price.toFixed(2)} (${when})`;
+        wrap.appendChild(p);
+      })
+      .catch(() => {});
 
     window.GOGPlusPriceCompare.fetchDeals(title)
       .then((deals) => {
@@ -534,13 +492,21 @@
     const rangeP = maxP - minP || 1;
     const innerW = W - PAD_X * 2;
     const innerH = H - PAD_Y * 2;
+    // The x axis is time: a price that held for months takes months of width.
+    // Dates come from storage, so fall back to even spacing if one isn't a day.
+    const t = entries.map((e) => Date.parse(`${e.d}T00:00:00Z`));
+    const lastSeen = Date.parse(`${entries[entries.length - 1].l || entries[entries.length - 1].d}T00:00:00Z`);
+    const span = lastSeen - t[0];
+    const dated = span > 0 && t.every((v, i) => Number.isFinite(v) && (i === 0 || v >= t[i - 1]) && v <= lastSeen);
     const points = entries.map((e, i) => {
-      const x = PAD_X + (i / (entries.length - 1)) * innerW;
+      const x = PAD_X + (dated ? (t[i] - t[0]) / span : i / (entries.length - 1)) * innerW;
       const y = PAD_Y + innerH - ((e.p - minP) / rangeP) * innerH;
       return [x, y];
     });
-    const linePath = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-    const areaPath = `${linePath} L${points[points.length - 1][0].toFixed(1)},${(H - PAD_Y).toFixed(1)} L${points[0][0].toFixed(1)},${(H - PAD_Y).toFixed(1)} Z`;
+    // Steps, not slopes: the price was one number until the day it was another.
+    const endX = (W - PAD_X).toFixed(1);
+    const linePath = `${points.map(([x, y], i) => (i === 0 ? `M${x.toFixed(1)},${y.toFixed(1)}` : `H${x.toFixed(1)} V${y.toFixed(1)}`)).join(" ")} H${endX}`;
+    const areaPath = `${linePath} V${(H - PAD_Y).toFixed(1)} H${points[0][0].toFixed(1)} Z`;
     const minIdx = prices.indexOf(minP);
     const lastIdx = points.length - 1;
     const sym = escapeHtml(symbolFor(stats.currency));
@@ -579,7 +545,7 @@
 
     return `
       <div class="gog-plus-spark">
-        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="Price history sparkline">
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Price history sparkline">
           <defs>
             <linearGradient id="${gradId}" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stop-color="#c64fff" stop-opacity="0.5"/>
@@ -600,6 +566,13 @@
           <span><i class="dot dot-now"></i>Latest</span>
           ${saleMarkers.length ? `<span><i class="dot dot-sale"></i>Sale (-30%+)</span>` : ""}
         </div>
+        <details class="gog-plus-currencies">
+          <summary>Show these prices as a table</summary>
+          <table class="gog-plus-currencies-table">
+            <thead><tr><th scope="col">First seen</th><th scope="col">Price</th></tr></thead>
+            <tbody>${entries.map((e) => `<tr><th scope="row">${dd(e.d)}</th><td>${sym}${e.p.toFixed(2)}</td></tr>`).reverse().join("")}</tbody>
+          </table>
+        </details>
       </div>
     `;
   }
@@ -996,8 +969,7 @@
     maybeRecordPriceHistory,
     maybeRecordGameGenre,
     ensureGamePagePanel,
-    buildWorthWaitingVerdict,
-    computeDealScore,
     renderPriceCompareSection,
+    renderPriceHistorySection,
   };
 })();

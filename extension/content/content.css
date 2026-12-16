@@ -1121,47 +1121,39 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
 }
 
 /* ============================================================
-   "Worth waiting?" verdict — mirrors the refund-status is-safe/
-   is-warn/is-expired 3-tier color pattern below.
+   "Buy now or wait?" verdict — the level is said in words; the
+   colour and the icon only repeat it.
    ============================================================ */
-.gog-plus-worth-waiting {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
+.gog-plus-verdict {
   padding: 8px 12px;
-  margin-bottom: 10px;
   border-radius: 8px;
+  border: 1px solid rgba(184, 160, 214, 0.35);
   font-size: 12.5px;
-  line-height: 1.4;
+  line-height: 1.45;
 }
-.gog-plus-worth-waiting-icon {
-  flex: none;
-  font-size: 11px;
-  line-height: 1.4;
+.gog-plus-verdict-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
 }
-.gog-plus-worth-waiting--good {
-  color: var(--gp-green);
-  background: rgba(92, 255, 157, 0.08);
-  border: 1px solid rgba(92, 255, 157, 0.25);
+.gog-plus-verdict-conf {
+  margin-inline-start: auto;
+  font-size: 11.5px;
 }
-.gog-plus-worth-waiting--ok {
-  color: #ffd166;
-  background: rgba(255, 209, 102, 0.08);
-  border: 1px solid rgba(255, 209, 102, 0.3);
+.gog-plus-verdict-why {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  list-style: disc;
 }
-.gog-plus-worth-waiting--wait {
-  color: var(--gp-pink);
-  background: rgba(255, 107, 157, 0.08);
-  border: 1px solid rgba(255, 107, 157, 0.3);
-}
-.gog-plus-deal-score {
-  margin-left: auto;
-  flex: none;
-  font-family: var(--gp-mono);
-  font-size: 10.5px;
-  opacity: 0.75;
-  white-space: nowrap;
-}
+.gog-plus-verdict--good { background: rgba(92, 255, 157, 0.08); border-color: rgba(92, 255, 157, 0.35); }
+.gog-plus-verdict--good strong { color: var(--gp-green); }
+.gog-plus-verdict--ok { background: rgba(255, 209, 102, 0.08); border-color: rgba(255, 209, 102, 0.35); }
+.gog-plus-verdict--ok strong { color: #ffd166; }
+.gog-plus-verdict--wait { background: rgba(255, 107, 157, 0.08); border-color: rgba(255, 107, 157, 0.35); }
+.gog-plus-verdict--wait strong { color: var(--gp-pink); }
 
 /* ============================================================
    Sparkline sale-event legend dot

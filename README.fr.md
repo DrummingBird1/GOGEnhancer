@@ -57,7 +57,7 @@ Une extension tierce non officielle pour GOG.com : conversion de devises aux tau
 
 ### Fonctionnalités
 - 💱 **Taux en direct pour 24 devises** — shekel, euro, livre, zloty, rouble, réal, yen, yuan et d'autres, récupérés automatiquement sur `api.frankfurter.dev` toutes les 12 heures. Modifiables à la main.
-- 📈 **Suivi des prix** — chaque visite d'une page de jeu enregistre un relevé. Un panneau de statistiques sur la page du jeu montre le prix actuel, le plus bas que vous avez vu et la moyenne, ainsi qu'un verdict « Vaut-il la peine d'attendre ? ».
+- 📈 **Suivi des prix** — chaque visite d'une page de jeu enregistre un relevé. Un panneau de statistiques sur la page du jeu montre le prix actuel, le plus bas que vous avez vu et la moyenne, ainsi qu'une réponse à « Acheter maintenant ou attendre ? » avec ses raisons, ou « Pas encore assez d'historique ».
 - 🔍 **Comparer sur IsThereAnyDeal** — un bouton sur la page du jeu cherche le même titre sur Steam / Epic / Humble / Fanatical.
 - 🏷️ **Tableau de bord de tags complet** — une page séparée avec recherche, filtrage, compteur par tag et export CSV. Saisie semi-automatique des tags existants.
 - 🔔 **Alertes et offres de la liste de souhaits** — un badge sur l'icône de la barre d'outils compte les jeux en promotion de la liste ; la fenêtre affiche vos trois plus fortes baisses de prix suivies.
