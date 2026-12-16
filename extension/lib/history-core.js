@@ -1,0 +1,180 @@
+/**
+ * GOG+ price-history core — the pure rules for one game's recorded prices, and
+ * the single queued writer the service worker uses.
+ *
+ * Why one writer: every gog.com tab used to read the whole `priceHistory`
+ * object, change it and write it back. Two tabs doing that at the same time
+ * lost one of the two updates. Content scripts now send `price-observed` and
+ * only the worker writes, one observation after the other.
+ *
+ * An entry is `{ d, p, c, b?, l? }`: `d` the local day this price was FIRST
+ * seen, `l` the day it was last seen again, `b` the list price when discounted.
+ */
+// @ts-check
+
+(() => {
+  "use strict";
+
+  /** @typedef {{ d: string, p: number, c: string, b?: number, l?: string }} Entry */
+
+  // Total-size safety net across ALL games, next to the per-game cap. 2 MB
+  // leaves headroom for tags, notes and the other keys in storage.local.
+  const TOTAL_BUDGET_BYTES = 2 * 1024 * 1024;
+
+  /** How old a price may be and still be announced as "now". */
+  const ALERT_MAX_DAYS = 1;
+  /** The same for the weekly digest. */
+  const DIGEST_MAX_DAYS = 7;
+
+  const limits = () => /** @type {any} */ (globalThis).GOGPlusValidate?.HISTORY_LIMITS || { min: 10, max: 500, default: 100 };
+  /** @param {unknown} n */
+  function clampMax(n) {
+    const { min, max, default: def } = limits();
+    return typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : def;
+  }
+
+  /** The LOCAL calendar day, like the streak and the monthly goals. @param {Date} date */
+  function dayOf(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  }
+
+  /**
+   * Was this price seen within the last `maxDays` calendar days? With the
+   * default (today or yesterday) it is never more than 48 hours old. A day in
+   * the future (a changed clock, a hand-edited backup) is not fresh.
+   * @param {Entry | null | undefined} entry @param {Date} now @param {number} [maxDays]
+   */
+  function isFresh(entry, now, maxDays = ALERT_MAX_DAYS) {
+    const seen = entry?.l || entry?.d;
+    if (!seen) return false;
+    const oldest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - maxDays);
+    return seen >= dayOf(oldest) && seen <= dayOf(now);
+  }
+
+  /**
+   * One price in another currency through the USD rate map, or null when there
+   * is no rate for it.
+   * @param {number} price @param {string} from @param {string} to @param {Record<string, number>} [rates]
+   * @returns {number | null}
+   */
+  function convert(price, from, to, rates) {
+    if (from === to) return price;
+    const f = from === "USD" ? 1 : rates?.[from];
+    const t = to === "USD" ? 1 : rates?.[to];
+    return f && t && f > 0 && t > 0 ? (price / f) * t : null;
+  }
+
+  /**
+   * The entries in the currency of the latest one: the only ones its number
+   * can be compared with directly.
+   * @param {Entry[] | null | undefined} entries @returns {Entry[]}
+   */
+  function comparable(entries) {
+    if (!Array.isArray(entries) || !entries.length) return [];
+    const cur = entries[entries.length - 1].c;
+    return entries.filter((e) => e.c === cur);
+  }
+
+  /**
+   * The lowest recorded price, in `currency` (default: the latest entry's).
+   * Entries that cannot be converted are left out, never compared as they are.
+   * @param {Entry[]} entries @param {string} [currency] @param {Record<string, number>} [rates]
+   * @returns {{ price: number, date: string, currency: string } | null}
+   */
+  function lowest(entries, currency, rates) {
+    if (!entries?.length) return null;
+    const cur = currency || entries[entries.length - 1].c;
+    /** @type {{ price: number, date: string, currency: string } | null} */
+    let low = null;
+    for (const e of entries) {
+      const price = convert(e.p, e.c, cur, rates);
+      if (price !== null && (!low || price < low.price)) low = { price, date: e.d, currency: cur };
+    }
+    return low;
+  }
+
+  /**
+   * Evicts whole games (never single entries), least recently updated first,
+   * until the object fits the budget. A game recorded today sorts last.
+   * @param {Record<string, Entry[]>} history changed in place
+   */
+  function evictLeastRecentlyUpdated(history) {
+    let size = JSON.stringify(history).length;
+    if (size <= TOTAL_BUDGET_BYTES) return;
+    const seen = (/** @type {string} */ slug) => {
+      const e = history[slug][history[slug].length - 1];
+      return e?.l || e?.d || "";
+    };
+    for (const slug of Object.keys(history).sort((a, b) => seen(a).localeCompare(seen(b)))) {
+      if (size <= TOTAL_BUDGET_BYTES) break;
+      size -= JSON.stringify(history[slug]).length;
+      delete history[slug];
+    }
+  }
+
+  /**
+   * Adds one observation to the history.
+   * @param {Record<string, Entry[]>} history changed in place
+   * @param {{ slug: string, price: number, currency: string, base?: number }} obs
+   * @param {{ today: string, max: number }} opts
+   * @returns {boolean} whether anything changed
+   */
+  function apply(history, obs, { today, max }) {
+    const list = typeof obs.base === "number" && obs.base > obs.price ? obs.base : undefined;
+    const entries = history[obs.slug] || (history[obs.slug] = []);
+    const last = entries[entries.length - 1];
+    if (last && last.p === obs.price && last.c === obs.currency) {
+      // The same price again: only the last-seen day moves. `d` stays the day of
+      // the event, or every revisit would look like a new drop to the digest.
+      const seenToday = (last.l || last.d) === today;
+      if (seenToday && (list === undefined || last.b !== undefined)) return false;
+      if (!seenToday) last.l = today;
+      if (list !== undefined) last.b = list;
+    } else {
+      entries.push({ d: today, p: obs.price, c: obs.currency, ...(list !== undefined ? { b: list } : {}) });
+    }
+    if (entries.length > max) entries.splice(0, entries.length - max);
+    evictLeastRecentlyUpdated(history);
+    return true;
+  }
+
+  /** @param {any} o */
+  function isObservation(o) {
+    const V = /** @type {any} */ (globalThis).GOGPlusValidate;
+    return !!o && V.isSlug(o.slug) && V.isCurrency(o.currency) && typeof o.price === "number" && Number.isFinite(o.price) && o.price > 0;
+  }
+
+  /**
+   * A queued writer: each observation reads what the previous one wrote.
+   * @param {{ get: (d: any) => Promise<any>, set: (v: any) => Promise<any> }} Storage
+   * @returns {(obs: any) => Promise<boolean>} false when the observation was refused or the write failed
+   */
+  function createWriter(Storage) {
+    /** @type {Promise<any>} */
+    let queue = Promise.resolve();
+    return (obs) => {
+      if (!isObservation(obs)) return Promise.resolve(false);
+      const job = queue.then(async () => {
+        const { priceHistory, historyMaxEntries } = await Storage.get({ priceHistory: {}, historyMaxEntries: limits().default });
+        const history = priceHistory || {};
+        if (apply(history, obs, { today: dayOf(new Date()), max: clampMax(historyMaxEntries) })) {
+          await Storage.set({ priceHistory: history });
+        }
+        return true;
+      });
+      const safe = job.catch((/** @type {any} */ err) => {
+        console.error("[GOG+] price history write failed:", err);
+        return false;
+      });
+      queue = safe;
+      return safe;
+    };
+  }
+
+  const api = {
+    TOTAL_BUDGET_BYTES, ALERT_MAX_DAYS, DIGEST_MAX_DAYS, clampMax, dayOf, isFresh, convert, comparable, lowest,
+    evictLeastRecentlyUpdated, apply, createWriter,
+  };
+  if (typeof window !== "undefined") /** @type {any} */ (window).GOGPlusHistoryCore = api;
+  if (typeof self !== "undefined") /** @type {any} */ (self).GOGPlusHistoryCore = api;
+})();

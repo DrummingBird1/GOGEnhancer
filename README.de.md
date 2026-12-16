@@ -55,7 +55,7 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 
 ### Funktionen
 - 💱 **Aktuelle Wechselkurse für 24 Währungen** — Schekel, Euro, Pfund, Złoty, Rubel, Real, Yen, Yuan und mehr, automatisch alle 12 Stunden von `api.frankfurter.dev` abgerufen. Manuell bearbeitbar.
-- 📈 **Preisverfolgung** — jeder Besuch einer Spieleseite speichert einen Messpunkt. Ein Statistikpanel auf der Spieleseite zeigt aktuellen Preis, historischen Tiefstpreis und Durchschnitt sowie ein „Lohnt sich das Warten?“-Urteil.
+- 📈 **Preisverfolgung** — jeder Besuch einer Spieleseite speichert einen Messpunkt. Ein Statistikpanel auf der Spieleseite zeigt aktuellen Preis, niedrigsten von dir gesehenen Preis und Durchschnitt sowie ein „Lohnt sich das Warten?“-Urteil.
 - 🔍 **Vergleich bei IsThereAnyDeal** — ein Button auf der Spieleseite sucht denselben Titel bei Steam / Epic / Humble / Fanatical.
 - 🏷️ **Vollständiges Tag-Dashboard** — eine eigene Seite mit Suche, Filtern, Zähler je Tag und CSV-Export. Autovervollständigung für vorhandene Tags.
 - 🔔 **Wunschlisten-Angebote und -Alarme** — ein Badge auf dem Symbol der Symbolleiste zählt reduzierte Wunschlisten-Titel; das Popup zeigt deine drei größten Preissenkungen unter den verfolgten Spielen.

@@ -16,7 +16,7 @@
 (() => {
   "use strict";
 
-  const SETTINGS_VERSION = 3;
+  const SETTINGS_VERSION = 4;
 
   /**
    * @typedef {Object} Settings
@@ -296,7 +296,7 @@
     // feature toggles
     enabled: true,
     currencyConverter: true,
-    taxEstimator: true,
+    taxEstimator: false,
     refundBadge: true,
     drmFreeBanner: true,
     hideExpiredSales: true,
@@ -320,13 +320,13 @@
     historyMaxEntries: 100,
 
     // currency + region
-    targetCurrency: "ILS",
+    targetCurrency: "none", // until the user picks one: nobody is assumed to live anywhere
     rates: Object.fromEntries(CURRENCY_TABLE.filter((c) => c.code !== "USD").map((c) => [c.code, c.rate])),
     ratesUpdatedAt: 0,
     lastFxError: null,
-    vatPercent: 18,
-    vatLabel: "כולל מע״מ",
-    regionPreset: "il",
+    vatPercent: 0,
+    vatLabel: "",
+    regionPreset: "none",
     theme: "neon",
     uiLanguage: "en",
     wishlistAlertPercent: 20,

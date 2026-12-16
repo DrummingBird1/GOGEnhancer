@@ -51,7 +51,7 @@ The extension itself is plain vanilla JS — no bundler, no framework. A Vitest 
 Storage is split across two `chrome.storage` areas, keyed by a hardcoded set:
 
 - **`storage.sync`** (~100 KB, syncs across devices) — **preferences only**: feature toggles, target currency, FX rates, VAT, region preset, onboarding flag.
-- **`storage.local`** (~5 MB, per-device) — **user data**: tags, notes, price history, mods list cache, wishlist cache, library, purchase log.
+- **`storage.local`** (10 MB in current Chrome, 5 MB in older versions; per-device) — **user data**: tags, notes, price history, mods list cache, wishlist cache, library, purchase log.
 
 `window.GOGPlusStorage` (also `self.GOGPlusStorage` for the service worker) exposes `get`/`set`/`remove`/`onChange` with promise APIs. **Always go through this wrapper** — it auto-routes keys to the correct area via the `SYNC_KEYS`/`LOCAL_KEYS` sets. If you add a new persisted key, add it to one of those sets in `lib/storage.js`, otherwise it falls through to `local` (safer-by-default but not what you usually want for a preference). Direct `chrome.storage.sync`/`chrome.storage.local` access exists in only three places — `lib/migrations.js`, the export/import/clear flows in `options.js`, and inside `lib/storage.js` itself — and is intentional in all three.
 
@@ -93,11 +93,12 @@ lib/ics.js              → window.GOGPlusIcs (.ics files: an offer end, refund 
 lib/share-card.js       → window.GOGPlusShareCard (Wrapped / collector / wishlist cards as PNG)
 lib/pack.js             → window.GOGPlusPack (tag-pack export/import, mergePack)
 lib/note-history.js     → window.GOGPlusNoteHistory (revision history for notes)
+lib/history-core.js     → window.GOGPlusHistoryCore (price-history rules: freshness, currency-safe lowest, eviction, the queued writer; MUST follow validate.js)
 content/gog-dom.js      → window.GOGPlusGogDom (the site adapter — see "Site adapter" below; MUST precede utils.js)
 content/gog-dom-facts.js → extends GOGPlusGogDom (catalog tiles, wishlist rows, game facts, ownership; MUST follow gog-dom.js)
 content/translations.js → window.GOG_PLUS_TRANSLATIONS
 content/currency-detection.js → window.GOGPlusCurrency
-content/price-history.js → window.GOGPlusPriceHistory
+content/price-history.js → window.GOGPlusPriceHistory (reads; `record()` only reports to the service worker, the single writer of `priceHistory`)
 content/tooltips.js     → (binds to data-gog-plus-tip)
 content/toasts.js       → window.GOGPlusToasts
 content/announce.js     → window.GOGPlusAnnounce (aria-live announcements)

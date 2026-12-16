@@ -32,7 +32,7 @@
     allOwned: {}, // { slug: date first seen in the library } — learned from the site's own "IN LIBRARY" labels
     statusDates: {}, // { slug: { playing?: date, finished?: date } } — stamped by the service worker
     rates: {}, // units per USD, for converting money figures
-    targetCurrency: "ILS",
+    targetCurrency: "none",
     monthlyGoal: 0, // games to finish per month; 0 = no goal
     alerts: {}, // { slug: { threshold, currency } } — price alerts
     streak: { last: "", current: 0, best: 0 }, // day streak, see lib/streak.js

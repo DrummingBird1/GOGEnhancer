@@ -55,7 +55,7 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 
 ### Recursos
 - 💱 **Taxas em tempo real para 24 moedas** — o xéquel, o euro, a libra, o zloty, o rublo, o real, o iene, o yuan e outras, buscadas automaticamente em `api.frankfurter.dev` a cada 12 horas. Editáveis manualmente.
-- 📈 **Acompanhamento de preços** — cada visita à página de um jogo registra uma amostra. Um painel de estatísticas na página do jogo mostra o preço atual, a mínima histórica e a média, além de um veredicto "Vale a pena esperar?".
+- 📈 **Acompanhamento de preços** — cada visita à página de um jogo registra uma amostra. Um painel de estatísticas na página do jogo mostra o preço atual, o menor que você já viu e a média, além de um veredicto "Vale a pena esperar?".
 - 🔍 **Comparar no IsThereAnyDeal** — um botão na página do jogo busca o mesmo título na Steam / Epic / Humble / Fanatical.
 - 🏷️ **Painel de tags completo** — uma página separada com busca, filtros, contagem por tag e exportação em CSV. Autocompletar para tags existentes.
 - 🔔 **Alertas e ofertas da lista de desejos** — um selo no ícone da barra conta os itens em promoção da lista; o popup mostra as três maiores quedas de preço que você acompanha.

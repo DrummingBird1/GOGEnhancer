@@ -53,7 +53,7 @@
     "popup.row.priceHistory": "价格历史记录",
     "popup.row.priceHistory.sub": "每次访问都会记录价格。",
     "popup.row.lowestBadge": "最低价徽章",
-    "popup.row.lowestBadge.sub": "💎 标记处于已记录历史最低价的卡片。",
+    "popup.row.lowestBadge.sub": "💎 标记处于你见过的最低价的卡片。",
     "popup.row.refundTimer": "退款期倒计时",
     "popup.row.refundTimer.sub": "在游戏页面手动输入购买日期进行倒计时。",
     "popup.row.itad": "在 IsThereAnyDeal 比价",

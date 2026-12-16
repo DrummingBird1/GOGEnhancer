@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { dayOffset } from "./helpers/days.js";
+// The latest price is dated today: alerts ignore one that is more than 48 hours old.
 
 const getLocal = (keys) => new Promise((r) => chrome.storage.local.get(keys, r));
 const setLocal = (items) => new Promise((r) => chrome.storage.local.set(items, r));
@@ -32,7 +34,7 @@ const created = () => chrome.notifications.create.mock.calls;
 // A price alert that is due: threshold 50, latest price 45.
 const dueAlert = (slug = "hades", extra = {}) => ({
   priceAlerts: { [slug]: { threshold: 50, currency: "USD", createdAt: 0 }, ...(extra.priceAlerts || {}) },
-  priceHistory: { [slug]: [{ d: "2026-01-01", p: 100, c: "USD" }, { d: "2026-02-01", p: 45, c: "USD" }], ...(extra.priceHistory || {}) },
+  priceHistory: { [slug]: [{ d: dayOffset(30), p: 100, c: "USD" }, { d: dayOffset(0), p: 45, c: "USD" }], ...(extra.priceHistory || {}) },
 });
 
 beforeEach(async () => {
@@ -76,7 +78,7 @@ describe("quiet hours", () => {
     await setSync(quiet);
     await setLocal({
       priceAlerts: { a: { threshold: 50, currency: "USD", createdAt: 0 }, b: { threshold: 50, currency: "USD", createdAt: 0 } },
-      priceHistory: { a: [{ d: "1", p: 40, c: "USD" }], b: [{ d: "1", p: 40, c: "USD" }] },
+      priceHistory: { a: [{ d: dayOffset(0), p: 40, c: "USD" }], b: [{ d: dayOffset(0), p: 40, c: "USD" }] },
     });
     fireAlarm("gog-plus-daily");
     await vi.waitFor(async () => expect((await getLocal(["notifyQueue"])).notifyQueue).toHaveLength(2));
@@ -90,7 +92,7 @@ describe("quiet hours", () => {
 describe("one-a-day mode", () => {
   it("queues alerts, ignores the hourly check, and sends one summary from the daily job", async () => {
     await setSync({ desktopNotifications: true, notifyMode: "daily" });
-    await setLocal(dueAlert("hades", { priceAlerts: { doom: { threshold: 50, currency: "USD", createdAt: 0 } }, priceHistory: { doom: [{ d: "1", p: 10, c: "USD" }] } }));
+    await setLocal(dueAlert("hades", { priceAlerts: { doom: { threshold: 50, currency: "USD", createdAt: 0 } }, priceHistory: { doom: [{ d: dayOffset(0), p: 10, c: "USD" }] } }));
     // The daily job queues both alerts, then — being the daily job — flushes them as ONE summary.
     fireAlarm("gog-plus-daily");
     await vi.waitFor(() => expect(created()).toHaveLength(1));
@@ -143,7 +145,7 @@ describe("thresholds", () => {
     await setSync({ desktopNotifications: true, notifyOnlyAtLow: true });
     await setLocal({
       priceAlerts: { hades: { threshold: 50, currency: "USD", createdAt: 0 } },
-      priceHistory: { hades: [{ d: "1", p: 20, c: "USD" }, { d: "2", p: 45, c: "USD" }] }, // latest 45 is not the low (20)
+      priceHistory: { hades: [{ d: dayOffset(30), p: 20, c: "USD" }, { d: dayOffset(0), p: 45, c: "USD" }] }, // latest 45 is not the low (20)
     });
     fireAlarm("gog-plus-daily");
     await settle();
@@ -159,7 +161,7 @@ describe("alerts by tag", () => {
   const data = {
     tagAlerts: { "co-op": { threshold: 10, currency: "USD" } },
     tags: { hades: ["co-op"], doom: ["co-op"] },
-    priceHistory: { hades: [{ d: "1", p: 8, c: "USD" }], doom: [{ d: "1", p: 30, c: "USD" }] },
+    priceHistory: { hades: [{ d: dayOffset(0), p: 8, c: "USD" }], doom: [{ d: dayOffset(0), p: 30, c: "USD" }] },
   };
 
   it("fires once for each game under the tag's threshold", async () => {

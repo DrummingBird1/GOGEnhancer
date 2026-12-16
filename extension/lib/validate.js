@@ -23,6 +23,9 @@
     "notifyQueue", "tourSeen", "netLog", "failureLog", "failureSeenAt",
   ];
 
+  /** Price points kept per game: the `historyMaxEntries` setting's range, and what an import may carry. */
+  const HISTORY_LIMITS = { min: 10, max: 500, default: 100 };
+
   const PROTO_NAMES = new Set(["__proto__", "constructor", "prototype", "hasOwnProperty", "toString", "valueOf"]);
   const SLUG_RE = /^[a-z0-9_-]{1,120}$/;
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -95,7 +98,7 @@
           ? arr
               .filter((e) => isPlainObject(e) && Number.isFinite(e.p) && isDate(e.d) && isCurrency(e.c))
               .map((e) => ({ ...e, p: Number(e.p), d: e.d, c: e.c }))
-              .slice(-400)
+              .slice(-HISTORY_LIMITS.max)
           : undefined
       ),
     purchaseLog: (v) =>
@@ -202,7 +205,7 @@
   }
 
   const api = {
-    isGogImageUrl, PER_BROWSER_KEYS, isSlug, isPlainObject, isDate, isCurrency, safeHex, slugMap,
+    isGogImageUrl, PER_BROWSER_KEYS, HISTORY_LIMITS, isSlug, isPlainObject, isDate, isCurrency, safeHex, slugMap,
     sanitizeStorage, csvCell, CSV_BOM, safeFileName,
   };
   if (typeof window !== "undefined") /** @type {any} */ (window).GOGPlusValidate = api;

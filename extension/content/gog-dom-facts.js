@@ -137,6 +137,32 @@
     };
   }
 
+  const BUY_AREA_SEL = '[class*="product-actions"], [class*="ProductActions"], [selenium-id*="ProductActions"]';
+  const LIST_PRICE_SEL = 's, del, strike, [selenium-id="ProductBasePrice"], [class*="base-amount"], [selenium-id="LowestPriceBeforeDiscount"]';
+
+  /**
+   * What this game costs now, or null when the page does not say so clearly:
+   * the site's own "final price" hook, or else the one price that stands in the
+   * buy area. Never a price from elsewhere on the page — recommendations and
+   * add-ons show prices of OTHER games.
+   * @returns {number | null}
+   */
+  function askingPrice() {
+    const code = pageCurrencyCode();
+    const final = priceOf(G.findFinalPrice(), code);
+    if (final) return final.value;
+    /** @type {Set<number>} */
+    const found = new Set();
+    for (const area of document.querySelectorAll(BUY_AREA_SEL)) {
+      for (const el of G.findPriceNodes(area).nodes) {
+        if (el.closest(LIST_PRICE_SEL) || el.querySelector(LIST_PRICE_SEL) || !shown(el)) continue;
+        const p = priceOf(el, code);
+        if (p) found.add(p.value);
+      }
+    }
+    return found.size === 1 ? [...found][0] : null;
+  }
+
   /**
    * The offer's end as the page's machine-readable `timer` attribute (an ISO
    * date-time with an offset), or null. The visible text is ambiguous
@@ -431,6 +457,21 @@
     return Array.from(document.querySelectorAll(".product-row--wishlist")).filter(G.isSiteElement);
   }
 
+  /**
+   * Is every game of the wishlist on the page right now? Only then may a game
+   * that is missing be forgotten. A pager, a filter or page number in the
+   * address, or text in any search box means there may be more; when in doubt
+   * the answer is no, and nothing is forgotten.
+   */
+  function wishlistIsWhole() {
+    if (!wishlistRows().length || location.search || location.hash.length > 1) return false;
+    const pager = Array.from(document.querySelectorAll('[class*="pagination"], [class*="pagin-"], [class*="load-more"]')).some((e) => G.isSiteElement(e) && shown(e));
+    const search = Array.from(document.querySelectorAll('input[type="text"], input[type="search"], input:not([type])')).some(
+      (e) => G.isSiteElement(e) && /** @type {HTMLInputElement} */ (e).value.trim() !== ""
+    );
+    return !pager && !search;
+  }
+
   /** The list container the rows live in, or null. */
   function wishlistList() {
     const first = wishlistRows()[0];
@@ -493,6 +534,7 @@
     isLoggedIn,
     isGameOwned,
     readGamePrices,
+    askingPrice,
     promoEndRaw,
     readLanguages,
     readRating,
@@ -511,6 +553,7 @@
     catalogGrid,
     readTile,
     wishlistRows,
+    wishlistIsWhole,
     wishlistList,
     readWishlistRow,
     homeSaleBanner,

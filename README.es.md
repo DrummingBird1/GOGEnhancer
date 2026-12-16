@@ -55,7 +55,7 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 
 ### Funciones
 - 💱 **Tipos de cambio en vivo para 24 divisas** — el shéquel, el euro, la libra, el esloti, el rublo, el real, el yen, el yuan y más, descargados automáticamente de `api.frankfurter.dev` cada 12 horas. Se pueden editar a mano.
-- 📈 **Seguimiento de precios** — cada visita a la página de un juego guarda una muestra. Un panel de estadísticas en la página del juego muestra el precio actual, el mínimo histórico y la media, además de un veredicto «¿Vale la pena esperar?».
+- 📈 **Seguimiento de precios** — cada visita a la página de un juego guarda una muestra. Un panel de estadísticas en la página del juego muestra el precio actual, el más bajo que has visto y la media, además de un veredicto «¿Vale la pena esperar?».
 - 🔍 **Comparar en IsThereAnyDeal** — un botón en la página del juego busca el mismo título en Steam / Epic / Humble / Fanatical.
 - 🏷️ **Panel de etiquetas completo** — una página aparte con búsqueda, filtrado, contador por etiqueta y exportación a CSV. Autocompletado de etiquetas existentes.
 - 🔔 **Alertas y ofertas de la lista de deseos** — una insignia en el icono de la barra cuenta los juegos rebajados de la lista; la ventana muestra tus tres mayores bajadas de precio seguidas.

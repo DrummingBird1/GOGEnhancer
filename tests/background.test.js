@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { dayOffset } from "./helpers/days.js";
+// The latest price is dated today: alerts ignore one that is more than 48 hours old.
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
@@ -286,7 +288,7 @@ describe("onInstalled", () => {
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update" })));
     const s = await getSync(["targetCurrency", "vatPercent"]);
     expect(s.targetCurrency).toBe("EUR"); // untouched — already set
-    expect(s.vatPercent).toBe(18); // filled from GOG_PLUS_DEFAULTS
+    expect(s.vatPercent).toBe(0); // filled from GOG_PLUS_DEFAULTS
   });
 });
 
@@ -332,7 +334,7 @@ describe("daily jobs — per-game price alerts", () => {
     await setSync({ desktopNotifications: true });
     await setLocal({
       priceAlerts: { hades: { threshold: 50, currency: "USD", createdAt: 0 } },
-      priceHistory: { hades: [{ d: "2026-01-01", p: 60, c: "USD" }, { d: "2026-02-01", p: 45, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(30), p: 60, c: "USD" }, { d: dayOffset(0), p: 45, c: "USD" }] },
     });
     fireAlarm("gog-plus-daily");
     await vi.waitFor(() => expect(chrome.notifications.create).toHaveBeenCalled());
@@ -344,7 +346,7 @@ describe("daily jobs — per-game price alerts", () => {
     await setLocal({
       priceAlerts: { hades: { threshold: 10, currency: "USD", createdAt: 0 } },
       // 36 ILS / 4 = 9 USD, below the 10 USD threshold
-      priceHistory: { hades: [{ d: "2026-01-01", p: 36, c: "ILS" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 36, c: "ILS" }] },
     });
     fireAlarm("gog-plus-daily");
     await vi.waitFor(() => expect(chrome.notifications.create).toHaveBeenCalled());
@@ -355,7 +357,7 @@ describe("daily jobs — per-game price alerts", () => {
     await setLocal({
       priceAlerts: { hades: { threshold: 10, currency: "USD", createdAt: 0 } },
       // a currency with no rate anywhere (not even a built-in one)
-      priceHistory: { hades: [{ d: "2026-01-01", p: 5, c: "XYZ" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 5, c: "XYZ" }] },
     });
     fireAlarm("gog-plus-daily");
     await new Promise((r) => setTimeout(r, 0));
@@ -366,7 +368,7 @@ describe("daily jobs — per-game price alerts", () => {
     await setSync({ desktopNotifications: true });
     await setLocal({
       priceAlerts: { hades: { threshold: 10, currency: "USD", createdAt: 0 } },
-      priceHistory: { hades: [{ d: "2026-01-01", p: 25, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 25, c: "USD" }] },
     });
     fireAlarm("gog-plus-daily");
     await new Promise((r) => setTimeout(r, 0));
@@ -381,8 +383,8 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 75, c: "USD" }, // 25% off peak — over the 20% bar
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 75, c: "USD" }, // 25% off peak — over the 20% bar
         ],
       },
     });
@@ -397,8 +399,8 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 85, c: "USD" }, // only 15% off
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 85, c: "USD" }, // only 15% off
         ],
       },
     });
@@ -411,7 +413,7 @@ describe("daily jobs — wishlist-wide price alerts", () => {
     await setSync({ desktopNotifications: true, wishlistPriceAlerts: true });
     await setLocal({
       wishlistSlugs: ["hades"],
-      priceHistory: { hades: [{ d: "2026-01-01", p: 100, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 100, c: "USD" }] },
     });
     fireAlarm("gog-plus-daily");
     await new Promise((r) => setTimeout(r, 0));
@@ -424,8 +426,8 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 50, c: "ILS" },
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 50, c: "ILS" },
         ],
       },
     });
@@ -440,8 +442,8 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 50, c: "USD" },
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 50, c: "USD" },
         ],
       },
     });
@@ -494,7 +496,7 @@ describe("weekly digest", () => {
   it("includes price-alert hits without touching notifLog (read-only, unlike checkPriceAlerts)", async () => {
     await setLocal({
       priceAlerts: { hades: { threshold: 15, currency: "USD", createdAt: 0 } },
-      priceHistory: { hades: [{ d: "2026-01-01", p: 10, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 10, c: "USD" }] },
       notifLog: {},
     });
     await fireMessage({ type: "force-digest-refresh" });
@@ -509,8 +511,8 @@ describe("weekly digest", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 50, c: "USD" },
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 50, c: "USD" },
         ],
       },
     });

@@ -61,6 +61,7 @@
         "lib/share-card.js",
         "lib/pack.js",
         "lib/note-history.js",
+        "lib/history-core.js",
         "content/gog-dom.js",
         "content/gog-dom-facts.js",
         "content/translations.js",

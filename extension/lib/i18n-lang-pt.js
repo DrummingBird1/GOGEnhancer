@@ -52,7 +52,7 @@
     "popup.row.priceHistory": "Histórico de preços",
     "popup.row.priceHistory.sub": "Registra os preços a cada visita.",
     "popup.row.lowestBadge": "Selo de menor preço",
-    "popup.row.lowestBadge.sub": "💎 marca cartões no menor preço já registrado.",
+    "popup.row.lowestBadge.sub": "💎 marca cartões no menor preço que você já viu.",
     "popup.row.refundTimer": "Contagem do prazo de reembolso",
     "popup.row.refundTimer.sub": "Contagem regressiva pela data de compra informada na página do jogo.",
     "popup.row.itad": "Comparar no IsThereAnyDeal",

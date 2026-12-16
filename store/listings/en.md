@@ -23,10 +23,11 @@ code.
 
 ▸ Price-history tracking + sale-event markers
   Records a price snapshot every time you visit a game page. The game
-  panel shows current vs. all-time-low vs. average on a sparkline with
+  panel shows the current price, the lowest you have seen and the
+  average on a sparkline with
   hover tooltips for each data point and dashed markers at every 30%+
   price drop. A celebratory banner highlights when the current price
-  matches the all-time low. Fully local — no server.
+  matches the lowest you have seen. Fully local — no server.
 
 ▸ Refund window timer
   Mark when you bought a game and the panel counts down GOG's 30-day

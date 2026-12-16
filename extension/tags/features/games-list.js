@@ -138,7 +138,7 @@ function matchingSlugs() {
     if (f.since && !hist.some((e) => (e.d || "").startsWith(f.since))) continue;
     if (f.lowestLt !== null || f.lowestGt !== null) {
       if (!hist.length) continue;
-      const minP = Math.min(...hist.map((e) => e.p));
+      const minP = Math.min(...window.GOGPlusHistoryCore.comparable(hist).map((e) => e.p));
       if (f.lowestLt !== null && minP >= f.lowestLt) continue;
       if (f.lowestGt !== null && minP <= f.lowestGt) continue;
     }

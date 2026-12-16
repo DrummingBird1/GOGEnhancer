@@ -306,6 +306,8 @@
             // route directly; see ARCHITECTURE.md's "wishlist badge dance").
             // Enables wishlist-wide price alerts (checkWishlistWideAlerts).
             slugs: cards.map((c) => c.slug).filter(Boolean),
+            // Only a settled list that is wholly on the page may shrink what is remembered.
+            complete: stable && cards.every((c) => c.real) && Dom.wishlistIsWhole(),
           });
         } catch (_) {
           /* no-op: background may be asleep */

@@ -331,7 +331,8 @@ function bind() {
   $("historyMaxEntries").addEventListener("change", async () => {
     let v = parseInt($("historyMaxEntries").value, 10);
     if (!Number.isFinite(v)) v = 100;
-    v = Math.min(500, Math.max(10, v));
+    const { min, max } = window.GOGPlusValidate.HISTORY_LIMITS;
+    v = Math.min(max, Math.max(min, v));
     $("historyMaxEntries").value = v;
     await window.GOGPlusStorage.set({ historyMaxEntries: v });
     flashSaved();

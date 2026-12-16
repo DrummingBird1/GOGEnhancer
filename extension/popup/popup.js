@@ -47,7 +47,7 @@ async function load() {
   document.body.classList.toggle("disabled", !s.enabled);
 
   window.GOG_PLUS_CURRENCIES?.fill($("targetCurrency"), { lang: s.uiLanguage || "en" });
-  $("targetCurrency").value = s.targetCurrency || "ILS";
+  $("targetCurrency").value = s.targetCurrency || "none";
   $("vatPercent").value = s.vatPercent ?? 18;
 
   ALL_BOOLEAN_KEYS.forEach((k) => {

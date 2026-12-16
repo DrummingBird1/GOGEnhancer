@@ -147,28 +147,8 @@
 
   async function maybeRecordPriceHistory(slug) {
     if (!state.settings.priceHistoryTracking) return;
-    // Find current price text on the page. Prefer the buy-box specific
-    // containers; if the site's class names changed and none match, fall back
-    // to any price-like element rather than silently recording nothing.
-    const { findFinalPrice, findPriceNodes, displayText } = window.GOGPlusGogDom;
-    // The final (discounted) price is exactly what's being asked right now.
-    // Game-page prices are bare numbers with a CSS-printed symbol, so every
-    // candidate is read through displayText(), never textContent.
-    const finalEl = findFinalPrice();
-    let priceContainers = finalEl
-      ? [finalEl]
-      : Array.from(
-          document.querySelectorAll(
-            '[class*="product-actions-price"], [class*="ProductActionsPrice"], [class*="price-text"], [class*="product-price"]'
-          )
-        );
-    if (!priceContainers.length) priceContainers = findPriceNodes().nodes;
-    let price = null;
-    for (const el of priceContainers) {
-      const txt = displayText(el);
-      const p = window.GOGPlusCurrency.parsePrice(txt, state.pageCurrency.code);
-      if (p && (price === null || p < price)) price = p;
-    }
+    // No price we are sure of, no record: a wrong price is worse than a gap.
+    const price = window.GOGPlusGogDom.askingPrice();
     if (price !== null) {
       // The struck-through list price (when the page shows one) is kept with
       // the snapshot — it is what lets the deal check tell a sale from a
@@ -275,12 +255,13 @@
   }
 
   // Convert one history entry to a target currency via the USD rate matrix.
-  // Returns the original entry if either rate is missing (best-effort).
+  // Returns null if either rate is missing: a number in another currency must
+  // not end up on the same scale.
   function normalizeEntryToCurrency(e, targetCur) {
     if (!e || !targetCur || e.c === targetCur) return e;
     const srcRate = e.c === "USD" ? 1 : state.settings.rates[e.c];
     const tgtRate = targetCur === "USD" ? 1 : state.settings.rates[targetCur];
-    if (!srcRate || !tgtRate) return e;
+    if (!srcRate || !tgtRate) return null;
     // Same VAT estimate as the converted price next to the buy button, so the
     // panel and the page show one figure for one price.
     const s = state.settings;
@@ -303,11 +284,14 @@
     // Normalize every snapshot to the user's target currency (falling back to
     // the latest snapshot's currency if no target is set). Stops mixed-currency
     // sparklines when the user has changed targetCurrency mid-tracking.
-    const displayCur =
+    const wantedCur =
       state.settings.targetCurrency && state.settings.targetCurrency !== "none"
         ? state.settings.targetCurrency
         : rawStats.currency;
-    const entries = rawEntries.map((e) => normalizeEntryToCurrency(e, displayCur));
+    const converted = rawEntries.map((e) => normalizeEntryToCurrency(e, wantedCur));
+    // Without a rate for the latest price, show its own currency instead.
+    const displayCur = converted[converted.length - 1] ? wantedCur : rawStats.currency;
+    const entries = (displayCur === wantedCur ? converted : window.GOGPlusHistoryCore.comparable(rawEntries)).filter(Boolean);
     const prices = entries.map((e) => e.p);
     const minP = Math.min(...prices);
     const maxP = Math.max(...prices);
@@ -328,7 +312,7 @@
     const cheer = isAtLow && stats.count >= 3
       ? `<div class="gog-plus-allmtl-cheer" role="status">
            <span class="gog-plus-allmtl-dot"></span>
-           At all-time low — best price since ${since}
+           Lowest price you have seen here since ${since}
          </div>`
       : "";
     const worthWaiting = !isAtLow && stats.count >= 2 ? buildWorthWaitingVerdict(stats) : "";
@@ -342,7 +326,7 @@
           <span class="gog-plus-pricestat-value ${isAtLow ? "is-low" : ""}">${current}</span>
         </div>
         <div class="gog-plus-pricestat">
-          <span class="gog-plus-pricestat-label">All-time low</span>
+          <span class="gog-plus-pricestat-label">Lowest seen by you</span>
           <span class="gog-plus-pricestat-value">${lowest}</span>
         </div>
         <div class="gog-plus-pricestat">
@@ -360,10 +344,10 @@
   }
 
   // "Worth waiting?" verdict — a plain-language read on where the current
-  // price sits between this game's tracked all-time low and its average,
+  // price sits between the lowest price this browser saw and the average,
   // built entirely from the stats renderPriceHistorySection already
   // computed (no new data, no new page scraping). Not shown when the game
-  // is already at its all-time low — the cheer banner covers that case.
+  // is already at that low — the cheer banner covers that case.
   function buildWorthWaitingVerdict(stats) {
     const sym = escapeHtml(symbolFor(stats.currency));
     const pctAboveLow =
@@ -371,7 +355,7 @@
     let tier, text;
     if (pctAboveLow <= 10) {
       tier = "good";
-      text = `Close to its all-time low of ${sym}${stats.min.price.toFixed(2)} — a reasonable time to buy.`;
+      text = `Close to the lowest price you have seen, ${sym}${stats.min.price.toFixed(2)} — a reasonable time to buy.`;
     } else if (stats.latest.p <= stats.avg) {
       tier = "ok";
       text = `Below its average of ${sym}${stats.avg.toFixed(2)}, but it's dropped as low as ${sym}${stats.min.price.toFixed(2)} before.`;
@@ -386,13 +370,13 @@
           tier === "good" ? "🟢" : tier === "ok" ? "🟡" : "🔴"
         }</span>
         <span>${text}</span>
-        <span class="gog-plus-deal-score" title="Deal score — 100 means it's at its tracked all-time low">${score}/100</span>
+        <span class="gog-plus-deal-score" title="Deal score — 100 means it's at the lowest price you have seen">${score}/100</span>
       </div>
     `;
   }
 
   // Numeric 0-100 companion to the 3-tier verdict above. Penalizes distance
-  // above the tracked all-time low (up to 60 points) and, separately, being
+  // above the lowest seen price (up to 60 points) and, separately, being
   // above the tracked average (up to another 40 points) — so two games both
   // "above average" still separate by how far above. Guards div-by-zero the
   // same way pctAboveLow above does: a 0 tracked low/avg contributes no
@@ -607,12 +591,12 @@
           ${saleLines}
           ${hoverDots}
           <circle cx="${points[minIdx][0].toFixed(1)}" cy="${points[minIdx][1].toFixed(1)}" r="3.5" fill="#5cff9d" stroke="#0a0612" stroke-width="1.5"
-            data-gog-plus-tip="<strong>All-time low</strong><br>${sym}${minP.toFixed(2)} on ${dd(entries[minIdx].d)}" style="cursor: help;"/>
+            data-gog-plus-tip="<strong>Lowest seen by you</strong><br>${sym}${minP.toFixed(2)} on ${dd(entries[minIdx].d)}" style="cursor: help;"/>
           <circle cx="${points[lastIdx][0].toFixed(1)}" cy="${points[lastIdx][1].toFixed(1)}" r="3.5" fill="#c64fff" stroke="#0a0612" stroke-width="1.5"
             data-gog-plus-tip="<strong>Latest</strong><br>${sym}${entries[lastIdx].p.toFixed(2)} on ${dd(entries[lastIdx].d)}" style="cursor: help;"/>
         </svg>
         <div class="gog-plus-spark-legend">
-          <span><i class="dot dot-low"></i>All-time low</span>
+          <span><i class="dot dot-low"></i>Lowest seen by you</span>
           <span><i class="dot dot-now"></i>Latest</span>
           ${saleMarkers.length ? `<span><i class="dot dot-sale"></i>Sale (-30%+)</span>` : ""}
         </div>
@@ -781,16 +765,12 @@
       // One click: a threshold 25% under the lowest price seen so far (in the
       // alert's currency), instead of typing a number.
       wrap.querySelector("#gog-plus-alert-low")?.addEventListener("click", async () => {
-        const low = await window.GOGPlusPriceHistory.lowest(slug);
-        const rates = state.settings.rates || {};
-        const rateOf = (c) => (c === "USD" ? 1 : rates[c]);
-        const from = rateOf(low?.currency);
-        const to = rateOf(alertCur);
-        if (!low || !from || !to) {
+        const low = await window.GOGPlusPriceHistory.lowest(slug, alertCur, state.settings.rates || {});
+        if (!low) {
           window.GOGPlusToasts?.show("No recorded price to base an alert on yet", { variant: "muted" });
           return;
         }
-        input.value = ((low.price / from) * to * 0.75).toFixed(2);
+        input.value = (low.price * 0.75).toFixed(2);
         saveBtn.click();
       });
       input.addEventListener("keydown", (/** @type {KeyboardEvent} */ e) => {

@@ -3,12 +3,18 @@ import { describe, it, expect, beforeEach } from "vitest";
 // Loads the storage stack first so price-history can use GOGPlusStorage.
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
+await import("../extension/lib/validate.js");
+await import("../extension/lib/history-core.js");
 await import("../extension/content/price-history.js");
+import { installHistoryWriter } from "./helpers/history-writer.js";
 
 const History = window.GOGPlusPriceHistory;
-const { evictLeastRecentlyUpdated, TOTAL_BUDGET_BYTES } = History._internals;
+const { evictLeastRecentlyUpdated, TOTAL_BUDGET_BYTES } = window.GOGPlusHistoryCore;
 
-beforeEach(() => globalThis.__resetChromeStores());
+beforeEach(() => {
+  globalThis.__resetChromeStores();
+  installHistoryWriter();
+});
 
 describe("GOGPlusPriceHistory.record", () => {
   it("creates the slug entry on first record", async () => {

@@ -43,7 +43,7 @@ async function loadData() {
     ownedSlugs: {},
     statusDates: {},
     rates: {},
-    targetCurrency: "ILS",
+    targetCurrency: "none",
     monthlyGoal: 0,
     preferredLanguages: [],
     syncFolderName: "",
@@ -71,7 +71,7 @@ async function loadData() {
   state.allOwned = data.ownedSlugs || {};
   state.statusDates = data.statusDates || {};
   state.rates = data.rates || {};
-  state.targetCurrency = data.targetCurrency || "ILS";
+  state.targetCurrency = data.targetCurrency || "none";
   state.monthlyGoal = Number(data.monthlyGoal) || 0;
   state.preferredLanguages = Array.isArray(data.preferredLanguages) ? data.preferredLanguages : [];
   state.uiLanguage = data.uiLanguage || "en";

@@ -23,7 +23,9 @@ import "../lib/deals.js";
 import "../lib/sync-core.js";
 import "../lib/backup-crypto.js";
 import "../lib/folder-sync-core.js";
+import "../lib/history-core.js";
 import "../lib/notify-policy.js";
+import "../lib/notify-text.js";
 import "../lib/note-history.js";
 import "../lib/library-search.js";
 
@@ -257,6 +259,35 @@ async function fireNotification(id, title, message, contextMessage) {
   }
 }
 
+/** A click opens what the notification is about (lib/notify-policy.js decides). */
+chrome.notifications.onClicked?.addListener(async (id) => {
+  const target = self.GOGPlusNotifyPolicy.clickTarget(id);
+  chrome.notifications.clear(id);
+  await chrome.tabs.create({ url: "url" in target ? target.url : chrome.runtime.getURL("tags/tags.html") });
+});
+
+/** Messages in the interface language: `const t = await notifyText(); t("alert", { … })`. */
+async function notifyText() {
+  const { uiLanguage } = await self.GOGPlusStorage.get({ uiLanguage: "en" });
+  return (/** @type {string} */ key, /** @type {Record<string, string | number>} */ vars) => self.GOGPlusNotifyText.text(uiLanguage, key, vars);
+}
+
+/** "1 …" and "N …" are separate messages. */
+const counted = (t, one, many, n) => (n === 1 ? t(one) : t(many, { n }));
+
+const money = (price, currency) => `${symOf(currency) || currency}${price.toFixed(2)}`;
+
+/**
+ * An alert says "now", so it may only speak about a price that was seen in the
+ * last 48 hours. Prices come from the user's own visits: without this check an
+ * alert could announce a sale that ended months ago.
+ */
+const seenLately = (entry) => self.GOGPlusHistoryCore.isFresh(entry, new Date());
+const seenThisWeek = (entry) => self.GOGPlusHistoryCore.isFresh(entry, new Date(), self.GOGPlusHistoryCore.DIGEST_MAX_DAYS);
+
+/** The only writer of `priceHistory` (see lib/history-core.js). */
+const writePrice = self.GOGPlusHistoryCore.createWriter(self.GOGPlusStorage);
+
 /* ---------------- notification rules ----------------
  * Every notification goes through emit(): thresholds first (a drop smaller
  * than the user's minimum is simply not worth saying), then WHEN — now, or
@@ -387,10 +418,11 @@ async function flushQueue({ force = false } = {}) {
     if (Date.now() - oldest < 20 * 3600 * 1000) return;
   }
   if (!Policy.shouldFlush(new Date(), s, queue.length)) return;
-  const sum = Policy.summarize(queue);
+  const t = await notifyText();
+  const sum = Policy.summarize(queue, { title: (n) => t("batchTitle", { n }), more: (n) => t("batchMore", { n }) });
   if (!sum) return;
   await self.GOGPlusStorage.set({ notifyQueue: [] });
-  await deliver(s, `batch:${Date.now()}`, sum.title, sum.message, sum.count > 1 ? `${sum.count} alerts held back` : undefined);
+  await deliver(s, `batch:${Date.now()}`, sum.title, sum.message, sum.count > 1 ? t("batchContext", { n: sum.count }) : undefined);
 }
 
 function slugToTitle(slug) {
@@ -410,6 +442,7 @@ async function checkRefundWindowExpirations() {
   });
   if (!wantsNotifications(channels)) return;
 
+  const t = await notifyText();
   const now = Date.now();
   let touched = false;
   for (const [slug, rawEntry] of Object.entries(purchaseLog)) {
@@ -424,13 +457,12 @@ async function checkRefundWindowExpirations() {
     if (daysLeft === 2 || daysLeft === 1) {
       const key = `refund:${slug}:${daysLeft}`;
       if (notifLog[key]) continue;
-      const word = daysLeft === 1 ? "day" : "days";
       const outcome = await emit({
         id: key,
         kind: "refund",
-        title: `Refund window closing — ${slugToTitle(slug)}`,
-        message: `${daysLeft} ${word} left on GOG's 30-day refund guarantee.`,
-        context: "Tracked via your manual purchase date",
+        title: t("refundTitle", { game: slugToTitle(slug) }),
+        message: t(daysLeft === 1 ? "refund1" : "refund2"),
+        context: t("refundContext"),
       });
       if (outcome) {
         notifLog[key] = now;
@@ -460,12 +492,14 @@ async function checkPriceAlerts() {
   if (!wantsNotifications(channels)) return;
   if (!Object.keys(priceAlerts).length) return;
 
+  const t = await notifyText();
   let touched = false;
   for (const [slug, alert] of Object.entries(priceAlerts)) {
     if (!alert || !Number.isFinite(alert.threshold)) continue;
     const hist = priceHistory[slug];
     if (!hist?.length) continue;
     const latest = hist[hist.length - 1];
+    if (!seenLately(latest)) continue;
 
     // Normalize the latest recorded price to the alert's currency via USD.
     let priceInAlertCur = latest.p;
@@ -481,17 +515,14 @@ async function checkPriceAlerts() {
     const key = `priceAlert:${slug}:${alert.threshold}`;
     if (notifLog[key]) continue;
 
-    const sym =
-      symOf(alert.currency) ||
-      alert.currency;
     const sameCur = hist.filter((e) => e.c === latest.c).map((e) => e.p);
     const peak = Math.max(...sameCur);
     const outcome = await emit({
       id: key,
       kind: "price-alert",
-      title: `Price alert — ${slugToTitle(slug)}`,
-      message: `Now ${sym}${priceInAlertCur.toFixed(2)} — below your ${sym}${alert.threshold.toFixed(2)} threshold.`,
-      context: "Visit the GOG page to confirm and buy",
+      title: t("alertTitle", { game: slugToTitle(slug) }),
+      message: t("alert", { price: money(priceInAlertCur, alert.currency), threshold: money(alert.threshold, alert.currency) }),
+      context: t("visit"),
       price: priceInAlertCur,
       currency: alert.currency,
       dropPct: peak > 0 ? Math.round(((peak - latest.p) / peak) * 100) : 0,
@@ -535,6 +566,7 @@ async function checkWishlistWideAlerts() {
   if (!wishlistSlugs.length) return;
 
   const pct = Math.min(90, Math.max(1, Number(wishlistAlertPercent) || 20));
+  const t = await notifyText();
   let touched = false;
 
   for (const slug of wishlistSlugs) {
@@ -544,6 +576,7 @@ async function checkWishlistWideAlerts() {
     let peak = hist[0];
     for (const e of hist) if (e.p > peak.p) peak = e;
     const latest = hist[hist.length - 1];
+    if (!seenLately(latest)) continue;
     if (peak.p <= 0 || latest.c !== peak.c) continue; // mixed-currency history — skip rather than misreport
 
     const dropPct = ((peak.p - latest.p) / peak.p) * 100;
@@ -554,15 +587,13 @@ async function checkWishlistWideAlerts() {
     const key = `wishlistPriceAlert:${slug}:${latest.p}`;
     if (notifLog[key]) continue;
 
-    const sym =
-      symOf(latest.c) || latest.c;
     const low = Math.min(...hist.filter((e) => e.c === latest.c).map((e) => e.p));
     const outcome = await emit({
       id: key,
       kind: "wishlist-drop",
-      title: `Wishlist price drop — ${slugToTitle(slug)}`,
-      message: `Now ${sym}${latest.p.toFixed(2)} — ${Math.round(dropPct)}% below its tracked peak of ${sym}${peak.p.toFixed(2)}.`,
-      context: "Visit the GOG page to confirm and buy",
+      title: t("dropTitle", { game: slugToTitle(slug) }),
+      message: t("drop", { price: money(latest.p, latest.c), pct: Math.round(dropPct), peak: money(peak.p, peak.c) }),
+      context: t("visit"),
       price: latest.p,
       currency: latest.c,
       dropPct: Math.round(dropPct),
@@ -601,21 +632,20 @@ async function checkTagAlerts() {
   });
   if (!wantsNotifications(channels) || !Object.keys(tagAlerts).length) return;
 
+  const t = await notifyText();
   let touched = false;
-  for (const hit of self.GOGPlusNotifyPolicy.tagAlertHits(tagAlerts, tags, priceHistory, rates)) {
+  for (const hit of self.GOGPlusNotifyPolicy.tagAlertHits(tagAlerts, tags, priceHistory, rates, seenLately)) {
     const key = `tagAlert:${hit.slug}:${hit.tag}:${hit.threshold}`;
     if (notifLog[key]) continue;
-    const sym =
-      symOf(hit.currency) || hit.currency;
     const hist = priceHistory[hit.slug] || [];
     const latest = hist[hist.length - 1];
     const low = Math.min(...hist.filter((e) => e.c === latest?.c).map((e) => e.p));
     const outcome = await emit({
       id: key,
       kind: "tag-alert",
-      title: `Tag alert — ${slugToTitle(hit.slug)}`,
-      message: `Now ${sym}${hit.price.toFixed(2)} — under your ${sym}${hit.threshold.toFixed(2)} for “${hit.tag}” games.`,
-      context: "Visit the GOG page to confirm and buy",
+      title: t("tagTitle", { game: slugToTitle(hit.slug) }),
+      message: t("tag", { price: money(hit.price, hit.currency), threshold: money(hit.threshold, hit.currency), tag: hit.tag }),
+      context: t("visit"),
       price: hit.price,
       currency: hit.currency,
       atLow: latest ? latest.p <= low : undefined,
@@ -639,12 +669,13 @@ async function handleSaleRadar(text) {
   const { seasonRadar, lastSaleSeen } = await self.GOGPlusStorage.get({ seasonRadar: false, lastSaleSeen: "" });
   if (!seasonRadar || clean === lastSaleSeen) return;
   await self.GOGPlusStorage.set({ lastSaleSeen: clean });
+  const t = await notifyText();
   await emit({
     id: `sale:${clean}`,
     kind: "sale",
-    title: "A GOG sale is on",
+    title: t("saleTitle"),
     message: clean,
-    context: "Spotted on gog.com's home page",
+    context: t("saleContext"),
   });
 }
 
@@ -714,6 +745,7 @@ async function buildWeeklyDigest() {
     const hist = priceHistory[slug];
     if (!hist?.length) continue;
     const latest = hist[hist.length - 1];
+    if (!seenThisWeek(latest)) continue;
     let priceInAlertCur = latest.p;
     if (latest.c !== alert.currency) {
       const srcRate = latest.c === "USD" ? 1 : rates[latest.c];
@@ -736,6 +768,7 @@ async function buildWeeklyDigest() {
       let peak = hist[0];
       for (const e of hist) if (e.p > peak.p) peak = e;
       const latest = hist[hist.length - 1];
+      if (!seenThisWeek(latest)) continue;
       if (peak.p <= 0 || latest.c !== peak.c) continue;
       const dropPct = ((peak.p - latest.p) / peak.p) * 100;
       if (dropPct < pct) continue;
@@ -776,25 +809,26 @@ async function buildWeeklyDigest() {
 
   const totalHighlights = refundClosing.length + priceAlertHits.length + wishlistDrops.length + endingSoon.length;
   if ((desktopNotifications || (await self.GOGPlusStorage.get(["webhookEnabled"])).webhookEnabled) && totalHighlights > 0) {
+    const t = await notifyText();
     const parts = [];
     if (refundClosing.length) {
-      parts.push(`${refundClosing.length} refund window${refundClosing.length === 1 ? "" : "s"} closing`);
+      parts.push(counted(t, "digestRefund1", "digestRefunds", refundClosing.length));
     }
     if (priceAlertHits.length) {
-      parts.push(`${priceAlertHits.length} price alert${priceAlertHits.length === 1 ? "" : "s"} hit`);
+      parts.push(counted(t, "digestAlert1", "digestAlerts", priceAlertHits.length));
     }
     if (wishlistDrops.length) {
-      parts.push(`${wishlistDrops.length} wishlist drop${wishlistDrops.length === 1 ? "" : "s"}`);
+      parts.push(counted(t, "digestDrop1", "digestDrops", wishlistDrops.length));
     }
     if (endingSoon.length) {
-      parts.push(`${endingSoon.length} wishlist offer${endingSoon.length === 1 ? "" : "s"} ending soon`);
+      parts.push(counted(t, "digestEnding1", "digestEndings", endingSoon.length));
     }
     await emit({
       id: "weekly-digest",
       kind: "digest",
-      title: "Your weekly GOG Enhancer digest",
+      title: t("digestTitle"),
       message: parts.join(" · "),
-      context: "Click the toolbar icon for details",
+      context: t("digestContext"),
     });
   }
 }
@@ -812,12 +846,13 @@ async function maybeNotifyWishlistJump(prevCount, newCount) {
   // Throttle: only one wishlist notification per hour.
   const last = notifLog.__wishlistJump || 0;
   if (Date.now() - last < 60 * 60 * 1000) return;
+  const t = await notifyText();
   const outcome = await emit({
     id: `wishlist-jump:${Date.now()}`,
     kind: "wishlist",
-    title: `Wishlist deals updated`,
-    message: added === 1 ? `1 new wishlist item is on sale.` : `${added} new wishlist items are on sale.`,
-    context: "Click the toolbar icon to visit your wishlist",
+    title: t("jumpTitle"),
+    message: counted(t, "jump1", "jumps", added),
+    context: t("jumpContext"),
   });
   if (outcome) {
     notifLog.__wishlistJump = Date.now();
@@ -1055,6 +1090,18 @@ if (chrome.omnibox) {
   });
 }
 
+/**
+ * The wishlist page shows only part of a long list at a time, so what it shows
+ * is ADDED to what is known. A game is dropped only when the page could tell it
+ * was showing the whole list. What the page shows now comes first.
+ * @param {unknown} known @param {unknown} seen @param {boolean} complete
+ * @returns {string[]}
+ */
+function mergeWishlist(known, seen, complete) {
+  const valid = (list) => (Array.isArray(list) ? list.filter(self.GOGPlusValidate.isSlug) : []);
+  return [...new Set([...valid(seen), ...(complete ? [] : valid(known))])].slice(0, 500);
+}
+
 /* ---------------- messages ---------------- */
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -1074,11 +1121,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     buildWeeklyDigest().then(() => sendResponse({ ok: true }));
     return true;
   }
+  if (msg?.type === "price-observed") {
+    writePrice(msg).then((ok) => sendResponse({ ok }));
+    return true;
+  }
   if (msg?.type === "wishlist-report") {
     // Content script saw the user's wishlist and counted discounted items live.
     const count = Math.max(0, Math.min(99, msg.discountedCount | 0));
     self.GOGPlusStorage.get({
       wishlistCache: { discountedCount: 0 },
+      wishlistSlugs: [],
     }).then((prev) => {
       const prevCount = prev.wishlistCache?.discountedCount | 0;
       self.GOGPlusStorage.set({
@@ -1086,7 +1138,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         wishlistCacheUpdatedAt: Date.now(),
         // Powers checkWishlistWideAlerts() — background has no other way to
         // know which slugs are wishlisted (can't scrape the SPA route).
-        wishlistSlugs: Array.isArray(msg.slugs) ? msg.slugs.slice(0, 500) : [],
+        wishlistSlugs: mergeWishlist(prev.wishlistSlugs, msg.slugs, msg.complete === true),
       }).then(async () => {
         // Awaited so the notification (and anything it queues) is settled
         // before the content script is told the report was handled.

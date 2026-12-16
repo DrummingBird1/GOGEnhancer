@@ -55,7 +55,7 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 
 ### Features
 - 💱 **Live currency rates for 24 currencies** — the shekel, euro, pound, złoty, ruble, real, yen, yuan and more, fetched automatically from `api.frankfurter.dev` every 12 hours. Editable manually.
-- 📈 **Price tracking** — every visit to a game page records a snapshot. A stats panel on the game page shows current / all-time low / average, plus a "Worth waiting?" verdict.
+- 📈 **Price tracking** — every visit to a game page records a snapshot. A stats panel on the game page shows the current price, the lowest you have seen and the average, plus a "Worth waiting?" verdict.
 - 🔍 **Compare on IsThereAnyDeal** — a button on the game page searches for the same title on Steam / Epic / Humble / Fanatical.
 - 🏷️ **Full tag dashboard** — a separate page with search, filtering, a count per tag, and CSV export. Autocomplete for existing tags.
 - 🔔 **Wishlist sale alerts + deals** — a badge on the toolbar icon counts discounted wishlist items; the popup shows your top 3 tracked price drops.

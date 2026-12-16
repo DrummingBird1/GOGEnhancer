@@ -20,6 +20,9 @@
 (() => {
   "use strict";
 
+  /** What versions up to 4.5 assumed when a key was not stored. */
+  const V3_REGION_DEFAULTS = { targetCurrency: "ILS", taxEstimator: true, vatPercent: 18, vatLabel: "כולל מע״מ", regionPreset: "il" };
+
   /** @returns {Promise<void>} */
   async function run() {
     const CURRENT_SETTINGS_VERSION = globalThis.GOG_PLUS_SETTINGS_VERSION;
@@ -103,6 +106,18 @@
           console.error("[GOG+] migration v2→v3 purchaseLog upgrade failed, aborting:", err);
           return;
         }
+      }
+    }
+
+    if (settingsVersion < 4) {
+      // The built-in defaults stopped assuming Israel (ILS, 18% VAT). A profile
+      // that already exists keeps what it had: any of these keys it never stored
+      // was being filled in from the old defaults, so write those values down
+      // before the new ones take over. A fresh install has no stored version.
+      const stored = await new Promise((r) => chrome.storage.sync.get(null, r));
+      if (stored.settingsVersion !== undefined) {
+        const missing = Object.fromEntries(Object.entries(V3_REGION_DEFAULTS).filter(([k]) => stored[k] === undefined));
+        if (Object.keys(missing).length) await Storage.set(missing);
       }
     }
 

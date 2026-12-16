@@ -121,7 +121,7 @@ $("next2").addEventListener("click", async () => {
     });
   } else if (!state.selectedPreset) {
     // Continuing without choosing must not leave another country's VAT in place
-    // (the built-in defaults are Israeli): convert the currency, estimate no tax.
+    // (someone may be running the wizard again): convert the currency, estimate no tax.
     await window.GOGPlusStorage.set({ regionPreset: "custom", taxEstimator: false, vatPercent: 0, vatLabel: "" });
   }
   showStep(3);
