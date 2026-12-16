@@ -71,6 +71,7 @@
       case "near": return `Only ${r.n}% above the lowest price you have seen (${money}).`;
       case "above": return `${r.n}% above the lowest price you have seen (${money}).`;
       case "better30": return `Cheaper than GOG's lowest price of the last 30 days (${money}).`;
+      case "same30": return `The same as GOG's lowest price of the last 30 days (${money}): an earlier sale price, back again.`;
       case "worse30": return `Higher than GOG's lowest price of the last 30 days (${money}).`;
       case "cheaperOnce": return "It was cheaper once in the last year.";
       case "cheaperTimes": return `It was cheaper ${r.n} times in the last year.`;
@@ -189,11 +190,11 @@
         if (rd.vs30 === "better") {
           rows.push(line("is-good", `✓ Cheaper than the lowest price of the last 30 days (${money(/** @type {number} */ (rd.lowest30))}) — a real ${rd.effectivePct}% drop.`));
         } else if (rd.vs30 === "same") {
-          rows.push(line("is-ok", `≈ The same as the lowest price of the last 30 days (${money(/** @type {number} */ (rd.lowest30))}) — not cheaper than it was recently.`));
+          rows.push(line("is-ok", `≈ The same as the lowest price of the last 30 days (${money(/** @type {number} */ (rd.lowest30))}) — an earlier sale price, back again.`));
         } else if (rd.vs30 === "worse") {
           rows.push(line("is-bad", `✗ Higher than the 30-day low of ${money(/** @type {number} */ (rd.lowest30))}.`));
         }
-        if (rd.vs30 !== "unknown" && rd.inflationPts >= 10 && rd.lowest30) {
+        if (rd.vs30 !== "unknown" && rd.vs30 !== "same" && rd.inflationPts >= 10 && rd.lowest30) {
           rows.push(line("is-muted", `The “−${rd.advertisedPct}%” counts from ${money(prices.base)}, but the price was already ${money(rd.lowest30)} recently — the real saving is ${rd.effectivePct}%.`));
         }
       }

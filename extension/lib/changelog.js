@@ -113,6 +113,7 @@
       "🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded",
       "🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were",
       "🔵 After small updates you'll see a dot on the icon instead of a new tab",
+      "🌐 Game pages now show every language a game supports, not only the first one",
     ],
   };
 

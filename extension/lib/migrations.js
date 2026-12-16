@@ -121,6 +121,12 @@
         const missing = Object.fromEntries(Object.entries(V3_DEFAULTS).filter(([k]) => stored[k] === undefined));
         if (Object.keys(missing).length) await Storage.set(missing);
       }
+      // Until 5.0 only the first language of a game page was read, so a record with one
+      // language says nothing about the others. Forget it: the next visit reads them all.
+      const { gameFacts = {} } = await new Promise((r) => chrome.storage.local.get({ gameFacts: {} }, r));
+      const partial = Object.values(gameFacts).filter((f) => f?.langs && Object.keys(f.langs).length === 1);
+      for (const f of partial) delete f.langs;
+      if (partial.length) await Storage.set({ gameFacts });
     }
 
     await Storage.set({ settingsVersion: CURRENT_SETTINGS_VERSION });

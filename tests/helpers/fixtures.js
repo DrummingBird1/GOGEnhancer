@@ -95,15 +95,15 @@ export function gamePageHtml({
   <div class="table__row details__row" selenium-id="ProductTags"><div class="details__category">Tags:</div><div class="details__content">${tags
     .map((t) => `<a href="/games/x" class="details__link details__link--tag"><span class="details__link-text">${t}</span><span>, </span></a>`)
     .join("")}</div></div>
-  <div class="table__row details__row details__row--first" selenium-id="DetailsLanguages"><div class="details__category">Languages</div><div class="details__content details__languages-row">
-    ${languages
-      .map(
-        ([name, audio, text]) => `<div class="details__languages-row--cell details__languages-row--language-name">${name}</div>
+  ${languages
+    .map(
+      ([name, audio, text], i) => `<div class="table__row details__row ${i ? "details__row--without-label" : "details__row--first"}" selenium-id="DetailsLanguages"><div class="details__category">${i ? "" : "Languages"}</div><div class="details__content details__languages-row">
+      <div class="details__languages-row--cell details__languages-row--language-name">${name}</div>
       <div class="details__languages-row--cell details__languages-row--audio-support">${audio ? tick : ""}</div>
-      <div class="details__languages-row--cell details__languages-row--text-support">${text ? tick : ""}</div>`
-      )
-      .join("")}
-  </div></div>
+      <div class="details__languages-row--cell details__languages-row--text-support">${text ? tick : ""}</div>
+    </div></div>`
+    )
+    .join("")}
   <div selenium-id="ReviewsList"><div class="reviews__main-col">${reviews
     .map(
       ({ stars, verified }) => `<article class="review__item"><span class="review__stars">${[1, 2, 3, 4, 5]

@@ -318,6 +318,7 @@
       : "";
     wrap.innerHTML = `
       <h3>Price history <span class="gog-plus-gp-since">since ${since}</span></h3>
+      ${stats.currency === rawStats.currency ? "" : `<p class="gog-plus-gp-muted">Shown in ${escapeHtml(stats.currency)}, converted from GOG's price at today's rate.</p>`}
       ${cheer}
       <div class="gog-plus-pricestat-grid">
         <div class="gog-plus-pricestat">

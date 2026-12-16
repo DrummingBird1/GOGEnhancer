@@ -18,8 +18,8 @@ describe("Deal check", () => {
     const s = X().renderDealSection(SLUG);
     const t = text(s);
     expect(t).toContain("Advertised: −50% off the list price of $49.99.");
-    expect(t).toContain("≈ The same as the lowest price of the last 30 days ($24.99) — not cheaper than it was recently.");
-    expect(t).toContain("the real saving is 0%");
+    expect(t).toContain("≈ The same as the lowest price of the last 30 days ($24.99) — an earlier sale price, back again.");
+    expect(t).not.toContain("real saving"); // it would argue with the verdict above it
     expect(s.querySelector(".is-ok")).not.toBeNull();
   });
 

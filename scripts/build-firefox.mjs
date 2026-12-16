@@ -68,9 +68,11 @@ function build({ zip }) {
   if (!zip) return;
   const zipPath = join(ROOT, "dist", "gog-enhancer-firefox.zip");
   rmSync(zipPath, { force: true });
+  // PowerShell 7, not Windows PowerShell: the old one writes entry names with backslashes,
+  // and Firefox then finds no file that sits in a folder.
   const r =
     process.platform === "win32"
-      ? spawnSync("powershell", ["-NoProfile", "-Command", `Compress-Archive -Path '${out}\\*' -DestinationPath '${zipPath}' -CompressionLevel Optimal`], { stdio: "inherit" })
+      ? spawnSync("pwsh", ["-NoProfile", "-Command", `Compress-Archive -Path '${out}\\*' -DestinationPath '${zipPath}' -CompressionLevel Optimal`], { stdio: "inherit" })
       : spawnSync("zip", ["-qr", zipPath, "."], { cwd: out, stdio: "inherit" });
   if (r.status !== 0 || !existsSync(zipPath)) {
     console.error("Couldn't make the zip (the folder is still there to load as a temporary add-on).");

@@ -29,7 +29,7 @@ const CASES = [
   ["4% above the low", { price: 10.4 }, "buy", ["near"]],
   ["5% above the low", { price: 10.5 }, "buy", ["near"]],
   ["at the low and below the 30-day low", { price: 10, base: 40, lowest30: 20 }, "buy", ["low", "better30"]],
-  ["at the low, same as the 30-day low", { price: 10, base: 40, lowest30: 10 }, "buy", ["low"]],
+  ["at the low, same as the 30-day low", { price: 10, base: 40, lowest30: 10 }, "buy", ["low", "same30"]],
   ["at the low, ending tomorrow", { price: 10, offerEndsAt: NOW + DAY }, "buy", ["low", "ends"]],
   ["at the low, ending next month", { price: 10, offerEndsAt: NOW + 30 * DAY }, "buy", ["low"]],
   ["at the low, offer already over", { price: 10, offerEndsAt: NOW - DAY }, "buy", ["low"]],

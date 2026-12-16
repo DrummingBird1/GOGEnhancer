@@ -13,7 +13,7 @@
     ["Show the site without GOG Enhancer's styling", "显示不带 GOG Enhancer 样式的网站"], ["Plain look — show the site without GOG Enhancer's styling", "朴素外观——显示不带 GOG Enhancer 样式的网站"], ["Plain look — features keep working", "朴素外观——功能仍然可用"],
     ["Open Advanced Options", "打开高级选项"], ["Open Tag Dashboard", "打开标签仪表板"], ["Open tag dashboard →", "打开标签仪表板 →"],
     ["Advertised: −{n}% off the list price of {}", "宣传：较原价 {2} 减 {1}%"], ["The “−{n}%” counts from {} but the price was already {} recently — the real saving is {n}%.", "“−{1}%”是从 {2} 算起，但近期价格已是 {3}——实际优惠为 {4}%。"],
-    ["≈ The same as the lowest price of the last {n} days ({}) — not cheaper than it was recently.", "≈ 与最近 {1} 天的最低价（{2}）相同——并不比近期更便宜。"], ["Lowest price in the last {n} days before discount:", "折扣前最近 {1} 天的最低价："], ["⏳ Offer ends in", "⏳ 优惠结束于"],
+    ["≈ The same as the lowest price of the last {n} days ({}) — an earlier sale price, back again.", "≈ 与最近 {1} 天的最低价（{2}）相同——之前的促销价又回来了。"], ["Lowest price in the last {n} days before discount:", "折扣前最近 {1} 天的最低价："], ["⏳ Offer ends in", "⏳ 优惠结束于"],
     ["Per hour of play: {} (Main, {n} h)", "每小时游戏成本：{1}（主线，{2} 小时）"], ["On sale {n}× in your tracked history, typically −{n}%.", "在你的记录中促销过 {1} 次，通常 −{2}%。"], ["Your tracked low is {} — this is {n}% above it.", "你记录的最低价是 {1}——当前价格高出 {2}%。"],
     ["Price in other currencies", "其他货币价格"], ["incl. {n}% VAT", "含 {1}% 增值税"], 
     ["At the lowest price you have seen", "处于你见过的最低价"],
@@ -70,5 +70,7 @@
     ["This browser reports at least {n} GB (browsers round this figure and can't see your CPU or GPU).", "浏览器报告至少 {1} GB（浏览器会对该数值取整，且无法识别 CPU 或 GPU）。"],
     ["This browser reports about {n} GB (browsers round this figure and can't see your CPU or GPU).", "浏览器报告约 {1} GB（浏览器会对该数值取整，且无法识别 CPU 或 GPU）。"],
     ["RAM only", "仅内存"],
+    ["The same as GOG's lowest price of the last {n} days ({}): an earlier sale price, back again.", "与 GOG 最近 {1} 天的最低价（{2}）相同：之前的促销价又回来了。"],
+    ["Shown in {}, converted from GOG's price at today's rate.", "以 {1} 显示，按今日汇率由 GOG 价格换算。"],
   ]);
 })();

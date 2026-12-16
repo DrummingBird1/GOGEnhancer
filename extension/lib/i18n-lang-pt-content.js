@@ -13,7 +13,7 @@
     ["Show the site without GOG Enhancer's styling", "Mostrar o site sem o estilo do GOG Enhancer"], ["Plain look — show the site without GOG Enhancer's styling", "Visual simples — o site sem o estilo do GOG Enhancer"], ["Plain look — features keep working", "Visual simples — os recursos continuam funcionando"],
     ["Open Advanced Options", "Abrir as opções avançadas"], ["Open Tag Dashboard", "Abrir o painel de tags"], ["Open tag dashboard →", "Abrir o painel de tags →"],
     ["Advertised: −{n}% off the list price of {}", "Anunciado: −{1}% sobre o preço de tabela de {2}"], ["The “−{n}%” counts from {} but the price was already {} recently — the real saving is {n}%.", "O “−{1}%” parte de {2}, mas o preço já era {3} há pouco — a economia real é de {4}%."],
-    ["≈ The same as the lowest price of the last {n} days ({}) — not cheaper than it was recently.", "≈ Igual ao menor preço dos últimos {1} dias ({2}) — não é mais barato do que há pouco."], ["Lowest price in the last {n} days before discount:", "Menor preço dos últimos {1} dias antes do desconto:"], ["⏳ Offer ends in", "⏳ A oferta termina em"],
+    ["≈ The same as the lowest price of the last {n} days ({}) — an earlier sale price, back again.", "≈ Igual ao menor preço dos últimos {1} dias ({2}) — um preço promocional anterior voltou."], ["Lowest price in the last {n} days before discount:", "Menor preço dos últimos {1} dias antes do desconto:"], ["⏳ Offer ends in", "⏳ A oferta termina em"],
     ["Per hour of play: {} (Main, {n} h)", "Por hora de jogo: {1} (principal, {2} h)"], ["On sale {n}× in your tracked history, typically −{n}%.", "Em promoção {1}× no seu histórico, normalmente −{2}%."], ["Your tracked low is {} — this is {n}% above it.", "Seu mínimo registrado é {1} — o preço atual está {2}% acima."],
     ["Price in other currencies", "Preço em outras moedas"], ["incl. {n}% VAT", "com {1}% de imposto"], 
     ["At the lowest price you have seen", "No menor preço que você já viu"],
@@ -70,5 +70,7 @@
     ["This browser reports at least {n} GB (browsers round this figure and can't see your CPU or GPU).", "O navegador informa pelo menos {1} GB (navegadores arredondam esse valor e não veem CPU nem GPU)."],
     ["This browser reports about {n} GB (browsers round this figure and can't see your CPU or GPU).", "O navegador informa cerca de {1} GB (navegadores arredondam esse valor e não veem CPU nem GPU)."],
     ["RAM only", "só RAM"],
+    ["The same as GOG's lowest price of the last {n} days ({}): an earlier sale price, back again.", "Igual ao menor preço da GOG nos últimos {1} dias ({2}): um preço promocional anterior voltou."],
+    ["Shown in {}, converted from GOG's price at today's rate.", "Mostrado em {1}, convertido do preço da GOG pela cotação de hoje."],
   ]);
 })();

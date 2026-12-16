@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 
+await import("../extension/lib/lang-names.js");
 await import("../extension/lib/catalog-tools.js");
 await import("../extension/lib/links.js");
 
@@ -93,6 +94,10 @@ describe("buildComparison", () => {
     expect(cell("Genre", 0)).toBe("rpg");
     expect(cell("Your tags", 0)).toBe("co-op, long");
     expect(cell("Your tags", 1)).toBe("—");
+  });
+  it("recognises a language the page names in that language", () => {
+    const c = C.buildComparison(items.slice(0, 1), { ...ctx, facts: { [items[0].slug]: { langs: { polski: { a: true, t: true } } } }, preferred: ["Polish"] });
+    expect(c.rows.find((r) => r.label === "Your language").cells[0]).toBe("Polish (audio)");
   });
   it("reports whether the preferred languages are supported", () => {
     expect(cell("Your language", 0)).toBe("Hebrew");

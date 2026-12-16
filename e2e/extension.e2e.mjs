@@ -856,7 +856,7 @@ try {
         reviewBar: !!document.getElementById("gog-plus-reviewbar"),
       };
     });
-    check("the deal check compares the advertised discount with GOG's own 30-day low", /−50% off the list price/.test(g.deal) && /not cheaper than it was recently/.test(g.deal), g.deal.slice(0, 260));
+    check("the deal check compares the advertised discount with GOG's own 30-day low", /−50% off the list price/.test(g.deal) && /an earlier sale price, back again/.test(g.deal), g.deal.slice(0, 260));
     check("the offer countdown comes from the page's machine-readable timer", g.timer && /Offer ends in 1d|Offer ends in 2d|Offer ends in 4\dh/.test(g.deal), g.deal.slice(0, 120));
     check("the language check finds English (text + audio) and flags a missing Hebrew", g.chips[0] === "English: text + audio ✓" && g.chips[1] === "Hebrew: not supported", JSON.stringify(g.chips));
     check("price per hour uses GOG's time-to-beat figure", /\$0\.25 \(Main, 100 h\)/.test(g.deal), g.deal.slice(0, 300));

@@ -207,11 +207,12 @@
    * @returns {Record<string, { audio: boolean, text: boolean }> | null}
    */
   function readLanguages() {
-    const host = document.querySelector('[selenium-id="DetailsLanguages"]');
-    if (!host || !G.isSiteElement(host)) return null;
+    // The live page has one such row per language, all in the page from the start
+    // (the ones behind "show more" are only hidden).
+    const hosts = [...document.querySelectorAll('[selenium-id="DetailsLanguages"]')].filter(G.isSiteElement);
     /** @type {Record<string, { audio: boolean, text: boolean }>} */
     const out = {};
-    for (const nameEl of host.querySelectorAll(".details__languages-row--language-name")) {
+    for (const nameEl of hosts.flatMap((h) => [...h.querySelectorAll(".details__languages-row--language-name")])) {
       const name = text(nameEl);
       if (!name) continue;
       // The audio / text cells are the siblings that follow the name cell, up to

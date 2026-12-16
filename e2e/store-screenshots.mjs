@@ -144,6 +144,8 @@ async function run(LANG) {
 
     // 01, 05 — a game page: the buy-or-wait answer, then the store comparison
     {
+      // Everything on one picture in the currency gog.com shows here.
+      await setSettings({ sync: { targetCurrency: PAGE.currency } });
       const page = await context.newPage();
       await page.goto(`https://www.gog.com/en/game/${GAME}`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector("#gog-plus-gamepanel", { timeout: 25000 }).catch(() => {});
@@ -156,6 +158,7 @@ async function run(LANG) {
       await page.waitForTimeout(700);
       await shot("05-compare", page);
       await page.close();
+      await setSettings({ sync: { targetCurrency: syncFor(LANG).targetCurrency } });
     }
 
     // 06, 07 — the library: the games, then the statistics

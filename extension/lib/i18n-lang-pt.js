@@ -159,5 +159,6 @@
     ["🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded", "🛠️ Se o gog.com mudar e um preço não puder ser lido, você é avisado e nenhum preço errado é gravado"],
     ["🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were", "🌙 Novas instalações começam com um visual mais calmo e uma configuração mais curta. Seu visual e suas configurações continuam como estavam"],
     ["🔵 After small updates you'll see a dot on the icon instead of a new tab", "🔵 Depois de atualizações pequenas, aparece um ponto no ícone em vez de uma nova aba"],
+    ["🌐 Game pages now show every language a game supports, not only the first one", "🌐 As páginas dos jogos agora mostram todos os idiomas disponíveis, não só o primeiro"],
   ]);
 })();

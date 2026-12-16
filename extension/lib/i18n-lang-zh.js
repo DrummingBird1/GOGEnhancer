@@ -160,5 +160,6 @@
     ["🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded", "🛠️ 如果 gog.com 改版导致无法读取价格，你会收到提示，且不会记录错误价格"],
     ["🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were", "🌙 新安装将采用更简洁的外观和更短的设置流程。你的外观和设置保持不变"],
     ["🔵 After small updates you'll see a dot on the icon instead of a new tab", "🔵 小更新后，图标上会出现一个圆点，而不再打开新标签页"],
+    ["🌐 Game pages now show every language a game supports, not only the first one", "🌐 游戏页面现在会显示游戏支持的所有语言，而不只是第一种"],
   ]);
 })();

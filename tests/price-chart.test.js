@@ -33,6 +33,14 @@ describe("price chart", () => {
     expect(line(el)).toContain("H160.0");
   });
 
+  it("says so when it is shown in another currency than the page", async () => {
+    expect((await chart(HISTORY)).textContent).not.toContain("converted from");
+    Object.assign(state.settings, { targetCurrency: "EUR", rates: { EUR: 0.5 } });
+    const t = (await chart(HISTORY)).textContent;
+    expect(t).toContain("Shown in EUR, converted from GOG's price at today's rate.");
+    expect(t).toContain("€10.00");
+  });
+
   it("lists the same prices in a table, newest first", async () => {
     const rows = [...(await chart(HISTORY)).querySelectorAll("tbody tr")].map((r) => r.textContent);
     expect(rows).toEqual(["2026-01-11$20.00", "2026-01-01$40.00"]);

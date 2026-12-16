@@ -262,6 +262,14 @@ describe("defaults for a new install", () => {
   it("assume no country, currency or tax", () => {
     expect(window.GOG_PLUS_DEFAULTS).toMatchObject({ targetCurrency: "none", taxEstimator: false, vatPercent: 0, vatLabel: "", regionPreset: "none" });
   });
+  it("forget saved languages that came from reading only the first one", async () => {
+    await setSync({ settingsVersion: 3 });
+    const en = { English: { a: true, t: true } };
+    const two = { ...en, polski: { a: false, t: true } };
+    await setLocal({ gameFacts: { a: { title: "A", langs: en }, b: { title: "B", langs: two }, c: { title: "C" } } });
+    await window.GOGPlusMigrations.run();
+    expect((await getLocal(["gameFacts"])).gameFacts).toEqual({ a: { title: "A" }, b: { title: "B", langs: two }, c: { title: "C" } });
+  });
   it("pin what an existing user was silently relying on", async () => {
     globalThis.__resetChromeStores();
     await import("../extension/lib/migrations.js");

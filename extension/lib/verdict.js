@@ -54,6 +54,8 @@
     /** @type {Reason | null} */
     const thirty =
       vs30 === "better" ? { key: "better30", price: /** @type {number} */ (lowest30) }
+      // Only next to a discount: at full price, "the same as last month" says nothing.
+      : vs30 === "same" && base && base > price ? { key: "same30", price: /** @type {number} */ (lowest30) }
       : vs30 === "worse" ? { key: "worse30", price: /** @type {number} */ (lowest30) }
       : null;
     const left = offerEndsAt ? offerEndsAt - now : 0;

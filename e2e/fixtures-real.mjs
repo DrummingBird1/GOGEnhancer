@@ -237,6 +237,11 @@ export function gameV4({ productId = null, title = "Alpha Game", bundle = null }
         <div class="details__languages-row--cell details__languages-row--audio-support">${tick}</div>
         <div class="details__languages-row--cell details__languages-row--text-support">${tick}</div>
       </div></div>
+      <div class="table__row details__row details__row--without-label" selenium-id="DetailsLanguages"><div class="details__category"></div><div class="details__content details__languages-row">
+        <div class="details__languages-row--cell details__languages-row--language-name">polski</div>
+        <div class="details__languages-row--cell details__languages-row--audio-support">${tick}</div>
+        <div class="details__languages-row--cell details__languages-row--text-support">${tick}</div>
+      </div></div>
     </div>
     <div class="content-summary-item" id="HowLongToBeatSection"><div class="howlongtobeat-section"><div class="howlongtobeat-wrapper">
       <div class="howlongtobeat-box"><span class="howlongtobeat-box__time">100 h</span><span class="howlongtobeat-box__name">Main</span></div>
