@@ -25,6 +25,8 @@
   const ALERT_MAX_DAYS = 1;
   /** The same for the weekly digest. */
   const DIGEST_MAX_DAYS = 7;
+  /** Prices taken from one wishlist page. */
+  const MAX_BATCH = 500;
 
   const limits = () => /** @type {any} */ (globalThis).GOGPlusValidate?.HISTORY_LIMITS || { min: 10, max: 500, default: 100 };
   /** @param {unknown} n */
@@ -134,7 +136,6 @@
       entries.push({ d: today, p: obs.price, c: obs.currency, ...(list !== undefined ? { b: list } : {}) });
     }
     if (entries.length > max) entries.splice(0, entries.length - max);
-    evictLeastRecentlyUpdated(history);
     return true;
   }
 
@@ -147,17 +148,23 @@
   /**
    * A queued writer: each observation reads what the previous one wrote.
    * @param {{ get: (d: any) => Promise<any>, set: (v: any) => Promise<any> }} Storage
-   * @returns {(obs: any) => Promise<boolean>} false when the observation was refused or the write failed
+   * @returns {(obs: any) => Promise<boolean>} takes one observation or a list of them (written together);
+   *   false when nothing in it was usable or the write failed
    */
   function createWriter(Storage) {
     /** @type {Promise<any>} */
     let queue = Promise.resolve();
     return (obs) => {
-      if (!isObservation(obs)) return Promise.resolve(false);
+      const list = (Array.isArray(obs) ? obs.slice(0, MAX_BATCH) : [obs]).filter(isObservation);
+      if (!list.length) return Promise.resolve(false);
       const job = queue.then(async () => {
         const { priceHistory, historyMaxEntries } = await Storage.get({ priceHistory: {}, historyMaxEntries: limits().default });
         const history = priceHistory || {};
-        if (apply(history, obs, { today: dayOf(new Date()), max: clampMax(historyMaxEntries) })) {
+        const opts = { today: dayOf(new Date()), max: clampMax(historyMaxEntries) };
+        let changed = false;
+        for (const o of list) changed = apply(history, o, opts) || changed;
+        if (changed) {
+          evictLeastRecentlyUpdated(history);
           await Storage.set({ priceHistory: history });
         }
         return true;

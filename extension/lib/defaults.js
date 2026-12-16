@@ -123,6 +123,7 @@
    * @property {Record<string, true | string>} notInterested slug -> date hidden from catalogs
    * @property {Record<string, { p: number, at: number, checked: number }>} storeLows lowest price ever per CheapShark (USD), a one-week cache
    * @property {Record<string, string[]>} contractMisses check id → pages where a required part was missing (content/dom-contract.js)
+   * @property {Record<string, string>} watchMuted slug -> day the user stopped watching it
    * @property {Record<string, GameFacts>} gameFacts per-game facts read from game pages (languages, ratings, last price…)
    * @property {Record<string, string>} catalogPresets name -> saved catalog path + query
    * @property {Record<string, {threshold: number, currency: string}>} tagAlerts tag name -> alert for every game with that tag
@@ -408,6 +409,7 @@
     gameFacts: {},
     storeLows: {},
     contractMisses: {},
+    watchMuted: {},
     catalogPresets: {},
     tagAlerts: {},
     statusDates: {},

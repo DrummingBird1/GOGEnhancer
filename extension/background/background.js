@@ -541,9 +541,9 @@ async function checkPriceAlerts() {
 // once: any wishlisted game whose latest recorded price has dropped by at
 // least `wishlistAlertPercent` off its own tracked peak fires a
 // notification — no per-game setup required. Only covers wishlist items
-// that already have price history (i.e. the user visited that game's page
-// at least once — see priceHistory.js); there's no price data for slugs
-// never visited, wishlisted or not.
+// that already have price history (the user opened that game's page, or
+// the wishlist page while it showed the price); there's no price data for
+// slugs whose price was never on screen.
 async function checkWishlistWideAlerts() {
   const {
     wishlistPriceAlerts,
@@ -551,6 +551,7 @@ async function checkWishlistWideAlerts() {
     wishlistSlugs = [],
     priceHistory = {},
     notifLog = {},
+    watchMuted = {},
     ...channels
   } = await self.GOGPlusStorage.get({
     desktopNotifications: false,
@@ -561,6 +562,7 @@ async function checkWishlistWideAlerts() {
     wishlistSlugs: [],
     priceHistory: {},
     notifLog: {},
+    watchMuted: {},
   });
   if (!wantsNotifications(channels) || !wishlistPriceAlerts) return;
   if (!wishlistSlugs.length) return;
@@ -570,6 +572,7 @@ async function checkWishlistWideAlerts() {
   let touched = false;
 
   for (const slug of wishlistSlugs) {
+    if (watchMuted[slug]) continue;
     const hist = priceHistory[slug];
     if (!hist || hist.length < 2) continue; // nothing to compare a "drop" against
 
@@ -615,6 +618,7 @@ async function checkWishlistWideAlerts() {
 async function checkTagAlerts() {
   const {
     tagAlerts = {},
+    watchMuted = {},
     tags = {},
     priceHistory = {},
     rates = {},
@@ -625,6 +629,7 @@ async function checkTagAlerts() {
     webhookEnabled: false,
     webhookUrl: "",
     tagAlerts: {},
+    watchMuted: {},
     tags: {},
     priceHistory: {},
     rates: {},
@@ -635,6 +640,7 @@ async function checkTagAlerts() {
   const t = await notifyText();
   let touched = false;
   for (const hit of self.GOGPlusNotifyPolicy.tagAlertHits(tagAlerts, tags, priceHistory, rates, seenLately)) {
+    if (watchMuted[hit.slug]) continue;
     const key = `tagAlert:${hit.slug}:${hit.tag}:${hit.threshold}`;
     if (notifLog[key]) continue;
     const hist = priceHistory[hit.slug] || [];
@@ -710,6 +716,7 @@ async function buildWeeklyDigest() {
     rates = {},
     desktopNotifications,
     gameFacts = {},
+    watchMuted = {},
   } = await self.GOGPlusStorage.get({
     purchaseLog: {},
     priceAlerts: {},
@@ -720,6 +727,7 @@ async function buildWeeklyDigest() {
     rates: {},
     desktopNotifications: false,
     gameFacts: {},
+    watchMuted: {},
   });
 
   const now = Date.now();
@@ -763,6 +771,7 @@ async function buildWeeklyDigest() {
   if (wishlistPriceAlerts && wishlistSlugs.length) {
     const pct = Math.min(90, Math.max(1, Number(wishlistAlertPercent) || 20));
     for (const slug of wishlistSlugs) {
+      if (watchMuted[slug]) continue;
       const hist = priceHistory[slug];
       if (!hist || hist.length < 2) continue;
       let peak = hist[0];
@@ -792,6 +801,7 @@ async function buildWeeklyDigest() {
   // date was seen on the game's own page (the `timer` attribute), never guessed.
   const endingSoon = [];
   for (const slug of wishlistSlugs) {
+    if (watchMuted[slug]) continue;
     const endsAt = self.GOGPlusDeals.parsePromoDate(gameFacts[slug]?.pe);
     if (endsAt && endsAt > now && endsAt - now <= WEEK_MS) endingSoon.push({ slug, endsAt });
   }
@@ -1140,6 +1150,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         // know which slugs are wishlisted (can't scrape the SPA route).
         wishlistSlugs: mergeWishlist(prev.wishlistSlugs, msg.slugs, msg.complete === true),
       }).then(async () => {
+        await writePrice(Array.isArray(msg.prices) ? msg.prices : []);
         // Awaited so the notification (and anything it queues) is settled
         // before the content script is told the report was handled.
         await maybeNotifyWishlistJump(prevCount, count);

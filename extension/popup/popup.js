@@ -1,39 +1,8 @@
 /**
- * GOG+ popup logic v2.
- * Two-way binding for all toggles + currency + VAT.
- * Live rate timestamp display + force-refresh.
+ * GOG+ popup logic v3.
+ * What is worth knowing now (good prices, things about to end, alerts reached),
+ * the main switch and the display currency. Every other switch is in Options.
  */
-
-const ALL_BOOLEAN_KEYS = [
-  "enabled",
-  "taxEstimator",
-  "refundBadge",
-  "drmFreeBanner",
-  "modIndicator",
-  "hideExpiredSales",
-  "cleanLayout",
-  "skeletonLoaders",
-  "designInjection",
-  "richTooltips",
-  "customTags",
-  "wishlistFilters",
-  "wishlistAlerts",
-  "priceHistoryTracking",
-  "lowestPriceBadge",
-  "refundTimer",
-  "itadCompare",
-  "priceCompareTable",
-  "hebrewTranslations",
-  "rtlLayout",
-  "plainLook",
-  "calmMode",
-  "catalogTools",
-  "wishlistSmart",
-];
-
-const ID_OVERRIDES = {
-  enabled: "masterEnabled",
-};
 
 const DEFAULTS = window.GOG_PLUS_DEFAULTS;
 
@@ -48,13 +17,6 @@ async function load() {
 
   window.GOG_PLUS_CURRENCIES?.fill($("targetCurrency"), { lang: s.uiLanguage || "en" });
   $("targetCurrency").value = s.targetCurrency || "none";
-  $("vatPercent").value = s.vatPercent ?? 18;
-
-  ALL_BOOLEAN_KEYS.forEach((k) => {
-    const id = ID_OVERRIDES[k] || k;
-    const el = $(id);
-    if (el) el.checked = !!s[k];
-  });
 
   // The popup's own look follows the same accessibility switches as the site UI.
   document.documentElement.classList.toggle("gog-plus-calm", !!s.calmMode);
@@ -66,8 +28,7 @@ async function load() {
   renderBroken(s);
   renderWhatsNew(s);
   renderRateStrip(s);
-  renderDeals(s);
-  renderDigest(s);
+  renderWatch(s);
 }
 
 // "Something on gog.com isn't working" — features that failed on a gog.com page
@@ -90,127 +51,81 @@ function renderBroken(s) {
 // symbols come from the shared currency table (lib/defaults.js)
 const CUR_SYMBOLS = Object.fromEntries((window.GOG_PLUS_CURRENCIES?.TABLE || []).map((c) => [c.code, c.symbol]));
 
-function slugToTitle(slug) {
-  return slug
-    .split("_")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+const slugToTitle = (slug) => window.GOGPlusWatchView.titleOf(slug);
+
+const MAX_ROWS = 4;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** @param {number} price @param {string} currency */
+const money = (price, currency) => `${CUR_SYMBOLS[currency] || currency}${price.toFixed(2)}`;
+
+/** How old a price is, in words. @param {number | null} age days */
+const seen = (age) => (age === null ? "" : age <= 0 ? "seen today" : age === 1 ? "seen yesterday" : `seen ${age} days ago`);
+
+/** @param {number} ms */
+function left(ms) {
+  const days = Math.ceil(ms / DAY_MS);
+  return days <= 1 ? "ends within a day" : `ends in ${days} days`;
 }
 
-// Top wishlist price drops, computed entirely from data already tracked —
-// wishlistSlugs (reported by the wishlist page visit) and priceHistory
-// (recorded on every game-page visit). No new fetches. Reuses the
-// wishlistAlerts toggle rather than adding a dedicated setting, since it's
-// the same "wishlist deals" surface the toolbar badge already represents.
-const MIN_DEAL_DROP_PCT = 10;
-const MAX_DEALS_SHOWN = 3;
-
-function computeTopWishlistDeals(s) {
-  const slugs = Array.isArray(s.wishlistSlugs) ? s.wishlistSlugs : [];
-  const history = s.priceHistory || {};
-  const deals = [];
-  for (const slug of slugs) {
-    const hist = history[slug];
-    if (!hist || hist.length < 2) continue;
-    let peak = hist[0];
-    for (const e of hist) if (e.p > peak.p) peak = e;
-    const latest = hist[hist.length - 1];
-    if (peak.p <= 0 || latest.c !== peak.c) continue;
-    const dropPct = ((peak.p - latest.p) / peak.p) * 100;
-    if (dropPct < MIN_DEAL_DROP_PCT) continue;
-    deals.push({ slug, price: latest.p, currency: latest.c, dropPct: Math.round(dropPct) });
-  }
-  deals.sort((a, b) => b.dropPct - a.dropPct);
-  return deals.slice(0, MAX_DEALS_SHOWN);
-}
-
-function renderDeals(s) {
-  const section = $("dealsSection");
-  if (!section) return;
-  const deals = s.wishlistAlerts ? computeTopWishlistDeals(s) : [];
-  if (!deals.length) {
-    section.hidden = true;
-    return;
-  }
-  const list = $("dealsList");
-  list.innerHTML = "";
-  deals.forEach((d) => {
-    const li = document.createElement("li");
-    li.className = "deals-item";
-    const link = document.createElement("a");
-    link.href = `https://www.gog.com/en/game/${encodeURIComponent(d.slug)}`;
-    link.target = "_blank";
-    link.rel = "noopener";
-    const sym = CUR_SYMBOLS[d.currency] || d.currency;
-    const name = document.createElement("span");
-    name.className = "deals-item-name";
-    name.textContent = slugToTitle(d.slug);
-    const meta = document.createElement("span");
-    meta.className = "deals-item-meta";
-    meta.textContent = `${sym}${d.price.toFixed(2)} · -${d.dropPct}%`;
-    link.appendChild(name);
-    link.appendChild(meta);
-    li.appendChild(link);
-    list.appendChild(li);
-  });
-  section.hidden = false;
-}
-
-// "This week" — the background service worker's weekly digest job
-// (background.js#buildWeeklyDigest, gog-plus-digest alarm) computes this
-// independently of the desktopNotifications toggle specifically so it's
-// still useful here even for users who leave notifications off (the
-// default). Hidden when there's nothing actionable to show — dropsThisWeek
-// alone (a trivia count, not something to act on) doesn't unhide it.
-function renderDigest(s) {
-  const section = $("digestSection");
-  if (!section) return;
-  const digest = s.weeklyDigest;
-  const highlightCount = digest
-    ? digest.refundClosing.length + digest.priceAlertHits.length + digest.wishlistDrops.length + (digest.endingSoon?.length || 0)
-    : 0;
-  if (!highlightCount) {
-    section.hidden = true;
-    return;
-  }
-  const list = $("digestList");
-  list.innerHTML = "";
-
-  const addItem = (slug, metaText) => {
-    const li = document.createElement("li");
-    li.className = "digest-item";
-    const link = document.createElement("a");
-    link.href = `https://www.gog.com/en/game/${encodeURIComponent(slug)}`;
-    link.target = "_blank";
-    link.rel = "noopener";
-    const name = document.createElement("span");
-    name.className = "digest-item-name";
-    name.textContent = slugToTitle(slug);
-    const meta = document.createElement("span");
-    meta.className = "digest-item-meta";
-    meta.textContent = metaText;
-    link.appendChild(name);
-    link.appendChild(meta);
-    li.appendChild(link);
-    list.appendChild(li);
+/**
+ * One game: its name, the figure that matters and one line on why it is here.
+ * @param {string} slug @param {string} title @param {string} figure @param {string[]} why
+ */
+function watchItem(slug, title, figure, why) {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.className = "watch-item";
+  a.href = `https://www.gog.com/en/game/${encodeURIComponent(slug)}`;
+  a.target = "_blank";
+  a.rel = "noopener";
+  const add = (/** @type {string} */ cls, /** @type {string} */ text, /** @type {Element} */ to) => {
+    const e = document.createElement("span");
+    e.className = cls;
+    e.textContent = text;
+    to.appendChild(e);
+    return e;
   };
+  const name = add("watch-name", title, a);
+  name.setAttribute("translate", "no");
+  name.dir = "auto"; // an English title is cut at its end in a right-to-left popup too
+  add("watch-price", figure, a);
+  const line = add("watch-why", "", a);
+  why.filter(Boolean).forEach((text) => add("watch-fact", text, line));
+  li.appendChild(a);
+  return li;
+}
 
-  digest.refundClosing.forEach((r) => {
-    addItem(r.slug, `⏰ refund closes in ${r.daysLeft}d`);
-  });
-  digest.priceAlertHits.forEach((p) => {
-    const sym = CUR_SYMBOLS[p.currency] || p.currency;
-    addItem(p.slug, `🔔 ${sym}${p.price.toFixed(2)} — alert hit`);
-  });
-  digest.wishlistDrops.forEach((w) => {
-    addItem(w.slug, `📉 -${w.dropPct}% off peak`);
-  });
-  (digest.endingSoon || []).forEach((e) => {
-    const days = Math.max(0, Math.ceil((e.endsAt - Date.now()) / 86400000));
-    addItem(e.slug, `⏳ offer ends in ${days <= 1 ? "under a day" : `${days}d`}`);
-  });
+/** @param {string} name @param {HTMLElement[]} items */
+function fillList(name, items) {
+  const list = $(`${name}List`);
+  list.replaceChildren(...items.slice(0, MAX_ROWS));
+  list.hidden = !items.length;
+  $(`${name}Empty`).hidden = items.length > 0;
+  const more = $(`${name}More`);
+  more.hidden = items.length <= MAX_ROWS;
+  more.textContent = `Show all ${items.length}`;
+}
 
-  section.hidden = false;
+function renderWatch(s) {
+  const W = window.GOGPlusWatchView;
+  const now = Date.now();
+  const rows = W.rows(s, { now });
+  const { good, ending, alerts } = W.sections(rows, s, now);
+  fillList("good", good.map((r) => watchItem(r.slug, r.title, money(r.price, r.currency), [r.atLow ? "the lowest you've seen" : "near the lowest you've seen", seen(r.age)])));
+  fillList(
+    "ending",
+    ending.map((e) =>
+      watchItem(e.slug, e.title, e.row && e.row.price !== null ? money(e.row.price, e.row.currency) : "", [e.kind === "refund" ? "refund window" : "offer", left(e.endsAt - now)])
+    )
+  );
+  fillList("alerts", alerts.map((r) => watchItem(r.slug, r.title, money(r.price, r.currency), [`your target: ${money(r.target.threshold, r.target.currency)}`, seen(r.age)])));
+
+  $("watchNote").textContent = rows.length
+    ? `Watching ${rows.length} game${rows.length === 1 ? "" : "s"}. Prices are the ones you last saw on gog.com — open your wishlist to refresh them.`
+    : "Nothing is being watched yet. Open your GOG wishlist once, or set a price alert on a game's page.";
+  const d = s.weeklyDigest;
+  $("digestDownload").hidden = !d || !(d.refundClosing.length + d.priceAlertHits.length + d.wishlistDrops.length + (d.endingSoon?.length || 0));
 }
 
 // Shows changelog bullets for every version since the user last dismissed one
@@ -303,16 +218,10 @@ function renderRateStrip(s) {
 }
 
 function bind() {
-  ALL_BOOLEAN_KEYS.forEach((k) => {
-    const id = ID_OVERRIDES[k] || k;
-    const el = $(id);
-    if (!el) return;
-    el.addEventListener("change", () => {
-      window.GOGPlusStorage.set({ [k]: el.checked });
-      if (k === "enabled") {
-        document.body.classList.toggle("disabled", !el.checked);
-      }
-    });
+  $("masterEnabled").addEventListener("change", () => {
+    const on = $("masterEnabled").checked;
+    window.GOGPlusStorage.set({ enabled: on });
+    document.body.classList.toggle("disabled", !on);
   });
 
   $("targetCurrency").addEventListener("change", () => {
@@ -322,13 +231,8 @@ function bind() {
     });
   });
 
-  $("vatPercent").addEventListener("change", () => {
-    let v = parseFloat($("vatPercent").value);
-    if (Number.isNaN(v) || v < 0) v = 0;
-    if (v > 40) v = 40;
-    $("vatPercent").value = v;
-    window.GOGPlusStorage.set({ vatPercent: v });
-  });
+  const openWatching = () => chrome.tabs.create({ url: chrome.runtime.getURL("tags/tags.html#watching") });
+  for (const id of ["goodMore", "endingMore", "alertsMore"]) $(id).addEventListener("click", openWatching);
 
   $("whatsNewDismiss").addEventListener("click", async () => {
     const currentVersion = chrome.runtime.getManifest().version;

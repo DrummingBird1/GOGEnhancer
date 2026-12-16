@@ -732,7 +732,10 @@
         }
         const { priceAlerts: cur = {} } = await window.GOGPlusStorage.get({ priceAlerts: {} });
         cur[slug] = { threshold: v, currency: alertCur, createdAt: Date.now() };
-        await window.GOGPlusStorage.set({ priceAlerts: cur });
+        // Asking for an alert takes back an earlier "Stop watching".
+        const { watchMuted = {} } = await window.GOGPlusStorage.get({ watchMuted: {} });
+        delete watchMuted[slug];
+        await window.GOGPlusStorage.set({ priceAlerts: cur, watchMuted });
         refresh();
       });
       // One click: a threshold 25% under the lowest price seen so far (in the

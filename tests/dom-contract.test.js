@@ -97,3 +97,23 @@ describe("page contract", () => {
     vi.useRealTimers();
   });
 });
+
+describe("the prices the wishlist page reports", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const reported = async (tracking) => {
+    go("/en/account/wishlist");
+    window.GOGPlusContentState.settings.priceHistoryTracking = tracking;
+    document.body.innerHTML = wishlistPageHtml([{ slug: "a", price: "5.00" }, { slug: "b", price: "7.50" }]);
+    const spy = vi.spyOn(chrome.runtime, "sendMessage").mockResolvedValue({ ok: true });
+    window.GOGPlusWishlistFeature.reportWishlistCount();
+    await vi.advanceTimersByTimeAsync(1600);
+    return spy.mock.calls.map((c) => c[0]).find((m) => m?.type === "wishlist-report").prices;
+  };
+  it("are the ones its rows show", async () => {
+    expect(await reported(true)).toEqual([{ slug: "a", price: 5, currency: "USD" }, { slug: "b", price: 7.5, currency: "USD" }]);
+  });
+  it("are left out when price tracking is off", async () => {
+    expect(await reported(false)).toEqual([]);
+  });
+});

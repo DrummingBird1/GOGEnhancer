@@ -60,7 +60,7 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 - 📈 **Śledzenie cen** — każda wizyta na stronie gry zapisuje próbkę. Panel statystyk na stronie gry pokazuje cenę aktualną, najniższą, jaką widziałeś, i średnią oraz odpowiedź na „Kupić teraz czy poczekać?” z uzasadnieniem — albo „Za mało historii”.
 - 🔍 **Porównanie w IsThereAnyDeal** — przycisk na stronie gry szuka tego samego tytułu w Steam / Epic / Humble / Fanatical.
 - 🏷️ **Pełny panel tagów** — osobna strona z wyszukiwaniem, filtrowaniem, licznikiem przy każdym tagu i eksportem do CSV. Podpowiedzi istniejących tagów.
-- 🔔 **Alerty o promocjach z listy życzeń** — znaczek na ikonie paska liczy przecenione pozycje listy życzeń; okno pokazuje trzy największe obniżki śledzonych cen.
+- 🔔 **Alerty o promocjach z listy życzeń** — znaczek na ikonie paska liczy przecenione pozycje listy życzeń; okno pokazuje, które obserwowane gry mają teraz dobrą cenę, co wkrótce się kończy i które alerty zadziałały; pełna lista jest na karcie panelu **Obserwowane**.
 - 🛡️ **Baner DRM-free** — pełny baner z ikoną tarczy i gradientową plakietką „GOG+”.
 - 🎨 **Odświeżone karty** — z uwzględnieniem gry: „Good Old Game” dostaje subtelny efekt CRT i złotą poświatę; tytuły Cyberpunk/Witcher — turkusowo-magentowy neonowy blask.
 - 🪟 **Stylizowane podpowiedzi** — zastępują domyślne podpowiedzi przeglądarki: z nagłówkami, bogatą treścią i automatycznym pozycjonowaniem.
@@ -101,7 +101,7 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 - 🎨 **Zwijanie / dokowanie / zmiana kolejności** panelu gry, **tryb spokojny**, **prosty wygląd** jednym kliknięciem, palety dla osób z zaburzeniami widzenia barw, skalowanie tekstu, profile ustawień i krótka **wycieczka** po aktualizacji.
 
 ### Moduł odświeżenia wyglądu
-Włączany przełącznikiem „Design injection” w oknie. Gdy jest włączony:
+Włączany przełącznikiem „Design injection” w opcjach zaawansowanych. Gdy jest włączony:
 - Ceny wszędzie używają czcionki o stałej szerokości (`ui-monospace` / Cascadia / JetBrains) z cyframi tabelarycznymi.
 - Karty zależne od epoki: linie skanowania dla klasyków, neonowy blask dla tytułów z epoki cyberpunku.
 - Subtelna głębia i cienie, gradientowe tło, mikrointerakcje po najechaniu.
@@ -114,7 +114,7 @@ Włączany przełącznikiem „Design injection” w oknie. Gdy jest włączony:
 - **Tylko pięć domen** (oraz jeden adres webhooka, który możesz wpisać sam, tylko jeśli włączysz tę funkcję) otrzymuje zapytania sieciowe — a każde zapytanie jest widoczne w ustawieniach zaawansowanych (Prywatność i przejrzystość):
   1. `www.gog.com` — odczyt zawartości stron i wstawianie interfejsu oraz publiczna lista modów raz dziennie.
   2. `api.frankfurter.dev` — kursy walut (bez klucza API, bez śledzenia).
-  3. `www.cheapshark.com` — opcjonalna tabela porównania cen na stronach gier (bezpłatna, bez klucza; wyłączana w oknie).
+  3. `www.cheapshark.com` — opcjonalna tabela porównania cen na stronach gier (bezpłatna, bez klucza; wyłączana w opcjach zaawansowanych).
   4. `api.gog.com` — własne API produktów GOG: raz na stronę gry pyta, jakie gry zawiera pakiet (wysyłany jest tylko numeryczny identyfikator; domyślnie włączone, wyłączane w sekcji *Katalog, lista życzeń i biblioteka*).
   5. `catalog.gog.com` — własne API katalogu GOG, używane tylko po włączeniu nieskończonego przewijania (domyślnie wyłączone).
 
@@ -193,7 +193,7 @@ Uprawnienia nie są potrzebne do synchronizacji folderu (dostęp do jednego fold
 - **Licznik zwrotu opiera się na ręcznie wpisanej dacie** — GOG nie udostępnia daty zakupu w żadnym publicznym DOM, więc 30-dniowe odliczanie zależy od daty wpisanej w panelu. Brak daty — brak odliczania.
 - **Wykrywanie gatunków jest częściowo automatyczne (od v2.6.0)** — Horror/Role-playing/Strategy są odczytywane z prawdziwego pola „Genre:” na stronie gry i zapisywane w pamięci według slugu (`gameGenres`) przy pierwszej wizycie. Sci-fi i Indie nadal opierają się na dopasowaniu znanych tytułów wyrażeniami regularnymi — na GOG wydają się leżeć w szerszej chmurze „Tags”, a nie w „Genre:”, i ta struktura nie została w pełni zweryfikowana. Dopóki dana gra nie zostanie odwiedzona, wszystkie pięć grup gatunków korzysta z wyrażeń regularnych.
 - **Przeliczanie między walutami zawsze idzie przez USD** — jeśli brakuje w `rates` kursu którejś z pary, przeliczenie nie nastąpi. Wszystkie kursy są pobierane automatycznie co 12 godzin z frankfurter.dev.
-- **Alerty cenowe całej listy życzeń, promocje z listy i wartość listy obejmują tylko gry, które odwiedziłeś** — wszystkie opierają się na `priceHistory`, budowanej tylko przez odwiedzenie strony samej gry. Dla gry z listy, której nigdy nie otworzyłeś, nie ma z czym porównywać, więc nie pojawi się w alertach, w „Promocjach z listy życzeń” w oknie ani w statystyce „Wartość listy życzeń”, nawet jeśli jej cena spadła.
+- **Alerty cenowe całej listy życzeń, promocje z listy i wartość listy obejmują tylko ceny, które widziałeś** — wszystkie opierają się na `priceHistory`, budowanej, gdy otwierasz stronę gry lub swoją listę życzeń. Dla gry z listy, której ceny nigdy nie było na twoim ekranie, nie ma z czym porównywać, więc nie pojawi się w alertach, na listach w oknie ani w statystyce „Wartość listy życzeń”, nawet jeśli jej cena spadła.
 
 ---
 

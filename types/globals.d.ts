@@ -168,6 +168,8 @@ declare global {
     GOGPlusHistoryCore?: GogPlusLooseApi;
     GOGPlusVerdict?: GogPlusLooseApi;
     GOGPlusDomContract?: GogPlusLooseApi;
+    GOGPlusWatchView?: GogPlusLooseApi;
+    GOGPlusTagsWatching?: GogPlusLooseApi;
     GOGPlusNotifyText?: GogPlusLooseApi;
     GOGPlusLibrarySearch?: GogPlusLooseApi;
     GOGPlusDeals?: GogPlusLooseApi;

@@ -155,6 +155,14 @@ Rules that earned their place the hard way:
 
 The **"native" theme** (`content/native-theme.js`) hard-codes no palette: it reads the page's computed background/text/font and the primary call-to-action colour and writes the `--gp-*` custom properties inline. `content.js` calls `GOGPlusNativeTheme.clear()` on every pass before applying any theme so one theme's inline vars never leak into the next.
 
+### Watched games (popup and the Watching tab)
+
+`lib/watch-view.js` (`GOGPlusWatchView`, pure) is the only place that decides what is watched: the wishlist, games with a price alert and games with an alerted tag, minus owned, bought and muted ones. `rows()` gives one row per game and `sections()` the popup's three lists. A price counts as "now" for at most `DIGEST_MAX_DAYS` (7), and every row carries the age of its price, so an old price is never shown as a current one. The popup (`popup/popup.js`) and `tags/features/watching.js` only draw those rows. "Stop watching" writes `watchMuted` (`{slug: day}`), which the wishlist-wide alerts, the tag alerts and the digest skip; setting an alert on a game page clears it.
+
+Prices come from two places: `content/features/price-history.js` on a game page and the rows of the wishlist page (`wishlist-report`'s `prices`, sent only while `priceHistoryTracking` is on). Both go through `GOGPlusHistoryCore.createWriter`, which writes a list in one storage write.
+
+The popup holds the main switch and the display currency; every other switch is built by `options/settings-v4.js` (`PAGE_TOGGLES`, `TRACKING_TOGGLES`) and keeps its `popup.row.*` translation key.
+
 ### When gog.com changes its markup (playbook)
 
 0. Users are told too: `content/dom-contract.js` compares each page with itself (its JSON-LD names a price, but none can be read; it links to games, but has no tiles) and, after two such pages in a row, writes to the local failure log the popup shows. While the shown price can't be read, `askingPrice()` uses the JSON-LD one. Free and coming-soon pages have no price and are not failures.

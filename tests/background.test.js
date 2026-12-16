@@ -436,6 +436,17 @@ describe("daily jobs — wishlist-wide price alerts", () => {
     expect(chrome.notifications.create).not.toHaveBeenCalled();
   });
 
+  it("says nothing about a game the user stopped watching", async () => {
+    await setSync({ desktopNotifications: true, wishlistPriceAlerts: true, wishlistAlertPercent: 5 });
+    await setLocal({
+      wishlistSlugs: ["hades"], watchMuted: { hades: dayOffset(1) },
+      priceHistory: { hades: [{ d: dayOffset(9), p: 100, c: "USD" }, { d: dayOffset(0), p: 50, c: "USD" }] },
+    });
+    fireAlarm("gog-plus-daily");
+    await new Promise((r) => setTimeout(r, 30));
+    expect(chrome.notifications.create).not.toHaveBeenCalled();
+  });
+
   it("is off by default even with desktopNotifications on (wishlistPriceAlerts opt-in)", async () => {
     await setSync({ desktopNotifications: true, wishlistPriceAlerts: false });
     await setLocal({

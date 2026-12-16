@@ -97,7 +97,7 @@
       "options.hero.title": "Advanced settings",
       "options.hero.sub": "Fine-tune behavior, manage your data, and tweak what GOG Enhancer injects.",
       "options.section.language": "Language",
-      "options.section.language.sub": "Switch the extension UI language. Doesn't affect GOG.com itself (that's controlled by the Hebrew translations toggle in the popup).",
+      "options.section.language.sub": "Switch the extension UI language. Doesn't affect GOG.com itself (that's controlled by the Hebrew translations toggle below).",
 
       // common
       "common.moreFromSolvaris": "More from Solvaris",
@@ -168,7 +168,7 @@
       "options.hero.title": "הגדרות מתקדמות",
       "options.hero.sub": "כיוון התנהגות, ניהול הdata שלך, ושינוי מה ש-GOG Enhancer מזריק.",
       "options.section.language": "שפה",
-      "options.section.language.sub": "החלף את שפת ה-UI של ההרחבה. לא משפיע על GOG.com עצמו (שם השליטה היא בtoggle של תרגום עברית בפופאפ).",
+      "options.section.language.sub": "החלף את שפת ה-UI של ההרחבה. לא משפיע על GOG.com עצמו (שם השליטה היא במתג התרגום לעברית בהמשך הדף).",
 
       // common
       "common.moreFromSolvaris": "עוד מ־Solvaris",
@@ -239,7 +239,7 @@
       "options.hero.title": "Дополнительные настройки",
       "options.hero.sub": "Тонкая настройка поведения, управление данными и тем, что внедряет GOG Enhancer.",
       "options.section.language": "Язык",
-      "options.section.language.sub": "Меняет язык интерфейса расширения. Не влияет на сам GOG.com (это переключатель перевода на иврит в поп-апе).",
+      "options.section.language.sub": "Меняет язык интерфейса расширения. Не влияет на сам GOG.com (это переключатель перевода на иврит ниже).",
 
       // common
       "common.moreFromSolvaris": "Другие проекты Solvaris",
@@ -310,7 +310,7 @@
       "options.hero.title": "Ustawienia zaawansowane",
       "options.hero.sub": "Dostrajaj działanie, zarządzaj danymi i zmieniaj to, co wstrzykuje GOG Enhancer.",
       "options.section.language": "Język",
-      "options.section.language.sub": "Zmienia język interfejsu rozszerzenia. Nie wpływa na sam GOG.com (to kontroluje przełącznik tłumaczenia na hebrajski w popupie).",
+      "options.section.language.sub": "Zmienia język interfejsu rozszerzenia. Nie wpływa na sam GOG.com (to kontroluje przełącznik tłumaczenia na hebrajski poniżej).",
 
       // common
       "common.moreFromSolvaris": "Więcej od Solvaris",
@@ -381,7 +381,7 @@
       "options.hero.title": "Erweiterte Einstellungen",
       "options.hero.sub": "Verhalten feinabstimmen, eigene Daten verwalten und anpassen, was GOG Enhancer einfügt.",
       "options.section.language": "Sprache",
-      "options.section.language.sub": "Ändert die Sprache der Erweiterungsoberfläche. Hat keinen Einfluss auf GOG.com selbst (das steuert der Hebräisch-Übersetzungsschalter im Popup).",
+      "options.section.language.sub": "Ändert die Sprache der Erweiterungsoberfläche. Hat keinen Einfluss auf GOG.com selbst (das steuert der Hebräisch-Übersetzungsschalter weiter unten).",
 
       // common
       "common.moreFromSolvaris": "Mehr von Solvaris",
@@ -452,7 +452,7 @@
       "options.hero.title": "Paramètres avancés",
       "options.hero.sub": "Ajustez le comportement, gérez vos données et modifiez ce que GOG Enhancer injecte.",
       "options.section.language": "Langue",
-      "options.section.language.sub": "Change la langue de l'interface de l'extension. N'affecte pas GOG.com lui-même (c'est contrôlé par l'option de traduction hébraïque dans le popup).",
+      "options.section.language.sub": "Change la langue de l'interface de l'extension. N'affecte pas GOG.com lui-même (c'est contrôlé par l'option de traduction hébraïque plus bas).",
 
       // common
       "common.moreFromSolvaris": "Plus de Solvaris",
@@ -523,7 +523,7 @@
       "options.hero.title": "Configuración avanzada",
       "options.hero.sub": "Ajusta el comportamiento, gestiona tus datos y modifica lo que inyecta GOG Enhancer.",
       "options.section.language": "Idioma",
-      "options.section.language.sub": "Cambia el idioma de la interfaz de la extensión. No afecta a GOG.com (eso lo controla el interruptor de traducción al hebreo en el popup).",
+      "options.section.language.sub": "Cambia el idioma de la interfaz de la extensión. No afecta a GOG.com (eso lo controla el interruptor de traducción al hebreo más abajo).",
 
       // common
       "common.moreFromSolvaris": "Más de Solvaris",

@@ -528,6 +528,78 @@ try {
     await page.close();
   }
 
+  console.log("v5 — the popup and the Watching view");
+  {
+    const day = (n) => { const d = new Date(Date.now() - n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    await setSettings({ sync: { targetCurrency: "ILS", priceHistoryTracking: true }, local: { priceHistory: {}, wishlistSlugs: [], priceAlerts: {}, watchMuted: {}, notInterested: {} } });
+    const wl = await open("/en/account/wishlist");
+    await new Promise((r) => setTimeout(r, 2500));
+    await wl.close();
+    const pop = await context.newPage();
+    const errors = [];
+    pop.on("pageerror", (e) => errors.push(e.message));
+    await pop.setViewportSize({ width: 380, height: 600 });
+    await pop.goto(`chrome-extension://${extId}/popup/popup.html`);
+    const seen = await pop.evaluate(async () => (await chrome.storage.local.get("priceHistory")).priceHistory);
+    check("opening the wishlist records the prices its rows show", Object.keys(seen || {}).length >= 2, JSON.stringify(seen));
+
+    const slugs = Array.from({ length: 500 }, (_, i) => `game_${i}`);
+    const history = Object.fromEntries(slugs.map((s, i) => [s, Array.from({ length: 60 }, (_, k) => ({ d: day(240 - k * 4), p: k === 59 ? (i % 5 ? 19 : 8) : k % 9 ? 20 : 10, c: "USD" }))]));
+    for (const h of Object.values(history)) h[59].l = day(0);
+    await setSettings({ local: { wishlistSlugs: slugs, priceHistory: history, priceAlerts: { game_1: { threshold: 19.5, currency: "USD", createdAt: 1 } }, purchaseLog: { bought_game: { date: day(28) } } } });
+    await pop.reload();
+    await pop.waitForSelector("#goodList .watch-item", { timeout: 5000 }).catch(() => {});
+    const view = await pop.evaluate(() => ({
+      good: document.querySelectorAll("#goodList .watch-item").length,
+      more: document.getElementById("goodMore").textContent,
+      ending: document.getElementById("endingList").textContent,
+      alerts: document.getElementById("alertsList").textContent,
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    }));
+    check("the popup lists good prices, what ends soon and reached alerts", view.good === 4 && view.more === "Show all 100" && /Bought Game/.test(view.ending) && /Game 1/.test(view.alerts), JSON.stringify(view));
+    check("the popup doesn't scroll sideways", !view.wide);
+    const ms = await pop.evaluate(async () => {
+      const s = await window.GOGPlusStorage.get(window.GOGPlusWatchView.KEYS);
+      const t = performance.now();
+      window.GOGPlusWatchView.sections(window.GOGPlusWatchView.rows(s), s);
+      return performance.now() - t;
+    });
+    console.log(`    500 watched games worked out in ${Math.round(ms)} ms`);
+    check("500 watched games are worked out within 150 ms", ms < 150, `${ms} ms`);
+    await shot(pop, "v5-popup");
+    await pop.close();
+
+    const dash = await context.newPage();
+    dash.on("pageerror", (e) => errors.push(e.message));
+    await dash.goto(`chrome-extension://${extId}/tags/tags.html#watching`);
+    await dash.waitForSelector("#watchBody tr", { timeout: 5000 }).catch(() => {});
+    check("the Watching view opens from the popup's link and lists them all", (await dash.textContent("#watchCount")) === "500 games" && !(await dash.isVisible("#libraryView")));
+    await dash.fill("#watchSearch", "game 42");
+    await dash.fill("#watchAllPrice", "9");
+    await dash.click("#watchAllForm button");
+    await dash.waitForFunction(() => /Target set/.test(document.getElementById("watchStatus").textContent), null, { timeout: 4000 }).catch(() => {});
+    const alerts = () => dash.evaluate(async () => Object.keys((await chrome.storage.local.get("priceAlerts")).priceAlerts).length);
+    check("one target goes to the games in the table only", (await alerts()) === 12, String(await alerts())); // game 42, 420-429 and the one above
+    await dash.click("#watchUndo");
+    await new Promise((r) => setTimeout(r, 400));
+    check("Undo puts the targets back", (await alerts()) === 1, String(await alerts()));
+    await shot(dash, "v5-watching");
+    await setSettings({ sync: { uiLanguage: "he" } });
+    await dash.reload();
+    await new Promise((r) => setTimeout(r, 900));
+    check("the Watching view is in Hebrew and right to left", /במעקב/.test(await dash.textContent("#tabWatching")) && (await dash.evaluate(() => getComputedStyle(document.documentElement).direction)) === "rtl");
+    await shot(dash, "v5-watching-he");
+    await dash.close();
+    const he = await context.newPage();
+    await he.setViewportSize({ width: 380, height: 600 });
+    await he.goto(`chrome-extension://${extId}/popup/popup.html`);
+    await new Promise((r) => setTimeout(r, 900));
+    await shot(he, "v5-popup-he");
+    await he.close();
+    check("no uncaught page errors", errors.length === 0, errors.join(" | "));
+    await setSettings({ sync: { uiLanguage: "en" }, local: { priceHistory: {}, wishlistSlugs: [], priceAlerts: {}, purchaseLog: {} } });
+  }
+
   console.log("v4.5 — small extras (wishlist pick, copy buttons, note templates, one-click alert, image backup, old history, text size)");
   {
     const stored = (area, key) => sw.evaluate(([a, k]) => new Promise((r) => chrome.storage[a].get(k, (v) => r(v[k]))), [area, key]);

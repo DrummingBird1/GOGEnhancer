@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 await import("../extension/lib/defaults.js");
+await import("../extension/lib/i18n.js");
 await import("../extension/lib/storage.js");
 await import("../extension/lib/notify-policy.js");
 await import("../extension/lib/settings-profiles.js");
@@ -44,11 +45,26 @@ describe("building the page", () => {
   it("adds the cards before the sync card, once, and extends the look & feel card", async () => {
     await boot();
     const titles = [...document.querySelectorAll("main.page > .card > h2")].map((h) => h.textContent);
-    expect(titles).toEqual(["Game page tools", "My PC", "Catalog, wishlist & library", "Notification rules"]);
+    expect(titles).toEqual(["On gog.com", "Prices, tags & wishlist", "Game page tools", "My PC", "Catalog, wishlist & library", "Notification rules"]);
     expect(document.querySelector("main.page").lastElementChild).toBe($("syncCard"));
     expect($("palette")).not.toBeNull();
     V4.init(); // a second call must not duplicate anything
     expect(document.querySelectorAll("#v4GameCard")).toHaveLength(1);
+  });
+});
+
+describe("the switches that used to be in the popup", () => {
+  it("are all here, show the stored value and save", async () => {
+    await boot({ rtlLayout: true, customTags: false });
+    const ids = ["refundBadge", "drmFreeBanner", "modIndicator", "hideExpiredSales", "cleanLayout", "skeletonLoaders", "designInjection", "richTooltips", "customTags", "wishlistFilters", "wishlistAlerts", "priceHistoryTracking", "lowestPriceBadge", "refundTimer", "itadCompare", "priceCompareTable", "hebrewTranslations", "rtlLayout"];
+    for (const id of ids) expect(document.querySelectorAll(`#${id}`), id).toHaveLength(1);
+    expect($("rtlLayout").checked).toBe(true);
+    expect($("customTags").checked).toBe(false);
+    await change($("skeletonLoaders"), false);
+    expect(await getSync(["skeletonLoaders"])).toEqual({ skeletonLoaders: false });
+    const label = $("rtlLayout").closest("label");
+    for (const e of label.querySelectorAll("[data-i18n]")) expect(e.textContent, e.dataset.i18n).not.toMatch(/^popup\./);
+    expect(label.querySelectorAll("[data-i18n]")).toHaveLength(2);
   });
 });
 

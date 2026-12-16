@@ -150,6 +150,26 @@
     ["panelSticky", "Dock the game panel", "On wide screens (1700 px and up) keeps the insights panel beside the page instead of in the flow."],
   ]);
 
+  /** Switches that were in the popup until 5.0: [key, its text in lib/i18n.js]. */
+  const PAGE_TOGGLES = /** @type {Array<[string, string]>} */ ([
+    ["refundBadge", "refundBadge"], ["modIndicator", "modIndicator"], ["lowestPriceBadge", "lowestBadge"], ["drmFreeBanner", "drmBanner"],
+    ["hideExpiredSales", "hideExpired"], ["cleanLayout", "cleanLayout"], ["skeletonLoaders", "skeleton"], ["designInjection", "design"],
+    ["richTooltips", "richTooltips"], ["hebrewTranslations", "hebrew"], ["rtlLayout", "rtl"],
+  ]);
+  const TRACKING_TOGGLES = /** @type {Array<[string, string]>} */ ([
+    ["customTags", "tags"], ["wishlistFilters", "wlFilters"], ["wishlistAlerts", "wlAlerts"], ["priceHistoryTracking", "priceHistory"],
+    ["refundTimer", "refundTimer"], ["priceCompareTable", "priceCompare"], ["itadCompare", "itad"],
+  ]);
+
+  /** A switch whose texts are keyed (lib/i18n.js) rather than translated by rows. @param {[string, string]} pair */
+  function keyedToggle([id, key]) {
+    const t = (/** @type {string} */ k) => window.GOGPlusI18n?.t(k, "en") ?? k;
+    const label = toggle(id, t(`popup.row.${key}`), t(`popup.row.${key}.sub`));
+    label.querySelector(".dev-toggle-title")?.setAttribute("data-i18n", `popup.row.${key}`);
+    label.querySelector(".dev-toggle-sub")?.setAttribute("data-i18n", `popup.row.${key}.sub`);
+    return label;
+  }
+
   const PALETTES = /** @type {Array<[string, string]>} */ ([
     ["default", "Default (green / amber / pink)"],
     ["deuteranopia", "Red-green friendly (deuteranopia)"],
@@ -270,6 +290,9 @@
     ]);
     game.id = "v4GameCard";
 
+    const pages = card("On gog.com", "What GOG Enhancer adds to or hides from the store's pages.", PAGE_TOGGLES.map(keyedToggle));
+    const tracking = card("Prices, tags & wishlist", "What it records and shows for the games you look at. Everything stays on this device.", TRACKING_TOGGLES.map(keyedToggle));
+
     const mypc = card("My PC", "Optional. Describe your machine and the system check compares memory and disk space exactly; the processor, graphics card and OS are shown next to each game's requirements but never judged. Browsers can't read your hardware, so nothing here is detected — it is only what you type, stored on this device.", [buildMyPc()]);
 
     const library = card("Catalog, wishlist & library", "Tools for the pages that list many games, and what the extension learns about your library.", [
@@ -297,13 +320,13 @@
 
     const anchor = $("syncCard");
     const before = anchor || main.lastElementChild;
-    for (const c of [game, mypc, library, notif]) main.insertBefore(c, before);
+    for (const c of [pages, tracking, game, mypc, library, notif]) main.insertBefore(c, before);
     return true;
   }
 
   /* ---------- load / bind ---------- */
 
-  const SIMPLE_CHECKS = [...GAME_TOGGLES, ...LIBRARY_TOGGLES, ...APPEARANCE_TOGGLES].map(([k]) => k).concat(["notifyOnlyAtLow", "seasonRadar", "webhookEnabled"]);
+  const SIMPLE_CHECKS = [...GAME_TOGGLES, ...LIBRARY_TOGGLES, ...APPEARANCE_TOGGLES, ...PAGE_TOGGLES, ...TRACKING_TOGGLES].map(([k]) => k).concat(["taxEstimator", "notifyOnlyAtLow", "seasonRadar", "webhookEnabled"]);
   const SIMPLE_SELECTS = ["palette", "ownedDisplay", "catalogDensity", "notifyMode"];
   const SIMPLE_NUMBERS = /** @type {Array<[string, number, number, boolean]>} */ ([
     // key, min, max, integer

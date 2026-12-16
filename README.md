@@ -60,7 +60,7 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 - 📈 **Price tracking** — every visit to a game page records a snapshot. A stats panel on the game page shows the current price, the lowest you have seen and the average, plus one answer to "Buy now or wait?" with its reasons — or "Not enough history yet".
 - 🔍 **Compare on IsThereAnyDeal** — a button on the game page searches for the same title on Steam / Epic / Humble / Fanatical.
 - 🏷️ **Full tag dashboard** — a separate page with search, filtering, a count per tag, and CSV export. Autocomplete for existing tags.
-- 🔔 **Wishlist sale alerts + deals** — a badge on the toolbar icon counts discounted wishlist items; the popup shows your top 3 tracked price drops.
+- 🔔 **Wishlist sale alerts + deals** — a badge on the toolbar icon counts discounted wishlist items; the popup shows which watched games are at a good price now, what ends soon and which alerts were reached; the dashboard's **Watching** tab lists them all.
 - 🛡️ **DRM-free banner** — a solid banner with a shield icon and a gradient "GOG+" pill.
 - 🎨 **Card visual upgrade** — card-aware: "Good Old Game" gets a subtle CRT effect + gold halo; Cyberpunk/Witcher titles get a cyan/magenta neon underglow.
 - 🪟 **Styled tooltips** — replaces the browser's default tooltip, with headings, rich content, automatic positioning.
@@ -101,7 +101,7 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 - 🎨 **Fold / dock / reorder** the game panel, **calm mode**, a one-click **plain look**, colour-vision palettes, text-size scaling, settings profiles, and a short **tour** after the update.
 
 ### Visual upgrade module
-Enabled via the "Design injection" toggle in the popup. When on:
+Enabled via the "Design injection" toggle in Advanced Options. When on:
 - Prices everywhere use a mono font (`ui-monospace` / Cascadia / JetBrains) with tabular numerals.
 - Era-aware cards: scan-lines for classics, neon glow for cyberpunk-era titles.
 - Subtle depth/shadows, an ambient gradient background, micro-interactions on hover.
@@ -114,7 +114,7 @@ Enabled via the "Design injection" toggle in the popup. When on:
 - **Only five domains** (plus the one webhook address you may type yourself, only if you turn that on) ever receive network requests — and every request is listed in Advanced Options (Privacy & transparency):
   1. `www.gog.com` — to read page content and inject UI, and the public mods list once a day.
   2. `api.frankfurter.dev` — for currency rates (no API key, no tracking).
-  3. `www.cheapshark.com` — the optional price-comparison table on game pages (free, keyless; turn it off in the popup).
+  3. `www.cheapshark.com` — the optional price-comparison table on game pages (free, keyless; turn it off in Advanced Options).
   4. `api.gog.com` — GOG's own product API, asked once per game page which games a pack contains (only its numeric id is sent; on by default, switch it off under *Catalog, wishlist & library*).
   5. `catalog.gog.com` — GOG's own catalog API, used only if you turn on endless scrolling (off by default).
 
@@ -193,7 +193,7 @@ No permission is needed for folder sync (you grant one folder at a time, from a 
 - **Refund timer relies on a manually entered date** — GOG doesn't expose a purchase date through any public DOM, so the 30-day countdown depends on a date you type into the panel. No date typed, no countdown.
 - **Genre detection is partially automatic (since v2.6.0)** — Horror/Role-playing/Strategy are read from the real "Genre:" field on a game's own page and cached by slug (`gameGenres`) on first visit. Sci-fi and Indie still rely on matching known game titles by regex — on GOG these appear to sit under the broader "Tags" cloud rather than "Genre:", and that structure hasn't been fully verified. Until a specific game has been visited, all five genre buckets fall back to the regex.
 - **Cross-currency conversion always pivots through USD** — if either pair's rate is missing from `rates`, the conversion won't happen. All rates are fetched automatically every 12 hours from frankfurter.dev.
-- **Wishlist-wide price alerts, Wishlist deals, and Wishlist value only cover games you've visited** — all three rely on `priceHistory`, which is only built by visiting a game's own page. A wishlisted game you've never visited has no data to compare against, so it won't show up in alerts, in the popup's "Wishlist deals," or in the "Wishlist value" stat, even if its price has dropped.
+- **Wishlist-wide price alerts, Wishlist deals, and Wishlist value only cover prices you've seen** — all three rely on `priceHistory`, which is built when you open a game's page or your wishlist page. A wishlisted game whose price was never on your screen has no data to compare against, so it won't show up in alerts, in the popup's lists, or in the "Wishlist value" stat, even if its price has dropped.
 
 ---
 

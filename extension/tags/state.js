@@ -34,6 +34,8 @@
     rates: {}, // units per USD, for converting money figures
     targetCurrency: "none",
     monthlyGoal: 0, // games to finish per month; 0 = no goal
+    tagAlerts: {}, // { tag: { threshold, currency } }
+    watchMuted: {}, // { slug: day } — games the user stopped watching
     alerts: {}, // { slug: { threshold, currency } } — price alerts
     streak: { last: "", current: 0, best: 0 }, // day streak, see lib/streak.js
     challengesDone: {}, // { "YYYY-MM": [id, ...] } — see lib/challenges.js

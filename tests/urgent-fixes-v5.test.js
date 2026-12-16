@@ -197,6 +197,24 @@ describe("the remembered wishlist", () => {
   });
 });
 
+describe("prices the wishlist page showed", () => {
+  beforeEach(loadBackground);
+  const report = (prices) => fireMessage({ type: "wishlist-report", discountedCount: 0, total: 1, slugs: ["a"], complete: false, prices });
+  const stored = async () => (await getLocal(["priceHistory"])).priceHistory || {};
+  it("are all recorded, in one write, and join what is already known", async () => {
+    await setLocal({ priceHistory: { a: [{ d: "2026-01-01", p: 20, c: "USD" }] } });
+    await report([{ slug: "a", price: 10, currency: "USD" }, { slug: "b", price: 5, currency: "EUR" }]);
+    const h = await stored();
+    expect(h.a.map((e) => e.p)).toEqual([20, 10]);
+    expect(h.b).toHaveLength(1);
+  });
+  it("skips broken items and a report with none", async () => {
+    await report([null, { slug: "__proto__", price: 1, currency: "USD" }, { slug: "c", price: 0, currency: "USD" }, { slug: "d", price: 3, currency: "??" }]);
+    await report(undefined);
+    expect(await stored()).toEqual({});
+  });
+});
+
 describe("knowing that the whole wishlist is on the page", () => {
   // happy-dom lays nothing out: give every element a size, as if it were visible.
   beforeEach(() => vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ width: 10, height: 10 }));

@@ -30,7 +30,7 @@
       keys: ["ownedSlugs", "gameFacts", "packInfo", "gameGenres"],
       forgettable: true,
     },
-    { id: "lists", label: "Your own lists and choices", keys: ["gameStatus", "statusDates", "purchaseLog", "notInterested", "catalogPresets", "myPc", "streak", "challengesDone"] },
+    { id: "lists", label: "Your own lists and choices", keys: ["gameStatus", "statusDates", "purchaseLog", "notInterested", "watchMuted", "catalogPresets", "myPc", "streak", "challengesDone"] },
     { id: "alerts", label: "Alerts, notification queue and digest", keys: ["priceAlerts", "tagAlerts", "notifLog", "notifyQueue", "weeklyDigest", "achievements", "lastSaleSeen"] },
     { id: "sync", label: "Folder-sync and backup bookkeeping", keys: ["syncMeta", "syncConflicts", "syncBaseMeta", "lastFolderSyncAt", "syncFolderName", "syncEncrypt", "autoSync", "autoBackup", "autoBackupKeep", "lastAutoBackupAt"] },
     { id: "webhook", label: "Your webhook address (a secret — never exported)", keys: ["webhookUrl", "webhookEnabled"] },

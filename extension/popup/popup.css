@@ -40,6 +40,8 @@ html, body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+/* The body scrolls, not the window, so its scrollbar doesn't push the page sideways. */
+html { overflow: hidden; }
 body {
   background:
     radial-gradient(circle at 90% -10%, rgba(198, 79, 255, 0.20), transparent 50%),
@@ -216,79 +218,52 @@ body::-webkit-scrollbar-thumb:hover {
   color: var(--accent-cyan);
 }
 
-/* Wishlist deals */
-.deals {
-  margin: 12px 18px 0;
-  padding: 10px 14px;
+/* The three lists: good now, ending soon, alerts */
+.watch {
+  margin-bottom: 10px;
+  padding: 10px 12px;
   border-radius: 8px;
-  background: linear-gradient(135deg, rgba(255, 107, 157, 0.14), rgba(255, 107, 157, 0.04));
-  border: 1px solid rgba(255, 107, 157, 0.3);
-  animation: fadeUp 0.35s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--watch-accent);
+  background: var(--bg-surface);
 }
-.deals-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-.deals-icon { font-size: 13px; }
-.deals-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+.watch--good { --watch-accent: var(--accent-green); }
+.watch--ending { --watch-accent: #ffbf47; }
+.watch--alerts { --watch-accent: var(--accent-cyan); }
+.watch-title { margin: 0 0 4px; font-family: var(--display); font-size: 13px; font-weight: 700; }
+.watch-list { margin: 0; padding: 0; list-style: none; }
+.watch-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  padding: 5px 4px;
+  border-radius: 4px;
   color: var(--text-primary);
-}
-.deals-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.deals-item a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0;
   text-decoration: none;
-  color: var(--text-secondary);
+}
+.watch-item:hover { background: var(--bg-elevated); }
+.watch-name { text-align: match-parent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.watch-price { font-family: var(--mono); font-weight: 700; color: var(--watch-accent); unicode-bidi: isolate; }
+.watch-why { grid-column: 1 / -1; font-size: 11px; color: var(--text-secondary); }
+.watch-fact + .watch-fact::before { content: " · "; }
+.watch-empty, .watch-note { margin: 0; font-size: 12px; color: var(--text-secondary); }
+.watch-note { margin-bottom: 10px; font-size: 11px; }
+.watch-more {
+  min-height: 24px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-cyan);
+  font: inherit;
   font-size: 12px;
-  transition: color 0.15s ease;
+  text-decoration: underline;
+  cursor: pointer;
 }
-.deals-item a:hover { color: var(--text-primary); }
-.deals-item-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.deals-item-meta {
-  flex: none;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-pink, #ff6b9d);
+a:focus-visible, button:focus-visible, select:focus-visible, .master-toggle input:focus-visible + .master-track {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
 }
 
-/* Weekly digest ("This week") — same layout as .deals above, cyan accent
-   to visually distinguish it from the pink wishlist-deals panel. */
-.digest {
-  margin: 12px 18px 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(0, 240, 255, 0.04));
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  animation: fadeUp 0.35s cubic-bezier(0.4, 0, 0.2, 1) backwards;
-}
-.digest-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-}
 .broken {
   margin: 8px 12px 0;
   padding: 8px 10px;
@@ -313,70 +288,13 @@ body::-webkit-scrollbar-thumb:hover {
 }
 .broken-actions button:hover, .broken-actions button:focus-visible { background: rgba(255, 191, 71, 0.25); }
 .broken-note { margin: 4px 0 0; opacity: 0.75; font-size: 11px; }
-.digest-icon { font-size: 13px; }
-.digest-download {
-  margin-inline-start: auto;
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-  color: var(--text-secondary, inherit);
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 1px 9px;
-  opacity: 0.8;
-}
-.digest-download:hover, .digest-download:focus-visible { opacity: 1; }
-.digest-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-}
-.digest-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.digest-item a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0;
-  text-decoration: none;
-  color: var(--text-secondary);
-  font-size: 12px;
-  transition: color 0.15s ease;
-}
-.digest-item a:hover { color: var(--text-primary); }
-.digest-item-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.digest-item-meta {
-  flex: none;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-cyan);
-}
-
 /* Rate strip */
+.rate-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rate-strip {
-  padding: 6px 18px;
   font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text-tertiary);
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.2);
+  font-size: 11px;
+  color: var(--text-secondary);
+  unicode-bidi: plaintext;
 }
 .rate-strip.fresh { color: var(--accent-green); }
 .rate-strip.has-error { color: var(--accent-pink, #ff6b9d); }
@@ -396,12 +314,6 @@ body::-webkit-scrollbar-thumb:hover {
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-.section-num {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 10px;
-  color: var(--accent-cyan);
-}
 
 .row {
   padding: 10px 12px;
@@ -409,17 +321,6 @@ body::-webkit-scrollbar-thumb:hover {
   border: 1px solid var(--border);
   border-radius: 6px;
   margin-bottom: 6px;
-}
-
-.row-label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  font-family: var(--mono);
 }
 
 .select, .input {
@@ -438,76 +339,18 @@ body::-webkit-scrollbar-thumb:hover {
   outline: none;
   border-color: var(--accent-cyan);
 }
-.input.small { width: 70px; font-family: var(--mono); }
 
 .inline-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+.inline-row .select { flex: 1; min-width: 0; }
 .inline-label {
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-}
-
-.toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.toggle-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 2px;
-}
-.toggle-sub {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  line-height: 1.35;
-}
-
-/* Toggle */
-.toggle {
-  flex-shrink: 0;
-  cursor: pointer;
-  display: inline-block;
-  position: relative;
-}
-.toggle input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.toggle .track {
-  display: block;
-  position: relative;
-  width: 36px;
-  height: 20px;
-  background: rgba(244, 234, 255, 0.08);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  transition: all 0.18s ease;
-}
-.toggle .thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text-tertiary);
-  transition: all 0.18s ease;
-}
-.toggle input:checked + .track {
-  background: linear-gradient(135deg, var(--accent-magenta), var(--accent-cyan));
-  border-color: transparent;
-}
-.toggle input:checked + .track .thumb {
-  left: 18px;
-  background: #fff;
 }
 
 /* Footer */
@@ -614,22 +457,17 @@ body::-webkit-scrollbar-thumb:hover {
 .solvaris-more a { color: var(--text-secondary); text-decoration: underline; }
 .solvaris-more a:hover { color: var(--text-primary); }
 
-body.disabled .content,
-body.disabled .rate-strip { opacity: 0.4; pointer-events: none; }
+body.disabled .currency { opacity: 0.5; }
 
 /* Entrance */
 .section { animation: fadeUp 0.35s cubic-bezier(0.4, 0, 0.2, 1) backwards; }
-.section:nth-child(1) { animation-delay: 0.04s; }
-.section:nth-child(2) { animation-delay: 0.08s; }
-.section:nth-child(3) { animation-delay: 0.12s; }
-.section:nth-child(4) { animation-delay: 0.16s; }
-.section:nth-child(5) { animation-delay: 0.20s; }
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .section, .whatsnew, .deals, .digest { animation: none; }
+  .section, .whatsnew { animation: none; }
+  * { transition: none !important; }
 }
 
 /* v4 — colour-vision palettes and calm mode, mirrored from content.css for the extension's own pages */

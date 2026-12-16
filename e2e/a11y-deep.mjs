@@ -62,7 +62,7 @@ async function tabWalk(page, label, maxStops = 500) {
   return { stops, interactive, unique };
 }
 
-for (const [name, path] of [["options", "options/options.html"], ["dashboard", "tags/tags.html"], ["popup", "popup/popup.html"], ["onboarding", "onboarding/onboarding.html"]]) {
+for (const [name, path] of [["options", "options/options.html"], ["dashboard", "tags/tags.html"], ["watching", "tags/tags.html#watching"], ["popup", "popup/popup.html"], ["onboarding", "onboarding/onboarding.html"]]) {
   const p = await h.context.newPage();
   await p.goto(`chrome-extension://${h.extId}/${path}`);
   await new Promise((r) => setTimeout(r, 900));

@@ -52,6 +52,8 @@ extension:
 | Manual purchase dates you enter for the refund-window timer | `chrome.storage.local` | Local-only countdown of GOG's 30-day refund window |
 | Dedup log for desktop notifications you've already received | `chrome.storage.local` | So we don't fire the same alert twice |
 | Cached list of moddable games | `chrome.storage.local` | To show the "★ MOD" badge without re-fetching constantly |
+| The prices your wishlist page shows, read from that page when you open it (only while "Price history tracking" is on) | `chrome.storage.local` (the price history) | So the popup, the Watching tab and your alerts know the latest price you saw without opening every game |
+| The games you chose to stop watching, and the day you did | `chrome.storage.local` | So the popup and the alerts skip them |
 | Cached count of discounted wishlist items | `chrome.storage.local` | To set the toolbar badge counter |
 | Cached currency exchange rates and the last fetch error (if any) | `chrome.storage.sync` | So we don't refetch on every page; the error string lets the popup tell you when the rate refresh failed |
 | Onboarding completion flag and the verbose-logging toggle | `chrome.storage.sync` | So we don't show the welcome wizard twice; the debug toggle is yours to flip in Advanced Options |
@@ -120,7 +122,7 @@ below — and one more exists only if you set up your own webhook (3.7).
 
 - **What is sent:** A `GET https://www.cheapshark.com/api/1.0/deals?title=<game title>&limit=30`, then — when CheapShark knows that exact title — a `GET https://www.cheapshark.com/api/1.0/games?id=<CheapShark's id of the game>`. Both are sent directly from the game-page content script (not the background service worker). No cookies, no API key (CheapShark's deals endpoint is keyless), no header identifying you beyond what your browser always sends on every request (its own User-Agent string — this cannot be changed or made more unique by the extension; `fetch()` cannot override the User-Agent header).
 - **What is received:** A JSON list of that title's listings across other storefronts (Steam, Epic, Humble Store, Fanatical, GreenManGaming), used to render the "Compare prices" table on the game page; and the lowest price CheapShark ever recorded for the game, with its date.
-- **Frequency:** Once per game page you open (the lowest-ever price at most once a week per game; it is remembered in `chrome.storage.local`), only while the "Price comparison table" toggle (on by default) is enabled in the popup.
+- **Frequency:** Once per game page you open (the lowest-ever price at most once a week per game; it is remembered in `chrome.storage.local`), only while the "Price comparison table" toggle (on by default) is enabled in Advanced Options.
 - **Why CheapShark:** A free, keyless, public deal-aggregation API — no account or paid tier required, so no shared secret ships inside the extension.
 - **What this could reveal:** Your IP address and the title of the game page you're viewing, to CheapShark's servers, the same as visiting any public website. CheapShark has no way to tie that to your GOG account or any other data this extension holds.
 

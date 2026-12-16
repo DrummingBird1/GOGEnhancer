@@ -307,6 +307,10 @@
             // Enables wishlist-wide price alerts (checkWishlistWideAlerts).
             slugs: cards.map((c) => c.slug).filter(Boolean),
             // Only a settled list that is wholly on the page may shrink what is remembered.
+            // Prices the rows show right now, so one look at the wishlist refreshes them all.
+            prices: !state.settings.priceHistoryTracking ? [] : cards
+              .filter((c) => c.real && c.slug && !c.model.owned && c.model.price && c.model.currency)
+              .map((c) => ({ slug: c.slug, price: c.model.price, currency: c.model.currency })),
             complete: stable && cards.every((c) => c.real) && Dom.wishlistIsWhole(),
           });
         } catch (_) {

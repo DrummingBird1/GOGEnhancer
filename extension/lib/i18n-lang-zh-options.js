@@ -23,7 +23,7 @@
     ["VAT / sales tax %", "增值税 / 销售税 %"],
     ["Label (e.g. \"incl. 18% VAT\")", "标签（例如“含 18% 增值税”）"],
     ["Look & feel", "外观"],
-    ["Pick a color theme. Applies to badges, tooltips, the game panel, and all era-aware cover effects. Requires \"Design injection\" enabled in the popup to see the cover effects.", "选择配色主题。应用于徽章、提示、游戏面板以及所有随年代变化的封面效果。需在弹出窗口中启用“设计注入”才能看到封面效果。"],
+    ["Pick a color theme. Applies to badges, tooltips, the game panel, and all era-aware cover effects. The cover effects also need \"Design injection\", under \"On gog.com\" below.", "选择配色主题。应用于徽章、提示、游戏面板以及所有随年代变化的封面效果。封面效果还需要启用下方“在 gog.com 上”中的“设计注入”。"],
     ["Neon theme", "霓虹主题"],
     ["Classic GOG theme", "经典 GOG 主题"],
     ["CRT Green theme", "CRT 绿色主题"],
@@ -340,5 +340,11 @@
     ["That tab didn't answer. Reload the gog.com page (the extension only runs on pages loaded after it was installed or updated) and try again.", "该标签页没有响应。请重新加载 gog.com 页面（扩展只在安装或更新之后加载的页面上运行），然后重试。"],
     ["Nothing older than a year was found.", "没有找到超过一年的内容。"],
     ["Delete the price history of games not seen for a year? This cannot be undone.", "删除一年内未见过的游戏的价格历史？此操作无法撤销。"],
+    ["On gog.com", "在 gog.com 上"],
+    ["What GOG Enhancer adds to or hides from the store's pages.", "GOG Enhancer 在商店页面上添加或隐藏的内容。"],
+    ["Prices, tags & wishlist", "价格、标签与愿望单"],
+    ["What it records and shows for the games you look at. Everything stays on this device.", "为你浏览的游戏记录和显示的内容。所有内容都保留在此设备上。"],
+    ["An optional extra, off unless you turn it on: it adds the percentage below to the converted price. GOG's price may already include tax where you live — the extension can't know.", "可选功能，默认关闭：它会在换算后的价格上加上下方的百分比。你所在地区的 GOG 价格可能已含税——扩展无法得知。"],
+    ["Added to converted prices only, and marked on them.", "仅加到换算后的价格上，并会标注。"],
   ]);
 })();

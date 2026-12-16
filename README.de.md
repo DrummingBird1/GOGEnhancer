@@ -60,7 +60,7 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 - 📈 **Preisverfolgung** — jeder Besuch einer Spieleseite speichert einen Messpunkt. Ein Statistikpanel auf der Spieleseite zeigt aktuellen Preis, niedrigsten von dir gesehenen Preis und Durchschnitt sowie eine Antwort auf „Jetzt kaufen oder warten?“ mit Begründung — oder „Noch nicht genug Verlauf“.
 - 🔍 **Vergleich bei IsThereAnyDeal** — ein Button auf der Spieleseite sucht denselben Titel bei Steam / Epic / Humble / Fanatical.
 - 🏷️ **Vollständiges Tag-Dashboard** — eine eigene Seite mit Suche, Filtern, Zähler je Tag und CSV-Export. Autovervollständigung für vorhandene Tags.
-- 🔔 **Wunschlisten-Angebote und -Alarme** — ein Badge auf dem Symbol der Symbolleiste zählt reduzierte Wunschlisten-Titel; das Popup zeigt deine drei größten Preissenkungen unter den verfolgten Spielen.
+- 🔔 **Wunschlisten-Angebote und -Alarme** — ein Badge auf dem Symbol der Symbolleiste zählt reduzierte Wunschlisten-Titel; das Popup zeigt, welche beobachteten Spiele gerade günstig sind, was bald endet und welche Alarme erreicht wurden; alle stehen im Dashboard-Tab **Beobachtet**.
 - 🛡️ **DRM-free-Banner** — ein durchgehendes Banner mit Schildsymbol und einer „GOG+“-Pille mit Farbverlauf.
 - 🎨 **Optische Aufwertung der Karten** — spielabhängig: „Good Old Game“ bekommt einen dezenten CRT-Effekt und einen goldenen Schein; Cyberpunk-/Witcher-Titel ein Cyan/Magenta-Neonleuchten.
 - 🪟 **Gestaltete Tooltips** — ersetzen die Standard-Tooltips des Browsers, mit Überschriften, reichem Inhalt und automatischer Positionierung.
@@ -101,7 +101,7 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 - 🎨 **Falten / Andocken / Umsortieren** des Spielepanels, **ruhiger Modus**, ein **schlichtes Aussehen** mit einem Klick, Farbpaletten für Farbsehschwäche, Textgrößenanpassung, Einstellungsprofile und eine kurze **Tour** nach dem Update.
 
 ### Modul für die optische Aufwertung
-Wird über den Schalter „Design injection“ im Popup aktiviert. Wenn er an ist:
+Wird über den Schalter „Design injection“ in den erweiterten Optionen aktiviert. Wenn er an ist:
 - Preise verwenden überall eine Festbreitenschrift (`ui-monospace` / Cascadia / JetBrains) mit tabellarischen Ziffern.
 - Epochenabhängige Karten: Scanlines für Klassiker, Neonleuchten für Titel aus der Cyberpunk-Ära.
 - Dezente Tiefe und Schatten, ein Hintergrund-Farbverlauf, Mikrointeraktionen beim Darüberfahren.
@@ -114,7 +114,7 @@ Wird über den Schalter „Design injection“ im Popup aktiviert. Wenn er an is
 - **Nur fünf Domains** (plus die eine Webhook-Adresse, die du selbst eintragen kannst, nur wenn du das einschaltest) erhalten Netzwerkanfragen — und jede Anfrage ist in den erweiterten Einstellungen aufgelistet (Datenschutz & Transparenz):
   1. `www.gog.com` — zum Lesen der Seiteninhalte und Einfügen der Oberfläche sowie für die öffentliche Mod-Liste einmal am Tag.
   2. `api.frankfurter.dev` — für Wechselkurse (kein API-Schlüssel, kein Tracking).
-  3. `www.cheapshark.com` — die optionale Preisvergleichstabelle auf Spieleseiten (kostenlos, ohne Schlüssel; im Popup abschaltbar).
+  3. `www.cheapshark.com` — die optionale Preisvergleichstabelle auf Spieleseiten (kostenlos, ohne Schlüssel; in den erweiterten Optionen abschaltbar).
   4. `api.gog.com` — GOGs eigene Produkt-API, einmal pro Spieleseite gefragt, welche Spiele ein Paket enthält (gesendet wird nur die numerische ID; standardmäßig an, abschaltbar unter *Katalog, Wunschliste & Bibliothek*).
   5. `catalog.gog.com` — GOGs eigene Katalog-API, nur genutzt, wenn du endloses Scrollen einschaltest (standardmäßig aus).
 
@@ -193,7 +193,7 @@ Für den Ordner-Sync (du gewährst jeweils einen Ordner, per Klick) und das Adre
 - **Der Rückgabe-Timer beruht auf einem von Hand eingegebenen Datum** — GOG stellt das Kaufdatum in keinem öffentlichen DOM bereit, daher hängt der 30-Tage-Countdown von einem Datum ab, das du im Panel eingibst. Kein Datum, kein Countdown.
 - **Die Genre-Erkennung ist teilweise automatisch (seit v2.6.0)** — Horror/Role-playing/Strategy werden aus dem echten Feld „Genre:“ auf der Spieleseite gelesen und beim ersten Besuch pro Slug zwischengespeichert (`gameGenres`). Sci-fi und Indie beruhen weiterhin auf dem Abgleich bekannter Spieltitel per Regex — bei GOG scheinen sie in der breiteren „Tags“-Wolke statt unter „Genre:“ zu liegen, und diese Struktur ist nicht vollständig geprüft. Solange ein bestimmtes Spiel nicht besucht wurde, greifen alle fünf Genre-Gruppen auf den Regex zurück.
 - **Die Umrechnung zwischen Währungen läuft immer über USD** — fehlt der Kurs eines der beiden Paare in `rates`, findet keine Umrechnung statt. Alle Kurse werden automatisch alle 12 Stunden von frankfurter.dev abgerufen.
-- **Wunschlistenweite Preisalarme, Wunschlisten-Angebote und der Wunschlistenwert erfassen nur Spiele, die du besucht hast** — alle drei stützen sich auf `priceHistory`, das nur durch den Besuch der Seite eines Spiels aufgebaut wird. Für ein Wunschlisten-Spiel, das du nie besucht hast, gibt es nichts zum Vergleichen, also taucht es weder in Alarmen, noch in den „Wunschlisten-Angeboten“ des Popups, noch in der Kennzahl „Wunschlistenwert“ auf, selbst wenn sein Preis gefallen ist.
+- **Wunschlistenweite Preisalarme, Wunschlisten-Angebote und der Wunschlistenwert erfassen nur Preise, die du gesehen hast** — alle drei stützen sich auf `priceHistory`, das entsteht, wenn du die Seite eines Spiels oder deine Wunschliste öffnest. Für ein Wunschlisten-Spiel, dessen Preis nie auf deinem Bildschirm war, gibt es nichts zum Vergleichen, also taucht es weder in Alarmen, noch in den Listen des Popups, noch in der Kennzahl „Wunschlistenwert“ auf, selbst wenn sein Preis gefallen ist.
 
 ---
 

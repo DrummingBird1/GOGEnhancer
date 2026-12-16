@@ -1,0 +1,243 @@
+/**
+ * GOG+ tag dashboard: the Watching view — every watched game in one table, with
+ * its last seen price, its target price and why it is watched, plus the same
+ * target for many games at once. The rows come from lib/watch-view.js.
+ *
+ * "Stop watching" can't take a game off the GOG wishlist: it removes the alert
+ * and remembers the game in `watchMuted`, which the popup and the background
+ * jobs skip. Every change here can be undone until the next one.
+ */
+// @ts-check
+
+(() => {
+  "use strict";
+
+  const state = window.GOGPlusTagsState;
+  const { $ } = window.GOGPlusTagsConstants;
+  const MAX_SHOWN = 500;
+
+  const filter = { text: "", source: "all" };
+  /** Puts the last change back. @type {null | (() => Promise<void>)} */
+  let undo = null;
+
+  /** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  const symbol = (/** @type {string} */ code) => window.GOGPlusCurrencyFormat.symbolFor(code);
+  const money = (/** @type {number} */ p, /** @type {string} */ c) => `${symbol(c)}${p.toFixed(2)}`;
+  const seen = (/** @type {number | null} */ age) =>
+    age === null ? "not seen yet" : age <= 0 ? "seen today" : age === 1 ? "seen yesterday" : `seen ${age} days ago`;
+  const SOURCE = { wishlist: "wishlist", alert: "price alert", tag: "tag alert" };
+
+  /** The currency a new target is in: the display currency, else the one the game was seen in. @param {any} row */
+  const targetCurrency = (row) =>
+    state.alerts[row.slug]?.currency || row.currency || (state.targetCurrency !== "none" ? state.targetCurrency : "USD");
+
+  function allRows() {
+    return window.GOGPlusWatchView.rows(
+      {
+        wishlistSlugs: state.allWishlistSlugs, priceAlerts: state.alerts, tagAlerts: state.tagAlerts, tags: state.allTags,
+        priceHistory: state.allHistory, gameFacts: state.allFacts, ownedSlugs: state.allOwned, purchaseLog: state.allPurchases,
+        watchMuted: state.watchMuted, rates: state.rates,
+      },
+      { muted: true }
+    );
+  }
+
+  function shownRows() {
+    const text = filter.text.toLowerCase();
+    return allRows()
+      .filter((/** @type {any} */ r) => (filter.source === "muted" ? r.muted : !r.muted && (filter.source === "all" || r.sources.includes(filter.source))))
+      .filter((/** @type {any} */ r) => !text || r.title.toLowerCase().includes(text) || r.slug.includes(text))
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => Number(b.reached) - Number(a.reached) || a.title.localeCompare(b.title));
+  }
+
+  /** @param {string} msg */
+  function say(msg) {
+    $("watchStatus").textContent = msg;
+    $("watchUndo").hidden = !undo;
+  }
+
+  /**
+   * Changes alerts and muted games: reads what is stored now (a game page may
+   * have changed it), applies, saves, and remembers how to put it back.
+   * @param {string[]} slugs the games `change` touches
+   * @param {(alerts: Record<string, any>, muted: Record<string, string>) => void} change
+   * @param {string} done what to say
+   */
+  async function commit(slugs, change, done) {
+    const read = () => window.GOGPlusStorage.get({ priceAlerts: {}, watchMuted: {} });
+    const save = async (/** @type {any} */ alerts, /** @type {any} */ muted) => {
+      state.alerts = alerts;
+      state.watchMuted = muted;
+      await window.GOGPlusStorage.set({ priceAlerts: alerts, watchMuted: muted });
+    };
+    const now = await read();
+    const before = slugs.map((s) => ({ s, alert: now.priceAlerts[s], muted: now.watchMuted[s] }));
+    change(now.priceAlerts, now.watchMuted);
+    await save(now.priceAlerts, now.watchMuted);
+    undo = async () => {
+      const cur = await read();
+      for (const b of before) {
+        if (b.alert) cur.priceAlerts[b.s] = b.alert;
+        else delete cur.priceAlerts[b.s];
+        if (b.muted) cur.watchMuted[b.s] = b.muted;
+        else delete cur.watchMuted[b.s];
+      }
+      await save(cur.priceAlerts, cur.watchMuted);
+    };
+    renderTable();
+    say(done);
+  }
+
+  /** @param {any} row @param {string} raw */
+  function setTarget(row, raw) {
+    const v = parseFloat(raw);
+    if (raw.trim() === "") {
+      if (!state.alerts[row.slug]) return;
+      void commit([row.slug], (alerts) => { delete alerts[row.slug]; }, "Target removed.");
+    } else if (Number.isFinite(v) && v > 0) {
+      if (state.alerts[row.slug]?.threshold === v) return;
+      const currency = targetCurrency(row);
+      void commit([row.slug], (alerts) => { alerts[row.slug] = { threshold: v, currency, createdAt: Date.now() }; }, "Target saved.");
+    } else renderTable();
+  }
+
+  /** The same target, in one currency, for every game now in the table. */
+  async function setAll() {
+    const v = parseFloat($("watchAllPrice").value);
+    if (!Number.isFinite(v) || v <= 0) return void $("watchAllPrice").focus();
+    const currency = $("watchAllCurrency").value;
+    const slugs = shownRows().filter((/** @type {any} */ r) => !r.muted).map((/** @type {any} */ r) => r.slug);
+    if (!slugs.length) return say("No games in the table.");
+    await commit(slugs, (alerts) => {
+      for (const s of slugs) alerts[s] = { threshold: v, currency, createdAt: Date.now() };
+    }, `Target set for ${slugs.length} game${slugs.length === 1 ? "" : "s"}.`);
+  }
+
+  /** @param {any} row */
+  function rowEl(row) {
+    const tr = el("tr", row.reached ? "is-reached" : "");
+    const game = el("th");
+    game.scope = "row";
+    const a = el("a", "", row.title);
+    a.href = `https://www.gog.com/en/game/${encodeURIComponent(row.slug)}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("translate", "no");
+    game.appendChild(a);
+
+    const price = el("td");
+    if (row.price !== null) price.appendChild(el("span", "watch-money", money(row.price, row.currency)));
+    price.appendChild(el("span", "watch-sub", seen(row.age)));
+    if (row.reached) price.appendChild(el("span", "watch-flag", "target reached"));
+
+    const low = el("td");
+    if (row.lowest !== null) low.appendChild(el("span", "watch-money", money(row.lowest, row.currency)));
+
+    const target = el("td");
+    const own = state.alerts[row.slug];
+    const input = el("input", "watch-target");
+    input.type = "number";
+    input.min = "0";
+    input.step = "0.01";
+    input.value = own ? String(own.threshold) : "";
+    input.setAttribute("aria-label", "Target price");
+    input.disabled = row.muted;
+    input.addEventListener("change", () => setTarget(row, input.value));
+    target.append(input, el("span", "watch-code", targetCurrency(row)));
+    if (!own && row.target?.tag) target.appendChild(el("span", "watch-sub", `by tag: ${money(row.target.threshold, row.target.currency)}`));
+
+    const why = el("td");
+    for (const s of row.sources) why.appendChild(el("span", "watch-source", SOURCE[/** @type {keyof typeof SOURCE} */ (s)]));
+    for (const t of row.tags) {
+      const chip = el("span", "watch-tag", t);
+      chip.setAttribute("translate", "no");
+      why.appendChild(chip);
+    }
+
+    const act = el("td");
+    const b = el("button", "ghost", row.muted ? "Watch again" : "Stop watching");
+    b.type = "button";
+    b.addEventListener("click", () =>
+      commit([row.slug], (alerts, muted) => {
+        if (row.muted) delete muted[row.slug];
+        else {
+          delete alerts[row.slug];
+          muted[row.slug] = window.GOGPlusHistoryCore.dayOf(new Date());
+        }
+      }, row.muted ? "Watching it again." : "No longer watched. It stays on your GOG wishlist.")
+    );
+    act.appendChild(b);
+    tr.append(game, price, low, target, why, act);
+    return tr;
+  }
+
+  function renderTable() {
+    const rows = shownRows();
+    $("watchBody").replaceChildren(...rows.slice(0, MAX_SHOWN).map(rowEl));
+    $("watchTable").hidden = !rows.length;
+    $("watchCount").textContent = `${rows.length} game${rows.length === 1 ? "" : "s"}`;
+    const none = $("watchNone");
+    none.hidden = rows.length > 0;
+    none.textContent = filter.text || filter.source !== "all"
+      ? "No game matches."
+      : "Nothing is being watched yet. Open your GOG wishlist once, or set a price alert on a game's page.";
+  }
+
+  /** @param {"library" | "watching"} view */
+  function show(view) {
+    const on = view === "watching";
+    $("libraryView").hidden = on;
+    $("watchingView").hidden = !on;
+    document.body.classList.toggle("view-watching", on);
+    for (const [id, sel] of /** @type {Array<[string, boolean]>} */ ([["tabLibrary", !on], ["tabWatching", on]])) {
+      $(id).setAttribute("aria-selected", String(sel));
+      $(id).tabIndex = sel ? 0 : -1;
+    }
+    if (on) renderTable();
+  }
+
+  const fromHash = () => show(location.hash === "#watching" ? "watching" : "library");
+
+  function bind() {
+    const cur = $("watchAllCurrency");
+    window.GOG_PLUS_CURRENCIES.fill(cur, { short: true });
+    cur.value = state.targetCurrency !== "none" ? state.targetCurrency : "USD";
+    const tabs = [$("tabLibrary"), $("tabWatching")];
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => { history.replaceState(null, "", i ? "#watching" : "#library"); fromHash(); });
+      t.addEventListener("keydown", (/** @type {KeyboardEvent} */ e) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        const next = tabs[e.key === "Home" ? 0 : e.key === "End" ? 1 : 1 - i];
+        next.click();
+        next.focus();
+      });
+    });
+    window.addEventListener("hashchange", fromHash);
+    $("watchSearch").addEventListener("input", (/** @type {any} */ e) => { filter.text = e.target.value.trim(); renderTable(); });
+    $("watchSource").addEventListener("change", (/** @type {any} */ e) => { filter.source = e.target.value; renderTable(); });
+    $("watchAllForm").addEventListener("submit", (/** @type {Event} */ e) => { e.preventDefault(); void setAll(); });
+    $("watchUndo").addEventListener("click", async () => {
+      const back = undo;
+      undo = null;
+      await back?.();
+      renderTable();
+      say("Put back.");
+    });
+    fromHash();
+  }
+
+  /** Redraws the table if it is the view on screen. */
+  function render() {
+    if (!$("watchingView")?.hidden) renderTable();
+  }
+
+  window.GOGPlusTagsWatching = { bind, render, show };
+})();

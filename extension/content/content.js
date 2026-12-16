@@ -284,7 +284,7 @@
   const PANEL_KEYS = new Set(["tags", "notes", "gameStatus", "purchaseLog", "priceAlerts", "tagColors"]);
 
   // Bookkeeping the page never renders — a write must not cost a pass.
-  const QUIET_KEYS = new Set(["netLog", "failureLog", "failureSeenAt", "streak", "challengesDone", "storeLows", "contractMisses"]);
+  const QUIET_KEYS = new Set(["netLog", "failureLog", "failureSeenAt", "streak", "challengesDone", "storeLows", "contractMisses", "watchMuted"]);
 
   // The insights panel is rebuilt when data it shows changes — but never while
   // the user is typing in it (a note, a tag), and a burst of writes (a first

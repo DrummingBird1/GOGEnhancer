@@ -115,6 +115,7 @@
       slugMap(v, (a) => (isPlainObject(a) && Number.isFinite(a.threshold) && isCurrency(a.currency) ? { ...a, threshold: Number(a.threshold) } : undefined)),
     ownedSlugs: (v) => slugMap(v),
     notInterested: (v) => slugMap(v),
+    watchMuted: (v) => slugMap(v, (d) => (isDate(d) ? d : undefined)),
     gameFacts: (v) => slugMap(v, (o) => (isPlainObject(o) ? o : undefined)),
     storeLows: (v) =>
       slugMap(v, (o) => (isPlainObject(o) && [o.p, o.at, o.checked].every((n) => Number.isFinite(n) && n > 0) ? o : undefined)),

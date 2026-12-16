@@ -60,7 +60,7 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 - 📈 **Seguimiento de precios** — cada visita a la página de un juego guarda una muestra. Un panel de estadísticas en la página del juego muestra el precio actual, el más bajo que has visto y la media, además de una respuesta a «¿Comprar ahora o esperar?» con sus motivos, o «Aún no hay suficiente historial».
 - 🔍 **Comparar en IsThereAnyDeal** — un botón en la página del juego busca el mismo título en Steam / Epic / Humble / Fanatical.
 - 🏷️ **Panel de etiquetas completo** — una página aparte con búsqueda, filtrado, contador por etiqueta y exportación a CSV. Autocompletado de etiquetas existentes.
-- 🔔 **Alertas y ofertas de la lista de deseos** — una insignia en el icono de la barra cuenta los juegos rebajados de la lista; la ventana muestra tus tres mayores bajadas de precio seguidas.
+- 🔔 **Alertas y ofertas de la lista de deseos** — una insignia en el icono de la barra cuenta los juegos rebajados de la lista; la ventana muestra qué juegos seguidos tienen buen precio ahora, qué termina pronto y qué alertas se alcanzaron; la pestaña **Seguimiento** del panel los lista todos.
 - 🛡️ **Banner DRM-free** — un banner sólido con icono de escudo y una píldora «GOG+» con degradado.
 - 🎨 **Mejora visual de las tarjetas** — según el juego: «Good Old Game» recibe un sutil efecto CRT y un halo dorado; los títulos de Cyberpunk/Witcher, un resplandor neón cian/magenta.
 - 🪟 **Descripciones emergentes con estilo** — sustituyen las del navegador, con encabezados, contenido enriquecido y colocación automática.
@@ -101,7 +101,7 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 - 🎨 **Plegar / acoplar / reordenar** el panel del juego, **modo tranquilo**, un **aspecto simple** con un clic, paletas para daltonismo, escala del texto, perfiles de ajustes y un breve **recorrido** tras la actualización.
 
 ### Módulo de mejora visual
-Se activa con el interruptor «Design injection» de la ventana. Cuando está activado:
+Se activa con el interruptor «Design injection» de las opciones avanzadas. Cuando está activado:
 - Los precios usan en todas partes una fuente monoespaciada (`ui-monospace` / Cascadia / JetBrains) con cifras tabulares.
 - Tarjetas según la época: líneas de escaneo para los clásicos, resplandor neón para los títulos de la era cyberpunk.
 - Profundidad y sombras sutiles, un fondo con degradado, microinteracciones al pasar el cursor.
@@ -114,7 +114,7 @@ Se activa con el interruptor «Design injection» de la ventana. Cuando está ac
 - **Solo cinco dominios** (más la única dirección de webhook que puedes escribir tú, solo si lo activas) reciben peticiones de red — y cada petición aparece en los ajustes avanzados (Privacidad y transparencia):
   1. `www.gog.com` — para leer el contenido de las páginas e insertar la interfaz, y la lista pública de mods una vez al día.
   2. `api.frankfurter.dev` — para los tipos de cambio (sin clave de API, sin seguimiento).
-  3. `www.cheapshark.com` — la tabla opcional de comparación de precios en las páginas de juegos (gratuita, sin clave; se desactiva en la ventana).
+  3. `www.cheapshark.com` — la tabla opcional de comparación de precios en las páginas de juegos (gratuita, sin clave; se desactiva en las opciones avanzadas).
   4. `api.gog.com` — la API de productos de GOG, consultada una vez por página de juego para saber qué juegos contiene un pack (solo se envía su id numérico; activada por defecto, se desactiva en *Catálogo, lista de deseos y biblioteca*).
   5. `catalog.gog.com` — la API de catálogo de GOG, usada solo si activas el desplazamiento infinito (desactivado por defecto).
 
@@ -193,7 +193,7 @@ No hace falta ningún permiso para la sincronización de carpeta (concedes una c
 - **El temporizador de reembolso depende de una fecha escrita a mano** — GOG no expone la fecha de compra en ningún DOM público, así que la cuenta atrás de 30 días depende de una fecha que escribes en el panel. Sin fecha, sin cuenta atrás.
 - **La detección de géneros es parcialmente automática (desde la v2.6.0)** — Horror/Role-playing/Strategy se leen del campo real «Genre:» de la página del juego y se guardan en caché por slug (`gameGenres`) en la primera visita. Sci-fi e Indie siguen basándose en la coincidencia de títulos conocidos mediante expresiones regulares — en GOG parecen estar en la nube más amplia de «Tags» y no en «Genre:», y esa estructura no está del todo verificada. Hasta que se visita un juego concreto, los cinco grupos de géneros recurren a la expresión regular.
 - **La conversión entre divisas siempre pasa por USD** — si falta en `rates` el tipo de alguno de los dos pares, no se convierte. Todos los tipos se descargan automáticamente cada 12 horas de frankfurter.dev.
-- **Las alertas de precio de toda la lista de deseos, las ofertas de la lista y el valor de la lista solo cubren los juegos que has visitado** — los tres dependen de `priceHistory`, que solo se construye visitando la página de un juego. Un juego de la lista que nunca visitaste no tiene datos con los que comparar, así que no aparecerá en las alertas, en las «Ofertas de la lista de deseos» de la ventana ni en la estadística «Valor de la lista de deseos», aunque su precio haya bajado.
+- **Las alertas de precio de toda la lista de deseos, las ofertas de la lista y el valor de la lista solo cubren los precios que has visto** — los tres dependen de `priceHistory`, que se construye cuando abres la página de un juego o tu lista de deseos. Un juego de la lista cuyo precio nunca estuvo en tu pantalla no tiene datos con los que comparar, así que no aparecerá en las alertas, en las listas de la ventana ni en la estadística «Valor de la lista de deseos», aunque su precio haya bajado.
 
 ---
 
