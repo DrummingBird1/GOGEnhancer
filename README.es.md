@@ -129,6 +129,8 @@ Se activa con el interruptor «Design injection» de las opciones avanzadas. Cua
 
 ## 🚀 Instalación
 
+Lo más fácil: instálala desde la [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm). Para cargar una versión a mano:
+
 1. Descarga `gog-enhancer-webstore.zip` de la página de [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) y descomprímelo donde quieras (o, si clonaste el repositorio, usa directamente la carpeta `extension/`).
 2. Abre Chrome y ve a `chrome://extensions/`.
 3. Activa el **Modo de desarrollador** (esquina superior derecha).

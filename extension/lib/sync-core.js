@@ -283,7 +283,15 @@ ${b}`;
           const k = `${e.d}|${e.c}|${e.p}`;
           // Keep the copy that recorded a list price (`b`) if only one did.
           const prev = seen.get(k);
-          seen.set(k, prev && prev.b !== undefined && e.b === undefined ? prev : e);
+          if (!prev) {
+            seen.set(k, e);
+            continue;
+          }
+          const merged = { ...prev, ...e };
+          // And the later "last seen" day: the older one would make the price look stale.
+          const last = [prev.l || prev.d, e.l || e.d].sort()[1];
+          if (last && last !== e.d) merged.l = last;
+          seen.set(k, merged);
         }
         out[slug] = [...seen.values()].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(-historyMax);
       }

@@ -1,0 +1,47 @@
+// Builds the three store packages for the version in manifest.json:
+//
+//   npm run package      dist/gog-enhancer-v<version>-{chrome,edge,firefox}.zip and dist/SHA256SUMS.txt
+//
+// Edge gets the same files as Chrome. Packages of an earlier version are moved to
+// dist/archive, never overwritten. Run `npm run verify:full` first: this only packs.
+
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = join(ROOT, "dist");
+
+/** @param {string} name @param {string} version true for a package of another version */
+export const isOldPackage = (name, version) => /^gog-enhancer-v\d+\.\d+\.\d+-(chrome|edge|firefox)\.zip$/.test(name) && !name.startsWith(`gog-enhancer-v${version}-`);
+
+/** @param {string} bin @param {string[]} args */
+function run(bin, args) {
+  const r = spawnSync(bin, args, { cwd: ROOT, stdio: "inherit" });
+  if (r.status !== 0) throw new Error(`${bin} ${args.join(" ")} failed (exit ${r.status})`);
+}
+
+function main() {
+  const { version } = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8"));
+  const archive = join(DIST, "archive");
+  mkdirSync(archive, { recursive: true });
+  for (const name of readdirSync(DIST).filter((n) => isOldPackage(n, version))) {
+    if (existsSync(join(archive, name))) throw new Error(`dist/archive/${name} already exists: move one of the two by hand`);
+    renameSync(join(DIST, name), join(archive, name));
+    console.log(`Archived ${name}`);
+  }
+  run("pwsh", ["-NoProfile", "-File", "build.ps1"]);
+  run(process.execPath, ["scripts/build-firefox.mjs"]);
+  const sums = [["chrome", "webstore"], ["edge", "webstore"], ["firefox", "firefox"]].map(([store, built]) => {
+    const name = `gog-enhancer-v${version}-${store}.zip`;
+    copyFileSync(join(DIST, `gog-enhancer-${built}.zip`), join(DIST, name));
+    const sum = createHash("sha256").update(readFileSync(join(DIST, name))).digest("hex");
+    console.log(`${sum}  ${name}  (${Math.round(statSync(join(DIST, name)).size / 1024)} KB)`);
+    return `${sum}  ${name}`;
+  });
+  writeFileSync(join(DIST, "SHA256SUMS.txt"), sums.join("\n") + "\n");
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

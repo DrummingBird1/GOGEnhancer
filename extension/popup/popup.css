@@ -249,6 +249,7 @@ body::-webkit-scrollbar-thumb:hover {
 .watch-empty, .watch-note { margin: 0; font-size: 12px; color: var(--text-secondary); }
 .watch-note { margin-bottom: 10px; font-size: 11px; }
 .watch-more {
+  margin-block-end: 10px;
   min-height: 24px;
   padding: 2px 4px;
   border: 0;

@@ -953,8 +953,9 @@ a:hover { text-decoration: underline; }
   position: relative;
   aspect-ratio: 1 / 1.1;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 80%), var(--bg-elevated));
-  border: 1px solid color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 50%), var(--border));
+  /* At most 35%: some themes have a bright accent, and the text on the fullest month must still read. */
+  background: color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 35%), var(--bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 90%), var(--border));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -969,7 +970,7 @@ a:hover { text-decoration: underline; }
   font-size: 10px;
   font-family: var(--mono);
   letter-spacing: 0.06em;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   text-transform: uppercase;
 }
 .heatmap-count {
@@ -1596,3 +1597,6 @@ body.view-watching .toolbar { display: none; }
 }
 .watch-tag { border-style: dashed; }
 .watching-table .ghost { white-space: nowrap; }
+/* The white gradient of the title disappears on a light page. */
+html.gog-plus-theme--light .hero h1 { background: none; color: var(--text-primary); -webkit-text-fill-color: currentColor; }
+.game-card-slug { overflow-wrap: anywhere; }

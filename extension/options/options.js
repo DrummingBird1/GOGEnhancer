@@ -678,13 +678,14 @@ function bind() {
     load();
   });
   $("findOddPoints").addEventListener("click", async () => {
-    const { priceHistory = {}, gameFacts = {} } = await window.GOGPlusStorage.get({ priceHistory: {}, gameFacts: {} });
+    const { priceHistory = {}, gameFacts = {}, syncFolderName = "" } = await window.GOGPlusStorage.get({ priceHistory: {}, gameFacts: {}, syncFolderName: "" });
     const odd = window.GOGPlusHistoryCore.oddPoints(priceHistory);
     const box = $("oddPoints");
     box.hidden = false;
     $("oddPointsNote").textContent = odd.length
       ? "These are far below the game's other prices. A deep sale can look the same, so nothing is ticked for you."
       : "No price point stands out.";
+    $("oddPointsSync").hidden = !odd.length || !syncFolderName;
     $("removeOddPoints").hidden = !odd.length;
     $("oddPointsList").replaceChildren(...odd.slice(0, 200).map((o) => {
       const li = document.createElement("li");
@@ -701,14 +702,11 @@ function bind() {
     }));
   });
   $("removeOddPoints").addEventListener("click", async () => {
-    const ticked = new Set([...document.querySelectorAll("#oddPointsList input:checked")].map((i) => /** @type {HTMLElement} */ (i).dataset.point));
-    if (!ticked.size) return;
-    const { priceHistory = {} } = await window.GOGPlusStorage.get({ priceHistory: {} });
-    for (const slug of Object.keys(priceHistory)) {
-      priceHistory[slug] = priceHistory[slug].filter((e) => !ticked.has(JSON.stringify([slug, e.d, e.p, e.c])));
-      if (!priceHistory[slug].length) delete priceHistory[slug];
-    }
-    await window.GOGPlusStorage.set({ priceHistory });
+    const points = [...document.querySelectorAll("#oddPointsList input:checked")].map((i) => JSON.parse(/** @type {HTMLElement} */ (i).dataset.point || "null"));
+    if (!points.length) return;
+    // The worker writes the history, in the same queue as the prices pages report.
+    const done = await chrome.runtime.sendMessage({ type: "remove-price-points", points });
+    if (!done?.ok) return;
     flashSaved();
     $("findOddPoints").click();
   });

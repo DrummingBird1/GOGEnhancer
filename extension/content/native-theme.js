@@ -67,6 +67,40 @@
     return alpha >= 1 ? `rgb(${c.r}, ${c.g}, ${c.b})` : `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
   }
 
+  /** WCAG contrast ratio of two opaque colours. @param {Rgba} a @param {Rgba} b */
+  function contrast(a, b) {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  /**
+   * `c`, moved toward the page's text colour only as far as it takes to read it on `bg`.
+   * @param {Rgba} c @param {Rgba} text @param {Rgba} bg @param {number} [min]
+   */
+  function readable(c, text, bg, min = 4.5) {
+    for (let t = 0; t < 1; t += 0.05) {
+      const m = mix(c, text, t);
+      if (contrast(m, bg) >= min) return m;
+    }
+    return { ...text, a: 1 };
+  }
+
+  /**
+   * The text colour at the lowest opacity, from `alpha` up, that still reads on `bg`.
+   * @param {Rgba} text @param {Rgba} bg @param {number} alpha
+   */
+  function faded(text, bg, alpha) {
+    let a = alpha;
+    while (a < 1 && contrast(mix(bg, text, a), bg) < 4.5) a += 0.05;
+    return css(text, Math.min(1, Math.round(a * 100) / 100));
+  }
+
+  // The accessory colours of the dark and the light palette in content.css.
+  const ACCESSORY = {
+    dark: { "--gp-green": "rgb(127, 255, 166)", "--gp-pink": "rgb(255, 107, 157)", "--gp-gold": "rgb(255, 211, 107)", "--gp-amber": "rgb(255, 191, 71)" },
+    light: { "--gp-green": "rgb(19, 122, 66)", "--gp-pink": "rgb(179, 35, 106)", "--gp-gold": "rgb(122, 90, 0)", "--gp-amber": "rgb(138, 90, 0)" },
+  };
+
   /**
    * @typedef {Object} SiteSample
    * @property {Rgba} bg
@@ -82,19 +116,26 @@
    */
   function deriveTokens(s) {
     const isDark = luminance(s.bg) < 0.4;
+    const surface = mix(s.bg, s.text, 0.07);
+    // The hardest background our text sits on: the panel itself on a dark site, its
+    // slightly darker boxes (--gp-well) on a light one.
+    const worst = isDark ? surface : mix(surface, { r: 0, g: 0, b: 0, a: 1 }, 0.05);
     /** @type {Record<string, string>} */
     const vars = {
       "--gp-bg": css(s.bg),
-      "--gp-surface": css(mix(s.bg, s.text, 0.07)),
+      "--gp-surface": css(surface),
       "--gp-text": css(s.text),
-      "--gp-text-dim": css(s.text, 0.65),
-      "--gp-text-muted": css(s.text, 0.4),
+      "--gp-text-dim": faded(s.text, worst, 0.65),
+      "--gp-text-muted": faded(s.text, worst, 0.4),
       "--gp-border": css(s.text, 0.12),
       "--gp-border-strong": css(s.text, 0.25),
     };
+    for (const [name, value] of Object.entries(isDark ? ACCESSORY.dark : ACCESSORY.light)) {
+      vars[name] = css(readable(/** @type {Rgba} */ (parseColor(value)), s.text, worst));
+    }
     if (s.accent) {
-      vars["--gp-magenta"] = css(s.accent);
-      vars["--gp-cyan"] = css(mix(s.accent, s.text, 0.35));
+      vars["--gp-magenta"] = css(readable(s.accent, s.text, worst, 3)); // fills and borders
+      vars["--gp-cyan"] = css(readable(mix(s.accent, s.text, 0.35), s.text, worst));
     }
     if (s.fontFamily) vars["--gp-body"] = s.fontFamily;
     return { isDark, vars };
@@ -110,6 +151,10 @@
     "--gp-border-strong",
     "--gp-magenta",
     "--gp-cyan",
+    "--gp-green",
+    "--gp-pink",
+    "--gp-gold",
+    "--gp-amber",
     "--gp-body",
   ];
 
@@ -160,11 +205,10 @@
 
   /**
    * Writes the sampled tokens onto `el` (normally <html>).
-   * @param {HTMLElement} [el]
+   * @param {HTMLElement} [el] @param {SiteSample | null} [s] a sample taken already
    * @returns {{ isDark: boolean } | null} null when the page couldn't be sampled
    */
-  function apply(el = document.documentElement) {
-    const s = sample();
+  function apply(el = document.documentElement, s = sample()) {
     if (!s) {
       clear(el);
       return null;
@@ -177,10 +221,15 @@
     return { isDark };
   }
 
+  /** Whether the page itself is light, whatever theme the user picked. @param {SiteSample | null} [s] */
+  function siteIsLight(s = sample()) {
+    return !!s && luminance(s.bg) >= 0.4;
+  }
+
   /** @param {HTMLElement} [el] */
   function clear(el = document.documentElement) {
     for (const name of TOKEN_NAMES) el.style.removeProperty(name);
   }
 
-  window.GOGPlusNativeTheme = { parseColor, luminance, saturation, mix, deriveTokens, sample, apply, clear };
+  window.GOGPlusNativeTheme = { parseColor, luminance, saturation, mix, contrast, deriveTokens, sample, siteIsLight, apply, clear };
 })();

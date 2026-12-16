@@ -107,6 +107,8 @@
     // CSS default so applying it is a no-op but kept for explicitness.
     // "auto" isn't a real CSS variant — it resolves to "light" or "neon"
     // (the dark default) from the OS preference at apply time.
+    // The page is read once, before anything is changed, so a pass costs no extra style work.
+    const site = window.GOGPlusNativeTheme.sample();
     [...document.documentElement.classList]
       .filter((c) => c.startsWith("gog-plus-theme--"))
       .forEach((c) => document.documentElement.classList.remove(c));
@@ -121,8 +123,9 @@
     // page can't be sampled it quietly behaves like the default theme.
     // Cleared first so a previous theme's inline vars never leak into the next.
     window.GOGPlusNativeTheme.clear();
+    document.documentElement.classList.toggle("gog-plus-site-light", window.GOGPlusNativeTheme.siteIsLight(site));
     if (theme === "native") {
-      const native = window.GOGPlusNativeTheme.apply();
+      const native = window.GOGPlusNativeTheme.apply(document.documentElement, site);
       document.documentElement.classList.add("gog-plus-theme--native");
       if (native && !native.isDark) document.documentElement.classList.add("gog-plus-theme--light");
     } else {
@@ -441,7 +444,7 @@
   }
 
   function checkSiteTheme() {
-    if (!state.settings.enabled || (state.settings.theme !== "native" && !state.settings.plainLook)) return;
+    if (!state.settings.enabled) return;
     const sig = siteThemeSignature();
     if (siteThemeSig && sig !== siteThemeSig) processAll();
     siteThemeSig = siteThemeSignature();

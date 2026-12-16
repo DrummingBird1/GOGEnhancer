@@ -177,6 +177,15 @@ describe("mergeSnapshots — whole-value, history, achievements", () => {
     expect(capped.data.priceHistory.a.map((x) => x.d)).toEqual(["2026-01-02", "2026-01-03"]);
   });
 
+  it("priceHistory keeps the later 'last seen' day and the list price, whichever side has them", () => {
+    const here = { d: "2026-12-01", p: 10, c: "USD", l: "2026-12-16" };
+    const there = { d: "2026-12-01", p: 10, c: "USD", l: "2026-12-04", b: 20 };
+    for (const [l, r] of [[here, there], [there, here]]) {
+      const m = Sync.mergeSnapshots(snap({ priceHistory: { a: [l] } }), snap({ priceHistory: { a: [r] } }), { now: 1 });
+      expect(m.data.priceHistory.a).toEqual([{ ...here, b: 20 }]);
+    }
+  });
+
   it("priceHistory skips malformed entries", () => {
     const m = Sync.mergeSnapshots(snap({ priceHistory: { a: [null, 5, { d: "2026-01-01", p: 1, c: "USD" }] } }), snap(), { now: 1 });
     expect(m.data.priceHistory.a).toHaveLength(1);

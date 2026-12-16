@@ -13,16 +13,16 @@ ROOT = os.path.abspath(os.path.join(HERE, ".."))
 
 TEXTS = {
     "en": {
-        "tag_small": "Live currency, price history & tags for GOG.com",
-        "tag_big": "Price history, 24 currencies and your own tags for GOG.com",
-        "chips_big": [("$", "24 currencies"), ("↗", "Price history"), ("#", "Tags & notes"), ("◎", "9 languages")],
-        "chips_small": [("$", "24 currencies"), ("↗", "Price history")],
+        "tag_small": "Know when a game on GOG.com is worth buying",
+        "tag_big": "Know when a game on GOG.com is worth buying",
+        "chips_big": [("↗", "Buy now or wait?"), ("◎", "Price targets"), ("$", "24 currencies"), ("#", "Tags")],
+        "chips_small": [("↗", "Buy now or wait?"), ("$", "24 currencies")],
     },
     "he": {
-        "tag_small": "מטבע חי, היסטוריית מחירים ותגיות ל-GOG.com",
-        "tag_big": "היסטוריית מחירים, 24 מטבעות ותגיות משלכם ל-GOG.com",
-        "chips_big": [("$", "24 מטבעות"), ("↗", "היסטוריית מחירים"), ("#", "תגיות והערות"), ("◎", "9 שפות")],
-        "chips_small": [("$", "24 מטבעות"), ("↗", "היסטוריית מחירים")],
+        "tag_small": "לדעת מתי משחק ב-GOG.com שווה קנייה",
+        "tag_big": "לדעת מתי משחק ב-GOG.com שווה קנייה",
+        "chips_big": [("↗", "לקנות או לחכות?"), ("◎", "מחירי יעד"), ("$", "24 מטבעות"), ("#", "תגיות")],
+        "chips_small": [("↗", "לקנות או לחכות?"), ("$", "24 מטבעות")],
     },
 }
 

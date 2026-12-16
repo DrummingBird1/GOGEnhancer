@@ -130,6 +130,8 @@
 
 ## 🚀 התקנה
 
+הדרך הקלה: התקנה מ-[Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm). כדי להריץ גרסה ידנית:
+
 1. הורידו את `gog-enhancer-webstore.zip` מעמוד ה-[Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) וחלצו אותו לתיקייה כלשהי (או, אם קלונתם את ה-repo, השתמשו ישירות בתיקיית `extension/`).
 2. פתחו את Chrome ועברו ל-`chrome://extensions/`.
 3. הפעילו **Developer mode** (פינה ימנית עליונה).

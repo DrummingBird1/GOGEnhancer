@@ -192,6 +192,9 @@
     const refresh = debounce(() => {
       updateWishlistFilterCounts(bar);
       applySmart();
+      // Another page of a long list, or a game removed: the bar stays, the rows do not.
+      const now = rowsSignature();
+      if (now !== reportedRows) reportWishlistCount(true);
     }, 400);
     /** @param {MutationRecord} r */
     const isOwn = (r) =>
@@ -276,7 +279,12 @@
   }
 
   let wishlistReportAttempt = 0;
-  function reportWishlistCount() {
+  let reportedRows = "";
+  /** Which games the real rows show, in any order (sorting is not news). */
+  const rowsSignature = () => Dom.wishlistRows().map((r) => Dom.readWishlistRow(r).slug).filter(Boolean).sort().join();
+
+  /** @param {boolean} [again] the rows changed under a bar that has already reported */
+  function reportWishlistCount(again = false) {
     // Angular renders wishlist cards lazily. Instead of a single fixed wait,
     // poll until two consecutive ticks see the same count — that's when the
     // list has finished rendering. Bail after ~6s to avoid spinning forever.
@@ -296,22 +304,27 @@
 
       const stable = total === lastTotal && total > 0;
       if (stable || ticks >= MAX_TICKS) {
+        const complete = total ? stable && cards.every((c) => c.real) && Dom.wishlistIsWhole() : Dom.wishlistIsEmpty();
+        reportedRows = rowsSignature();
         try {
           chrome.runtime.sendMessage({
             type: "wishlist-report",
             discountedCount: discounted,
             total,
+            // A later page of a long list says nothing about how many are on sale in all.
+            partial: again && !complete,
             // The slug list itself — background.js has no other way to know
             // which games are wishlisted (it can't scrape the Angular SPA
             // route directly; see ARCHITECTURE.md's "wishlist badge dance").
             // Enables wishlist-wide price alerts (checkWishlistWideAlerts).
-            slugs: cards.map((c) => c.slug).filter(Boolean),
+            // Only real rows: any other link to a game may be a recommendation.
+            slugs: cards.filter((c) => c.real).map((c) => c.slug).filter(Boolean),
             // Only a settled list that is wholly on the page may shrink what is remembered.
             // Prices the rows show right now, so one look at the wishlist refreshes them all.
             prices: !state.settings.priceHistoryTracking ? [] : cards
               .filter((c) => c.real && c.slug && !c.model.owned && c.model.price && c.model.currency)
               .map((c) => ({ slug: c.slug, price: c.model.price, currency: c.model.currency })),
-            complete: stable && cards.every((c) => c.real) && Dom.wishlistIsWhole(),
+            complete,
           });
         } catch (_) {
           /* no-op: background may be asleep */

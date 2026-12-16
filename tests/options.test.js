@@ -77,7 +77,7 @@ function fixtureHtml() {
         <button id="clearHistory">clear history</button>
         <button id="clearOldHistory">clear old history</button>
         <button id="findOddPoints">find</button>
-        <div id="oddPoints" hidden><p id="oddPointsNote"></p><ul id="oddPointsList"></ul><button id="removeOddPoints">remove</button></div>
+        <div id="oddPoints" hidden><p id="oddPointsNote"></p><p id="oddPointsSync" hidden></p><ul id="oddPointsList"></ul><button id="removeOddPoints">remove</button></div>
         <button id="clearTags">clear tags</button>
         <button id="clearAll">reset everything</button>
       </div>
@@ -774,6 +774,9 @@ describe("danger zone", () => {
     await new Promise((r) => setTimeout(r, 20));
     const read = async () => (await new Promise((r) => chrome.storage.local.get(["priceHistory"], r))).priceHistory;
     expect(await read()).toEqual({ hades: list, celeste: list }); // nothing ticked, nothing removed
+    // The worker's side of the message.
+    const writer = window.GOGPlusHistoryCore.createWriter(window.GOGPlusStorage);
+    vi.spyOn(chrome.runtime, "sendMessage").mockImplementation(async (m) => (m.type === "remove-price-points" ? { ok: await writer.remove(m.points) } : undefined));
     ticks[0].checked = true;
     document.getElementById("removeOddPoints").click();
     await new Promise((r) => setTimeout(r, 20));

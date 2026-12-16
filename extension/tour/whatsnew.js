@@ -25,7 +25,7 @@
     $("wnIntro").textContent = from ? `Version ${from} → ${current}. Here is what changed:` : `You now have version ${current}. Here is what changed:`;
 
     const body = $("wnBody");
-    for (const v of versions) {
+    for (const v of [...versions].reverse()) { // the newest first
       if (versions.length > 1) {
         const h = document.createElement("h2");
         h.className = "wn-version";

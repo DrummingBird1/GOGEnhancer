@@ -17,9 +17,11 @@
 
   /** @typedef {{ d: string, p: number, c: string, b?: number, l?: string }} Entry */
 
-  // Total-size safety net across ALL games, next to the per-game cap. 2 MB
-  // leaves headroom for tags, notes and the other keys in storage.local.
-  const TOTAL_BUDGET_BYTES = 4 * 1024 * 1024;
+  // Total-size safety net across ALL games, next to the per-game cap. 4 MB
+  // of the usual 10 leaves headroom for tags, notes and the other keys in storage.local;
+  // Chrome before 114 allows 5 in all, so there it is 2.
+  const QUOTA = /** @type {any} */ (globalThis).chrome?.storage?.local?.QUOTA_BYTES;
+  const TOTAL_BUDGET_BYTES = QUOTA > 0 && QUOTA < 10e6 ? Math.floor(QUOTA * 0.4) : 4 * 1024 * 1024;
 
   /** How old a price may be and still be announced as "now". */
   const ALERT_MAX_DAYS = 1;
@@ -184,16 +186,26 @@
   /**
    * A queued writer: each observation reads what the previous one wrote.
    * @param {{ get: (d: any) => Promise<any>, set: (v: any) => Promise<any> }} Storage
-   * @returns {(obs: any) => Promise<boolean>} takes one observation or a list of them (written together);
-   *   false when nothing in it was usable or the write failed
+   * @returns {((obs: any) => Promise<boolean>) & { remove: (points: any) => Promise<boolean> }} takes one observation
+   *   or a list of them (written together); false when nothing in it was usable. `remove` deletes the
+   *   `[slug, d, p, c]` points it is given, in the same queue.
    */
   function createWriter(Storage) {
     /** @type {Promise<any>} */
     let queue = Promise.resolve();
-    return (obs) => {
+    /** @param {() => Promise<boolean>} work */
+    const enqueue = (work) => {
+      const safe = queue.then(work).catch((/** @type {any} */ err) => {
+        console.error("[GOG+] price history write failed:", err);
+        return false;
+      });
+      queue = safe;
+      return safe;
+    };
+    const write = (/** @type {any} */ obs) => {
       const list = (Array.isArray(obs) ? obs.slice(0, MAX_BATCH) : [obs]).filter(isObservation);
       if (!list.length) return Promise.resolve(false);
-      const job = queue.then(async () => {
+      return enqueue(async () => {
         const { priceHistory, historyMaxEntries } = await Storage.get({ priceHistory: {}, historyMaxEntries: limits().default });
         const history = priceHistory || {};
         const opts = { today: dayOf(new Date()), max: clampMax(historyMaxEntries) };
@@ -205,13 +217,20 @@
         }
         return true;
       });
-      const safe = job.catch((/** @type {any} */ err) => {
-        console.error("[GOG+] price history write failed:", err);
-        return false;
-      });
-      queue = safe;
-      return safe;
     };
+    const remove = (/** @type {any} */ points) => {
+      const gone = new Set((Array.isArray(points) ? points : []).map((p) => JSON.stringify(p)));
+      return enqueue(async () => {
+        const { priceHistory } = await Storage.get({ priceHistory: {} });
+        for (const slug of Object.keys(priceHistory)) {
+          priceHistory[slug] = priceHistory[slug].filter((/** @type {Entry} */ e) => !gone.has(JSON.stringify([slug, e.d, e.p, e.c])));
+          if (!priceHistory[slug].length) delete priceHistory[slug];
+        }
+        await Storage.set({ priceHistory });
+        return true;
+      });
+    };
+    return Object.assign(write, { remove });
   }
 
   const api = {

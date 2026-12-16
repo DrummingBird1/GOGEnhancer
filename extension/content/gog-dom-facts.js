@@ -505,7 +505,17 @@
    * the answer is no, and nothing is forgotten.
    */
   function wishlistIsWhole() {
-    if (!wishlistRows().length || location.search || location.hash.length > 1) return false;
+    return wishlistRows().length > 0 && nothingHidden();
+  }
+
+  /** The list was drawn and has no game in it (asked only after waiting for it to load). */
+  function wishlistIsEmpty() {
+    const list = document.querySelector(".account__products");
+    return !!list && G.isSiteElement(list) && shown(list) && !wishlistRows().length && !list.querySelector('a[href*="/game/"], [class*="spinner"], [class*="loading"]') && nothingHidden();
+  }
+
+  function nothingHidden() {
+    if (location.search || location.hash.length > 1) return false;
     const pager = Array.from(document.querySelectorAll('[class*="pagination"], [class*="pagin-"], [class*="load-more"]')).some((e) => G.isSiteElement(e) && shown(e));
     const search = Array.from(document.querySelectorAll('input[type="text"], input[type="search"], input:not([type])')).some(
       (e) => G.isSiteElement(e) && /** @type {HTMLInputElement} */ (e).value.trim() !== ""
@@ -598,6 +608,7 @@
     readTile,
     wishlistRows,
     wishlistIsWhole,
+    wishlistIsEmpty,
     wishlistList,
     readWishlistRow,
     homeSaleBanner,

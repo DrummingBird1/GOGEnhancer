@@ -90,6 +90,28 @@ describe("deriveTokens", () => {
   });
 });
 
+describe("readability", () => {
+  const c = (v) => Native.parseColor(v);
+  const onto = (v, bg) => (v.a === 1 ? v : Native.mix(bg, v, v.a));
+  const pages = {
+    "gog.com's light grey": { bg: { r: 217, g: 217, b: 217, a: 1 }, text: { r: 33, g: 33, b: 33, a: 1 }, accent: { r: 206, g: 24, b: 33, a: 1 } },
+    white: { bg: { r: 255, g: 255, b: 255, a: 1 }, text: { r: 20, g: 20, b: 20, a: 1 }, accent: { r: 170, g: 30, b: 180, a: 1 } },
+    dark: { bg: { r: 20, g: 20, b: 24, a: 1 }, text: { r: 235, g: 235, b: 240, a: 1 }, accent: { r: 150, g: 40, b: 220, a: 1 } },
+  };
+  for (const [name, page] of Object.entries(pages)) {
+    it(`every text colour reads on the panel and its boxes — ${name}`, () => {
+      const { isDark, vars } = Native.deriveTokens({ ...page, fontFamily: "" });
+      const surface = c(vars["--gp-surface"]);
+      const well = isDark ? surface : Native.mix(surface, { r: 0, g: 0, b: 0, a: 1 }, 0.05);
+      for (const bg of [surface, well]) {
+        for (const token of ["text", "text-dim", "text-muted", "cyan", "green", "pink", "gold", "amber"]) {
+          expect(Native.contrast(onto(c(vars[`--gp-${token}`]), bg), bg), token).toBeGreaterThanOrEqual(4.4);
+        }
+      }
+    });
+  }
+});
+
 describe("sample / apply / clear", () => {
   function paintPage() {
     html.style.backgroundColor = "rgb(20, 20, 24)";

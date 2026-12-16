@@ -152,5 +152,13 @@
     ["Wishlist price drops", "愿望单降价"],
     ["Also when a game on your wishlist is at least 20% below its highest price you've seen.", "当愿望单中的游戏比你见过的最高价低至少 20% 时也会通知。"],
     ["Everything else is in the settings, including a bolder look for the store's pages.", "其余选项都在设置中，包括让商店页面更醒目的外观。"],
+    ["⚖️ \"Buy now or wait?\" — one answer per game, with its reasons and the prices it rests on", "⚖️ “现在买还是再等等？”——每款游戏一个答案，并附上理由和所依据的价格"],
+    ["👀 The popup now opens on the games you follow: good prices, what ends soon, alerts reached. Its switches moved to the settings", "👀 弹出窗口现在显示你关注的游戏：好价、即将结束的优惠、已达成的提醒。开关已移至设置"],
+    ["📋 A Watching tab in the dashboard: every followed game, with a target for each or one for all", "📋 面板新增关注标签页：列出所有关注的游戏，可分别设定目标价，也可统一设定"],
+    ["🔔 Alerts use only prices you saw in the last two days, speak your language, and open the game when clicked", "🔔 提醒只使用最近两天内看到的价格，使用你的语言，点击即可打开游戏"],
+    ["📈 Opening your wishlist now updates the price history of the games on it", "📈 打开愿望单时，会更新其中游戏的价格历史"],
+    ["🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded", "🛠️ 如果 gog.com 改版导致无法读取价格，你会收到提示，且不会记录错误价格"],
+    ["🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were", "🌙 新安装将采用更简洁的外观和更短的设置流程。你的外观和设置保持不变"],
+    ["🔵 After small updates you'll see a dot on the icon instead of a new tab", "🔵 小更新后，图标上会出现一个圆点，而不再打开新标签页"],
   ]);
 })();

@@ -877,3 +877,5 @@ html.gog-plus-calm *::after { animation: none !important; transition: none !impo
 
 .odd-points ul { margin: 0 0 12px; padding: 0; list-style: none; max-height: 260px; overflow-y: auto; }
 .odd-points li { padding: 4px 0; }
+/* The white gradient of the title disappears on a light page. */
+html.gog-plus-theme--light .hero-title { background: none; color: var(--text-primary); -webkit-text-fill-color: currentColor; }

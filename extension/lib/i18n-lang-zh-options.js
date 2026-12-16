@@ -350,5 +350,6 @@
     ["These are far below the game's other prices. A deep sale can look the same, so nothing is ticked for you.", "这些价格远低于该游戏的其他价格。大幅促销也可能如此，因此没有预先勾选任何项。"],
     ["No price point stands out.", "没有异常的价格记录。"],
     ["Remove the ticked points", "删除勾选的记录"],
+    ["You sync through a folder, so removed prices can come back from its file. To stop that, delete the sync file there after removing them.", "你正在通过文件夹同步，已删除的价格可能会从其中的文件恢复。若要避免，请在删除后移除该文件夹中的同步文件。"],
   ]);
 })();

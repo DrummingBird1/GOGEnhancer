@@ -22,9 +22,17 @@ describe("the Firefox build", () => {
     expect(parseFloat(ff.browser_specific_settings.gecko.strict_min_version)).toBeGreaterThanOrEqual(140);
   });
 
+  it("the packaging command archives only packages of another version", async () => {
+    const { isOldPackage } = await import("../scripts/package.mjs");
+    expect(isOldPackage("gog-enhancer-v4.5.2-chrome.zip", "5.0.0")).toBe(true);
+    expect(isOldPackage("gog-enhancer-v5.0.0-edge.zip", "5.0.0")).toBe(false);
+    expect(isOldPackage("gog-enhancer-webstore.zip", "5.0.0")).toBe(false);
+    expect(isOldPackage("notes-v4.5.2-chrome.zip", "5.0.0")).toBe(false);
+  });
+
   it("changes nothing else — the same permissions, hosts, scripts and pages", () => {
-    const { background: _b, browser_specific_settings: _s, ...rest } = ff;
-    const { background: _c, ...chromeRest } = chrome;
+    const { background: _b, browser_specific_settings: _s, ...rest } = ff; // the minimum Chrome version means nothing there
+    const { background: _c, minimum_chrome_version: _m, ...chromeRest } = chrome;
     expect(rest).toEqual(chromeRest);
     // and the source manifest was not touched
     expect(chrome.browser_specific_settings).toBeUndefined();

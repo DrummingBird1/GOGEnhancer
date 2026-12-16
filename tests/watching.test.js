@@ -58,6 +58,22 @@ describe("the Watching view", () => {
     expect($("tabWatching").getAttribute("aria-selected")).toBe("true");
   });
 
+  it("saving a target leaves the next box, and what is typed in it, alone", async () => {
+    await tick(30); // happy-dom delivers a late hashchange from the previous test; browsers send none for replaceState
+    const box = (title) => row(title).querySelector("input");
+    box("Hades").value = "12";
+    box("Hades").dispatchEvent(new Event("change"));
+    const next = box("Celeste");
+    next.focus();
+    next.value = "7";
+    await tick(50);
+    expect(next.isConnected).toBe(true); // a click already on its way still lands
+    await tick(400);
+    expect((await getLocal(["priceAlerts"])).priceAlerts.hades.threshold).toBe(12);
+    expect(document.activeElement).toBe(box("Celeste"));
+    expect(box("Celeste").value).toBe("7");
+  });
+
   it("filters by text and by reason", () => {
     $("watchSearch").value = "cel";
     $("watchSearch").dispatchEvent(new Event("input"));

@@ -69,8 +69,10 @@
    * @param {string[]} slugs the games `change` touches
    * @param {(alerts: Record<string, any>, muted: Record<string, string>) => void} change
    * @param {string} done what to say
+   * @param {number} [wait] ms before the table is drawn again: a target is saved when its box is left,
+   *   and the click or key that left it must still find the control it was meant for
    */
-  async function commit(slugs, change, done) {
+  async function commit(slugs, change, done, wait = 0) {
     const read = () => window.GOGPlusStorage.get({ priceAlerts: {}, watchMuted: {} });
     const save = async (/** @type {any} */ alerts, /** @type {any} */ muted) => {
       state.alerts = alerts;
@@ -91,7 +93,8 @@
       }
       await save(cur.priceAlerts, cur.watchMuted);
     };
-    renderTable();
+    if (wait) setTimeout(renderTable, wait);
+    else renderTable();
     say(done);
   }
 
@@ -100,11 +103,11 @@
     const v = parseFloat(raw);
     if (raw.trim() === "") {
       if (!state.alerts[row.slug]) return;
-      void commit([row.slug], (alerts) => { delete alerts[row.slug]; }, "Target removed.");
+      void commit([row.slug], (alerts) => { delete alerts[row.slug]; }, "Target removed.", 300);
     } else if (Number.isFinite(v) && v > 0) {
       if (state.alerts[row.slug]?.threshold === v) return;
       const currency = targetCurrency(row);
-      void commit([row.slug], (alerts) => { alerts[row.slug] = { threshold: v, currency, createdAt: Date.now() }; }, "Target saved.");
+      void commit([row.slug], (alerts) => { alerts[row.slug] = { threshold: v, currency, createdAt: Date.now() }; }, "Target saved.", 300);
     } else renderTable();
   }
 
@@ -123,6 +126,7 @@
   /** @param {any} row */
   function rowEl(row) {
     const tr = el("tr", row.reached ? "is-reached" : "");
+    tr.dataset.slug = row.slug;
     const game = el("th");
     game.scope = "row";
     const a = el("a", "", row.title);
@@ -151,7 +155,7 @@
     input.disabled = row.muted;
     input.addEventListener("change", () => setTarget(row, input.value));
     target.append(input, el("span", "watch-code", targetCurrency(row)));
-    if (!own && row.target?.tag) target.appendChild(el("span", "watch-sub", `by tag: ${money(row.target.threshold, row.target.currency)}`));
+    if (row.target?.tag) target.appendChild(el("span", "watch-sub", `by tag: ${money(row.target.threshold, row.target.currency)}`));
 
     const why = el("td");
     for (const s of row.sources) why.appendChild(el("span", "watch-source", SOURCE[/** @type {keyof typeof SOURCE} */ (s)]));
@@ -180,7 +184,18 @@
 
   function renderTable() {
     const rows = shownRows();
-    $("watchBody").replaceChildren(...rows.slice(0, MAX_SHOWN).map(rowEl));
+    // Drawing again must not take the keyboard, or half a number, away from whoever is in the table.
+    const body = $("watchBody");
+    const at = /** @type {any} */ (document.activeElement);
+    const slug = body.contains(at) ? at.closest("tr")?.dataset.slug : null;
+    const which = slug ? [...at.closest("tr").querySelectorAll("a, input, button")].indexOf(at) : -1;
+    body.replaceChildren(...rows.slice(0, MAX_SHOWN).map(rowEl));
+    const row = slug ? [...body.children].find((/** @type {any} */ r) => r.dataset.slug === slug) : null;
+    const again = row?.querySelectorAll("a, input, button")[which];
+    if (again) {
+      if (at.tagName === "INPUT") again.value = at.value;
+      again.focus();
+    }
     $("watchTable").hidden = !rows.length;
     $("watchCount").textContent = `${rows.length} game${rows.length === 1 ? "" : "s"}`;
     const none = $("watchNone");

@@ -213,6 +213,13 @@
     return rows;
   }
 
+  /** A line made of separate pieces, so that each one finds its translation. @param {string[]} texts */
+  function pieces(...texts) {
+    const p = line("", "");
+    p.append(...texts.map((t) => el("span", "", t)));
+    return p;
+  }
+
   const HOUR_LABELS = ["Main", "Main + Sides", "Completionist"];
 
   /**
@@ -230,7 +237,7 @@
       const per = Deals.pricePerHour(final, hours);
       if (per !== null) parts.push(`${sym}${per.toFixed(2)} (${label}, ${table[label]})`);
     }
-    return parts.length ? line("", `Per hour of play: ${parts.join(" · ")}`) : null;
+    return parts.length ? pieces("Per hour of play: ", ...parts.flatMap((t, i) => (i ? [" · ", t] : [t]))) : null;
   }
 
   /**
@@ -269,13 +276,13 @@
     if (!st.count) {
       return line("is-muted", "No sale seen yet in your tracked history — keep visiting to learn this game's rhythm.");
     }
-    let text = `On sale ${st.count}× in your tracked history${st.avgDepthPct ? `, typically −${st.avgDepthPct}%` : ""}`;
-    if (st.medianGapDays) text += `, roughly every ${st.medianGapDays} days`;
-    text += ".";
+    const text = [`On sale ${st.count}× in your tracked history${st.avgDepthPct ? `, typically −${st.avgDepthPct}%` : ""}`];
+    if (st.medianGapDays) text.push(`, roughly every ${st.medianGapDays} days`);
+    text.push(". ");
     if (st.nextExpected) {
-      text += ` Next one around ${new Date(`${st.nextExpected}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} — a rough guess from your own visits.`;
+      text.push(`Next one around ${new Date(`${st.nextExpected}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} — a rough guess from your own visits.`);
     }
-    return line("", text);
+    return pieces(...text);
   }
 
   /**
@@ -355,9 +362,9 @@
     const critics = Dom.readCriticsPct();
     if (!rating && critics == null) return null;
     const parts = [];
-    if (rating) parts.push(`${rating.score}/5 from ${rating.count.toLocaleString()} user reviews`);
+    if (rating) parts.push(`Reception: ${rating.score}/5 from ${rating.count.toLocaleString()} user reviews`);
     if (critics != null) parts.push(`${critics}% of critics recommend`);
-    return line("", `Reception: ${parts.join(" · ")}`);
+    return pieces(...parts.flatMap((t, i) => (i ? [" · ", t] : [t])));
   }
 
   /** @param {string} slug @returns {HTMLElement | null} */

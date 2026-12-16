@@ -129,6 +129,8 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 
 ## 🚀 安装
 
+最简单的方法：从 [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm) 安装。如需手动加载某个版本：
+
 1. 从 [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) 页面下载 `gog-enhancer-webstore.zip` 并解压到任意位置（如果你克隆了仓库，可直接使用 `extension/` 文件夹）。
 2. 打开 Chrome，进入 `chrome://extensions/`。
 3. 开启**开发者模式**（右上角）。

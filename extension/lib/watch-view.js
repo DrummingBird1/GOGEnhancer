@@ -54,12 +54,12 @@
     const wishlist = new Set(Array.isArray(s.wishlistSlugs) ? s.wishlistSlugs : []);
     const alerts = s.priceAlerts || {};
     const tagAlerts = s.tagAlerts || {};
-    /** @type {Map<string, string>} slug -> its first tag that has an alert */
+    /** @type {Map<string, string[]>} slug -> its tags that have an alert */
     const byTag = new Map();
     if (Object.keys(tagAlerts).length) {
       for (const [slug, list] of Object.entries(s.tags || {})) {
-        const tag = (Array.isArray(list) ? list : []).find((t) => tagAlerts[t]?.threshold > 0);
-        if (tag) byTag.set(slug, tag);
+        const alerted = (Array.isArray(list) ? list : []).filter((t) => tagAlerts[t]?.threshold > 0);
+        if (alerted.length) byTag.set(slug, alerted);
       }
     }
     /** @type {Row[]} */
@@ -71,12 +71,16 @@
       const last = history[history.length - 1] || null;
       const facts = s.gameFacts?.[slug];
       const age = last ? ageInDays(last.l || last.d, now) : null;
-      const tag = byTag.get(slug);
+      const alertedTags = byTag.get(slug) || [];
       const own = alerts[slug]?.threshold > 0 ? alerts[slug] : null;
-      const target = own
-        ? { threshold: own.threshold, currency: own.currency }
-        : tag ? { ...tagAlerts[tag], tag } : null;
-      const inTarget = last && target ? Core.convert(last.p, last.c, target.currency, s.rates) : null;
+      /** @type {Array<{ threshold: number, currency: string, tag?: string }>} */
+      const targets = [...(own ? [{ threshold: own.threshold, currency: own.currency }] : []), ...alertedTags.map((tag) => ({ ...tagAlerts[tag], tag }))];
+      // Each of them can notify on its own, so the one that is met is the one to show.
+      const met = last && targets.find((t) => {
+        const p = Core.convert(last.p, last.c, t.currency, s.rates);
+        return p !== null && p <= t.threshold;
+      });
+      const target = met || targets[0] || null;
       const pe = G.GOGPlusDeals.parsePromoDate(facts?.pe);
       const endsAt = pe && pe > now ? pe : null;
       const fresh = age !== null && age >= 0 && age <= Core.DIGEST_MAX_DAYS;
@@ -89,7 +93,7 @@
       out.push({
         slug,
         title: titleOf(slug, facts),
-        sources: /** @type {Row["sources"]} */ ([wishlist.has(slug) && "wishlist", own && "alert", tag && "tag"].filter(Boolean)),
+        sources: /** @type {Row["sources"]} */ ([wishlist.has(slug) && "wishlist", own && "alert", alertedTags.length && "tag"].filter(Boolean)),
         tags: Array.isArray(s.tags?.[slug]) ? s.tags[slug] : [],
         price: last ? last.p : null,
         currency: last ? last.c : null,
@@ -97,7 +101,7 @@
         age,
         lowest: low ? low.price : null,
         target,
-        reached: fresh && inTarget !== null && !!target && inTarget <= target.threshold,
+        reached: fresh && !!met,
         endsAt,
         level: verdict ? verdict.level : null,
         atLow: !!low && !!last && last.p <= low.price,

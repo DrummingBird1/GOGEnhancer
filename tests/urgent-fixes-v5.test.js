@@ -199,6 +199,14 @@ describe("the remembered wishlist", () => {
 
 describe("prices the wishlist page showed", () => {
   beforeEach(loadBackground);
+  it("a later page adds its games without touching the sale count", async () => {
+    await setLocal({ wishlistCache: { discountedCount: 4, total: 100 }, wishlistSlugs: ["a"] });
+    await fireMessage({ type: "wishlist-report", discountedCount: 1, total: 20, slugs: ["b"], complete: false, partial: true });
+    const s = await getLocal(["wishlistCache", "wishlistSlugs"]);
+    expect(s.wishlistCache).toEqual({ discountedCount: 4, total: 100 });
+    expect(s.wishlistSlugs).toEqual(["b", "a"]);
+  });
+
   const report = (prices) => fireMessage({ type: "wishlist-report", discountedCount: 0, total: 1, slugs: ["a"], complete: false, prices });
   const stored = async () => (await getLocal(["priceHistory"])).priceHistory || {};
   it("are all recorded, in one write, and join what is already known", async () => {
@@ -231,6 +239,18 @@ describe("knowing that the whole wishlist is on the page", () => {
     expect(whole(`<input type="text" value="witcher">`)).toBe(false);
     expect(whole(`<input type="text" value="">`)).toBe(true);
     expect(whole("", "/en/account/wishlist?page=2")).toBe(false);
+  });
+  it("a drawn list with no game in it is empty; one that is loading, filtered or unknown is not", () => {
+    const empty = (html, path = "/en/account/wishlist") => {
+      resetEnv({ path });
+      document.body.insertAdjacentHTML("afterbegin", html);
+      return window.GOGPlusGogDom.wishlistIsEmpty();
+    };
+    expect(empty(`<div class="account__products"><p>Nothing here</p></div>`)).toBe(true);
+    expect(empty("")).toBe(false);
+    expect(empty(`<div class="account__products"><i class="spinner"></i></div>`)).toBe(false);
+    expect(empty(`<div class="account__products"><a href="/en/game/a">A</a></div>`)).toBe(false);
+    expect(empty(`<div class="account__products"></div>`, "/en/account/wishlist?page=2")).toBe(false);
   });
   it("a page without rows proves nothing", () => {
     resetEnv({ path: "/en/account/wishlist" });

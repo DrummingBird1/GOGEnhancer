@@ -16,7 +16,7 @@ async function load() {
   document.body.classList.toggle("disabled", !s.enabled);
 
   window.GOG_PLUS_CURRENCIES?.fill($("targetCurrency"), { lang: s.uiLanguage || "en" });
-  $("targetCurrency").value = s.targetCurrency || "none";
+  $("targetCurrency").value = (s.currencyConverter !== false && s.targetCurrency) || "none";
 
   // The popup's own look follows the same accessibility switches as the site UI.
   document.documentElement.classList.toggle("gog-plus-calm", !!s.calmMode);

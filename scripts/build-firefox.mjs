@@ -40,6 +40,7 @@ export function firefoxManifest(chrome) {
   if (m.background?.service_worker) {
     m.background = { scripts: [m.background.service_worker], type: m.background.type || "module" };
   }
+  delete m.minimum_chrome_version;
   m.browser_specific_settings = {
     gecko: {
       id: GECKO_ID,

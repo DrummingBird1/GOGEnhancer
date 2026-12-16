@@ -474,6 +474,7 @@ async function checkPriceAlerts() {
     priceHistory = {},
     notifLog = {},
     rates = {},
+    watchMuted = {},
     ...channels
   } = await self.GOGPlusStorage.get({
     desktopNotifications: false,
@@ -481,6 +482,7 @@ async function checkPriceAlerts() {
     webhookUrl: "",
     priceAlerts: {},
     priceHistory: {},
+    watchMuted: {},
     notifLog: {},
     rates: {},
   });
@@ -490,7 +492,7 @@ async function checkPriceAlerts() {
   const t = await notifyText();
   let touched = false;
   for (const [slug, alert] of Object.entries(priceAlerts)) {
-    if (!alert || !Number.isFinite(alert.threshold)) continue;
+    if (!alert || !Number.isFinite(alert.threshold) || watchMuted[slug]) continue;
     const hist = priceHistory[slug];
     if (!hist?.length) continue;
     const latest = hist[hist.length - 1];
@@ -744,7 +746,7 @@ async function buildWeeklyDigest() {
   // as checkPriceAlerts, but a read-only snapshot: doesn't touch notifLog.
   const priceAlertHits = [];
   for (const [slug, alert] of Object.entries(priceAlerts)) {
-    if (!alert || !Number.isFinite(alert.threshold)) continue;
+    if (!alert || !Number.isFinite(alert.threshold) || watchMuted[slug]) continue;
     const hist = priceHistory[slug];
     if (!hist?.length) continue;
     const latest = hist[hist.length - 1];
@@ -1135,6 +1137,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     writePrice(msg).then((ok) => sendResponse({ ok }));
     return true;
   }
+  if (msg?.type === "remove-price-points") {
+    writePrice.remove(msg.points).then((/** @type {boolean} */ ok) => sendResponse({ ok }));
+    return true;
+  }
   if (msg?.type === "wishlist-report") {
     // Content script saw the user's wishlist and counted discounted items live.
     const count = Math.max(0, Math.min(99, msg.discountedCount | 0));
@@ -1144,8 +1150,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     }).then((prev) => {
       const prevCount = prev.wishlistCache?.discountedCount | 0;
       self.GOGPlusStorage.set({
-        wishlistCache: { discountedCount: count, total: msg.total | 0 },
-        wishlistCacheUpdatedAt: Date.now(),
+        ...(msg.partial === true ? {} : { wishlistCache: { discountedCount: count, total: msg.total | 0 }, wishlistCacheUpdatedAt: Date.now() }),
         // Powers checkWishlistWideAlerts() — background has no other way to
         // know which slugs are wishlisted (can't scrape the SPA route).
         wishlistSlugs: mergeWishlist(prev.wishlistSlugs, msg.slugs, msg.complete === true),
@@ -1153,7 +1158,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         await writePrice(Array.isArray(msg.prices) ? msg.prices : []);
         // Awaited so the notification (and anything it queues) is settled
         // before the content script is told the report was handled.
-        await maybeNotifyWishlistJump(prevCount, count);
+        if (msg.partial !== true) await maybeNotifyWishlistJump(prevCount, count);
         await refreshWishlistBadge();
         sendResponse({ ok: true });
       });

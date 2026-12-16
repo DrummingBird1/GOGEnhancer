@@ -113,6 +113,30 @@ describe("the prices the wishlist page reports", () => {
   it("are the ones its rows show", async () => {
     expect(await reported(true)).toEqual([{ slug: "a", price: 5, currency: "USD" }, { slug: "b", price: 7.5, currency: "USD" }]);
   });
+  it("name no game from a page without real rows: a link may be a recommendation", async () => {
+    go("/en/account/wishlist");
+    document.body.innerHTML = `<main><a href="/en/game/recommended">Recommended -50%</a></main>`;
+    const spy = vi.spyOn(chrome.runtime, "sendMessage").mockResolvedValue({ ok: true });
+    window.GOGPlusWishlistFeature.reportWishlistCount();
+    await vi.advanceTimersByTimeAsync(7000);
+    expect(spy.mock.calls.map((c) => c[0]).find((m) => m?.type === "wishlist-report")).toMatchObject({ slugs: [], complete: false });
+  });
+  it("are reported again when another page of the list replaces the rows", async () => {
+    go("/en/account/wishlist");
+    Object.assign(window.GOGPlusContentState.settings, { wishlistFilters: true, priceHistoryTracking: true });
+    document.body.innerHTML = wishlistPageHtml([{ slug: "a", price: "5.00" }]);
+    const spy = vi.spyOn(chrome.runtime, "sendMessage").mockResolvedValue({ ok: true });
+    const reports = () => spy.mock.calls.map((c) => c[0]).filter((m) => m?.type === "wishlist-report").map((m) => m.slugs);
+    window.GOGPlusWishlistFeature.ensureWishlistFilters();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(reports()).toEqual([["a"]]);
+    const row = document.querySelector(".product-row--wishlist");
+    const next = document.createElement("div");
+    next.innerHTML = wishlistPageHtml([{ slug: "b", price: "7.50" }]);
+    row.replaceWith(next.querySelector(".product-row--wishlist"));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(reports()).toEqual([["a"], ["b"]]);
+  });
   it("are left out when price tracking is off", async () => {
     expect(await reported(false)).toEqual([]);
   });

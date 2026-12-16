@@ -129,6 +129,8 @@ Włączany przełącznikiem „Design injection” w opcjach zaawansowanych. Gdy
 
 ## 🚀 Instalacja
 
+Najprościej: zainstaluj z [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm). Aby załadować wydanie ręcznie:
+
 1. Pobierz `gog-enhancer-webstore.zip` ze strony [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) i rozpakuj gdziekolwiek (albo, jeśli sklonowałeś repozytorium, użyj bezpośrednio folderu `extension/`).
 2. Otwórz Chrome i przejdź do `chrome://extensions/`.
 3. Włącz **Tryb dewelopera** (prawy górny róg).

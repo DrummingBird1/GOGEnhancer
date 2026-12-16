@@ -204,7 +204,15 @@ try {
       };
     });
     check("adopts the site's own background colour", t.bg === t.siteBg, `${t.bg} vs ${t.siteBg}`);
-    check("adopts the call-to-action colour as the accent", t.accent === "rgb(120, 60, 230)", t.accent);
+    // The button is rgb(120, 60, 230). The accent is that colour, moved toward the page's
+    // text colour only until borders and fills stand out (3:1) from the page.
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const [bg, accent] = [rgb(t.bg), rgb(t.accent)];
+    const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const hue = ([r, g, b]) => (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+    const ratio = (Math.max(lum(bg), lum(accent)) + 0.05) / (Math.min(lum(bg), lum(accent)) + 0.05);
+    check("adopts the call-to-action colour as the accent", Math.abs(hue(accent) - hue([120, 60, 230])) < 5 && accent.every((v, i) => Math.abs(v - [120, 60, 230][i]) <= 40), t.accent);
+    check("the accent stands out from the page (3:1)", ratio >= 3, ratio.toFixed(2));
     check("a dark site gets the dark base (no light class)", t.cls.includes("gog-plus-theme--native") && !t.cls.includes("gog-plus-theme--light"), t.cls.join());
     await shot(page, "game-native-theme");
 

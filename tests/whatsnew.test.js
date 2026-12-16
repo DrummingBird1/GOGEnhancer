@@ -8,12 +8,12 @@ const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S
 
 await import("../extension/lib/changelog.js");
 
-async function open(search) {
+async function open(search, version = "4.5.1") {
   vi.resetModules();
   document.body.innerHTML = body;
   window.history.replaceState({}, "", `/tour/whatsnew.html${search}`);
   window.close = vi.fn();
-  chrome.runtime.getManifest = () => ({ version: "4.5.1" });
+  chrome.runtime.getManifest = () => ({ version });
   await import("../extension/tour/whatsnew.js");
   document.dispatchEvent(new Event("DOMContentLoaded"));
   await vi.waitFor(() => expect(document.querySelectorAll("#wnBody li").length).toBeGreaterThan(0));
@@ -32,6 +32,13 @@ describe("the what's-new tab", () => {
     const items = [...document.querySelectorAll("#wnBody li")].map((l) => l.textContent);
     expect(items.some((t) => t.includes("24 currencies"))).toBe(true);
     expect(items.some((t) => t.includes("Frankfurter"))).toBe(true);
+  });
+
+  it("puts the newest version first", async () => {
+    await open("?from=4.0.0", "5.0.0");
+    const heads = [...document.querySelectorAll("#wnBody h2")].map((h) => h.textContent);
+    expect(heads.length).toBeGreaterThan(1);
+    expect(heads[0]).toBe("v5.0.0");
   });
 
   it("still shows the current version when it does not know the previous one", async () => {

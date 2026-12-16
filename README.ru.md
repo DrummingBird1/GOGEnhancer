@@ -129,6 +129,8 @@
 
 ## 🚀 Установка
 
+Проще всего установить из [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm). Чтобы загрузить выпуск вручную:
+
 1. Скачайте `gog-enhancer-webstore.zip` на странице [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) и распакуйте куда угодно (или, если вы клонировали репозиторий, используйте папку `extension/` напрямую).
 2. Откройте Chrome и перейдите на `chrome://extensions/`.
 3. Включите **Режим разработчика** (правый верхний угол).

@@ -76,6 +76,7 @@ html.gog-plus-theme--light {
   --gp-pink: #b3236a;
   --gp-gold: #7a5a00;
   --gp-amber: #8a5a00;
+  --gp-well: rgba(0, 0, 0, 0.05);
 }
 html.gog-plus-theme--light .gog-plus-status-btn.active { color: var(--gp-text); }
 /* AMOLED — true black surfaces (no glow from the panel on OLED screens). */
@@ -626,7 +627,7 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--gp-border);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--gp-well, rgba(0, 0, 0, 0.25));
 }
 .gog-plus-gp-title {
   font-family: var(--gp-display);
@@ -691,7 +692,7 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.30);
+  background: var(--gp-well, rgba(0, 0, 0, 0.30));
   border: 1px solid var(--gp-border);
   border-radius: 4px;
 }
@@ -717,7 +718,7 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
 .gog-plus-spark {
   margin-top: 14px;
   padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--gp-well, rgba(0, 0, 0, 0.25));
   border: 1px solid rgba(198, 79, 255, 0.18);
   border-radius: 8px;
 }
@@ -866,7 +867,7 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
 }
 .gog-plus-tag-input-row input {
   flex: 1;
-  background: rgba(0, 0, 0, 0.40);
+  background: var(--gp-well, rgba(0, 0, 0, 0.40));
   border: 1px solid var(--gp-border-strong);
   border-radius: 4px;
   padding: 8px 12px;
@@ -924,7 +925,7 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
 .gog-plus-gamepanel textarea {
   width: 100%;
   min-height: 60px;
-  background: rgba(0, 0, 0, 0.40);
+  background: var(--gp-well, rgba(0, 0, 0, 0.40));
   border: 1px solid var(--gp-border-strong);
   border-radius: 4px;
   padding: 8px 12px;
@@ -1436,7 +1437,7 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid var(--gp-border-strong);
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--gp-well, rgba(0, 0, 0, 0.2));
   font-size: 13px;
   color: var(--gp-text);
 }
@@ -1534,7 +1535,7 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
 .gog-plus-bar-field select,
 .gog-plus-catbar input[type="text"],
 .gog-plus-wlsmart select {
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--gp-well, rgba(0, 0, 0, 0.35));
   color: var(--gp-text);
   border: 1px solid var(--gp-border-strong);
   border-radius: 6px;
@@ -1916,9 +1917,34 @@ html.gog-plus-theme--light .gog-plus-catbar,
 html.gog-plus-theme--light .gog-plus-reviewbar,
 html.gog-plus-theme--light .gog-plus-wlfilters,
 html.gog-plus-theme--light .gog-plus-compare-tray,
-html.gog-plus-theme--light .gog-plus-quickadd-popover {
+html.gog-plus-theme--light .gog-plus-quickadd-popover,
+html.gog-plus-theme--light .gog-plus-tooltip,
+html.gog-plus-theme--light .gog-plus-toast,
+html.gog-plus-theme--light .gog-plus-badge-refund {
   background: var(--gp-surface);
   background-image: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* A blurred dark cover behind dark text is what made the light panel hard to read. */
+html.gog-plus-theme--light .gog-plus-gamepanel--has-hero::before { display: none; }
+html.gog-plus-theme--light .gog-plus-pricestat-value.is-low { text-shadow: none; }
+
+/* The site's own look: converted prices take the colour of the price they stand next to. */
+html.gog-plus-theme--native .gog-plus-conv-note { background: transparent; color: inherit; }
+html.gog-plus-theme--native .gog-plus-gp-pill { background: var(--gp-magenta); }
+
+/* gog.com itself is light and the chosen theme is dark: the see-through dark surfaces
+   would turn grey and the pale text on them would fade, so they close up. */
+html.gog-plus-site-light:not(.gog-plus-theme--light):not(.gog-plus-theme--native) .gog-plus-conv-note { background: rgba(10, 6, 18, 0.88); }
+html.gog-plus-site-light:not(.gog-plus-theme--light):not(.gog-plus-theme--native) .gog-plus-gamepanel,
+html.gog-plus-site-light:not(.gog-plus-theme--light):not(.gog-plus-theme--native) .gog-plus-catbar,
+html.gog-plus-site-light:not(.gog-plus-theme--light):not(.gog-plus-theme--native) .gog-plus-reviewbar,
+html.gog-plus-site-light:not(.gog-plus-theme--light):not(.gog-plus-theme--native) .gog-plus-wlfilters,
+html.gog-plus-site-light:not(.gog-plus-theme--light):not(.gog-plus-theme--native) .gog-plus-tooltip {
+  background-color: var(--gp-bg);
+}
+
+/* The light theme carries its own surface here too, whatever the site looks like. */
+html.gog-plus-theme--light:not(.gog-plus-theme--native) .gog-plus-conv-note { background: var(--gp-surface); color: var(--gp-cyan); }
+html.gog-plus-theme--light .gog-plus-quickadd-btn { background: var(--gp-surface); }

@@ -104,6 +104,16 @@
     "4.5.2": [
       "🔗 A new \"More from Solvaris\" link in the popup and on the options page",
     ],
+    "5.0.0": [
+      "⚖️ \"Buy now or wait?\" — one answer per game, with its reasons and the prices it rests on",
+      "👀 The popup now opens on the games you follow: good prices, what ends soon, alerts reached. Its switches moved to the settings",
+      "📋 A Watching tab in the dashboard: every followed game, with a target for each or one for all",
+      "🔔 Alerts use only prices you saw in the last two days, speak your language, and open the game when clicked",
+      "📈 Opening your wishlist now updates the price history of the games on it",
+      "🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded",
+      "🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were",
+      "🔵 After small updates you'll see a dot on the icon instead of a new tab",
+    ],
   };
 
   // Dotted-numeric version compare (3.9.0 < 3.10.0, unlike string sort).

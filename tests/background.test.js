@@ -362,6 +362,16 @@ describe("daily jobs — per-game price alerts", () => {
     expect(chrome.notifications.create.mock.calls[0][0]).toBe("priceAlert:hades:50");
   });
 
+  it("stays quiet about a game the user stopped watching, even if its alert came back through a sync", async () => {
+    await setSync({ desktopNotifications: true });
+    const alert = { threshold: 50, currency: "USD", createdAt: 0 };
+    const seen = [{ d: dayOffset(0), p: 45, c: "USD" }];
+    await setLocal({ priceAlerts: { hades: alert, celeste: alert }, watchMuted: { hades: dayOffset(1) }, priceHistory: { hades: seen, celeste: seen } });
+    fireAlarm("gog-plus-daily");
+    await vi.waitFor(() => expect(chrome.notifications.create).toHaveBeenCalled());
+    expect(chrome.notifications.create.mock.calls.map((c) => c[0]).filter((id) => id.includes("hades"))).toEqual([]);
+  });
+
   it("converts currencies via the rates table before comparing", async () => {
     await setSync({ desktopNotifications: true, rates: { ILS: 4 } });
     await setLocal({

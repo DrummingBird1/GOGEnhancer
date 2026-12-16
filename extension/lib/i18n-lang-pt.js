@@ -151,5 +151,13 @@
     ["Wishlist price drops", "Quedas de preço na lista de desejos"],
     ["Also when a game on your wishlist is at least 20% below its highest price you've seen.", "Também quando um jogo da sua lista de desejos está pelo menos 20% abaixo do preço mais alto que você viu."],
     ["Everything else is in the settings, including a bolder look for the store's pages.", "Todo o resto está nas configurações, incluindo um visual mais marcante para as páginas da loja."],
+    ["⚖️ \"Buy now or wait?\" — one answer per game, with its reasons and the prices it rests on", "⚖️ \"Comprar agora ou esperar?\" — uma resposta por jogo, com os motivos e os preços em que se baseia"],
+    ["👀 The popup now opens on the games you follow: good prices, what ends soon, alerts reached. Its switches moved to the settings", "👀 O popup agora abre nos jogos que você acompanha: bons preços, o que acaba em breve e alertas atingidos. Os botões foram para as configurações"],
+    ["📋 A Watching tab in the dashboard: every followed game, with a target for each or one for all", "📋 Uma aba de acompanhamento no painel: todos os jogos, com uma meta para cada um ou uma só para todos"],
+    ["🔔 Alerts use only prices you saw in the last two days, speak your language, and open the game when clicked", "🔔 Os alertas usam só preços vistos nos últimos dois dias, falam seu idioma e abrem o jogo ao clicar"],
+    ["📈 Opening your wishlist now updates the price history of the games on it", "📈 Abrir sua lista de desejos agora atualiza o histórico de preços dos jogos dela"],
+    ["🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded", "🛠️ Se o gog.com mudar e um preço não puder ser lido, você é avisado e nenhum preço errado é gravado"],
+    ["🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were", "🌙 Novas instalações começam com um visual mais calmo e uma configuração mais curta. Seu visual e suas configurações continuam como estavam"],
+    ["🔵 After small updates you'll see a dot on the icon instead of a new tab", "🔵 Depois de atualizações pequenas, aparece um ponto no ícone em vez de uma nova aba"],
   ]);
 })();

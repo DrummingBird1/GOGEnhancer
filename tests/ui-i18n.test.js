@@ -29,6 +29,27 @@ describe("GOGPlusUiI18n", () => {
     expect(document.querySelector(".gog-plus-tag-chip").textContent).toBe("Backlog"); // the user's own
   });
 
+  it("leaves gog.com's own words alone although the theme's class is on <html>", async () => {
+    document.documentElement.className = "gog-plus-theme--native gog-plus-site-light";
+    state.settings = { ...window.GOG_PLUS_DEFAULTS, uiLanguage: "he" };
+    window.GOGPlusUiI18n.init();
+    document.body.innerHTML = `<button>Price history</button><aside class="gog-plus-gamepanel"><h3>Price history</h3></aside>`;
+    await tick();
+    expect(document.querySelector("button").textContent).toBe("Price history");
+    expect(document.querySelector("h3").textContent).not.toBe("Price history");
+    document.documentElement.className = "";
+  });
+
+  it("in Hebrew the extension's boxes read right to left, the site and its price line do not", async () => {
+    state.settings = { ...window.GOG_PLUS_DEFAULTS, uiLanguage: "he" };
+    document.body.innerHTML = `<div class="price">$5<span class="gog-plus-conv-note">≈ ₪18</span></div><aside class="gog-plus-gamepanel"><h3>Deal check</h3></aside>`;
+    window.GOGPlusUiI18n.init();
+    await tick();
+    expect(document.querySelector(".gog-plus-gamepanel").getAttribute("dir")).toBe("rtl");
+    expect(document.querySelector(".gog-plus-conv-note").hasAttribute("dir")).toBe(false);
+    expect(document.body.hasAttribute("dir")).toBe(false);
+  });
+
   it("translates what the extension draws later, including text with numbers and amounts", async () => {
     state.settings = { ...window.GOG_PLUS_DEFAULTS, uiLanguage: "de" };
     window.GOGPlusUiI18n.init();

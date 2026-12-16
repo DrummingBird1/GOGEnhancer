@@ -2,7 +2,7 @@
 
 A status list for **GOG Enhancer**, an unofficial, privacy-first extension for gog.com. It shows what has shipped, what is being finished, and what is still an idea. There are no dates, and items can change or be dropped. The detailed history is in [`docs/changelog.html`](docs/changelog.html) and in the extension's in-app "What's new" panel.
 
-Last updated for **v4.5.1**.
+Last updated for **v5.0.0**.
 
 ## Shipped
 
@@ -12,10 +12,11 @@ Last updated for **v4.5.1**.
 - **4.0** — Rebuilt for gog.com's redesign behind one site adapter; library learning and pack contents; folder sync; privacy dashboard; notification pipeline; opt-in endless scrolling; calendar files; keyboard access.
 - **4.5** — Input validation on every import path, a calmer insights panel, working endless scrolling, live exchange rates in 24 currencies, nine interface languages, two new themes, quiet weekdays, copy / summary / pick helpers, a "what's new" tab after each update, and fewer permissions (`activeTab` and the CheapShark host permission were removed).
 - **4.5.1** — Options-page rate boxes, new logo and icons, translated changelog and README in all nine languages.
+- **5.0** — One "buy now or wait?" answer per game with its reasons, a popup about the games you follow, a Watching tab with price targets, wishlist prices in the price history, alerts that use only recent prices, a notice when gog.com changes, the lowest price CheapShark has recorded across stores, and a calmer first run.
 
 ## In progress
 
-- **Store submission of 4.5.x.** 4.5.0 is tagged and released on GitHub; 4.5.1 is on `main` and not yet tagged or submitted. A release needs the maintainer's go-ahead.
+- **Store submission of 5.0.0.** A release needs the maintainer's go-ahead.
 - **Hardening and cleanup follow-ups** from a post-release review of the extension. Fixed ones land in normal releases and are described in the changelog.
 - **Development tooling.** Dependency updates for test and lint tools, including a test-environment upgrade that needs some DOM tests adapted first.
 
@@ -28,11 +29,11 @@ Last updated for **v4.5.1**.
 
 ## Ideas, not started
 
+- **Scheduled price checks.** Prices are recorded when you visit gog.com. Checking them in the background would need GOG's permission first.
 - **Regional price comparison** ("cheaper in another region"). Prices can already be shown in several currencies, but there is no comparison.
 - **Bundle value.** A pack's real contents and overlap with games you own are shown, but not a total against the bundle price.
 - **Play queue** and **draggable dashboard widgets.**
 - **Rules builder** for custom tags and alerts.
-- **Lowest price ever, across stores.** The cross-store comparison and deal score exist; a true all-time low is not shown.
 
 ## Not planned
 

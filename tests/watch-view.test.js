@@ -21,6 +21,16 @@ describe("which games are watched", () => {
     expect(list.map((r) => [r.slug, r.sources])).toEqual([["hades", ["wishlist", "alert"]], ["celeste", ["wishlist"]], ["fez", ["tag"]]]);
     expect(list[2].target).toEqual({ threshold: 5, currency: "USD", tag: "soon" });
   });
+  it("shows the target that was met, whichever tag or alert it belongs to", () => {
+    const s = (over) => base({
+      tags: { a: ["strict", "loose"] }, tagAlerts: { strict: { threshold: 5, currency: "USD" }, loose: { threshold: 20, currency: "USD" } },
+      priceHistory: { a: hist(10) }, ...over,
+    });
+    for (const over of [{}, { priceAlerts: { a: { threshold: 5, currency: "USD" } } }]) {
+      const [r] = W.rows(s(over), { now: NOW });
+      expect([r.reached, r.target.tag]).toEqual([true, "loose"]);
+    }
+  });
   it("leaves out games that are owned, bought or muted; muted ones come back on request", () => {
     const s = base({ wishlistSlugs: ["a", "b", "c", "d"], ownedSlugs: { a: true }, purchaseLog: { b: { date: day(90) } }, watchMuted: { c: day(1) } });
     expect(W.rows(s, { now: NOW }).map((r) => r.slug)).toEqual(["d"]);
