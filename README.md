@@ -213,7 +213,7 @@ GOG Enhancer is free, open-source, ad-free, and collects no data. If it saves
 you money or time and you'd like to support continued development, you can
 become a supporter on any of these:
 
-- **[Ko-fi](https://ko-fi.com/idanlights)**
+- **[Ko-fi](https://ko-fi.com/solvaris1)**
 - **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 

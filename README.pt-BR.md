@@ -211,7 +211,7 @@ Originalmente feita sob medida para usuários israelenses (ILS, IVA de 18%, hebr
 
 O GOG Enhancer é gratuito, de código aberto, sem anúncios e não coleta dados. Se ele economiza seu dinheiro ou tempo e você quer apoiar o desenvolvimento, pode se tornar apoiador em qualquer uma destas plataformas:
 
-- **[Ko-fi](https://ko-fi.com/idanlights)**
+- **[Ko-fi](https://ko-fi.com/solvaris1)**
 - **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 

@@ -211,7 +211,7 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 
 GOG Enhancer 免费、开源、无广告，也不收集数据。如果它为你节省了金钱或时间，并且你想支持后续开发，可以通过以下任一平台成为支持者：
 
-- **[Ko-fi](https://ko-fi.com/idanlights)**
+- **[Ko-fi](https://ko-fi.com/solvaris1)**
 - **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 
