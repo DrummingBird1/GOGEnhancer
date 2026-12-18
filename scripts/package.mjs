@@ -114,7 +114,10 @@ function main() {
     console.log(`${sum}  ${rel}  (${Math.round(statSync(to).size / 1024)} KB)`);
     return `${sum}  ${rel}`;
   });
-  writeFileSync(join(ROOT, "dist", "SHA256SUMS.txt"), sums.join("\n") + "\n");
+  const sumsPath = join(ROOT, "dist", "SHA256SUMS.txt");
+  const text = sums.join("\n") + "\n";
+  if (existsSync(sumsPath) && readFileSync(sumsPath, "utf8") !== text) shelveFile(ROOT, version, stamp, "SHA256SUMS.txt");
+  writeFileSync(sumsPath, text);
   shelveStrays(ROOT, version, stamp);
 }
 
