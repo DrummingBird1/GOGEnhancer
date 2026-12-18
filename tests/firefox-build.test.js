@@ -97,8 +97,8 @@ describe("the Firefox build", () => {
     expect(chrome).toEqual(copy);
   });
 
-  it("ships the same files as build.ps1", () => {
-    const ps = readFileSync(resolve(__dirname, "../build.ps1"), "utf8");
+  it("ships the same files as scripts/build.ps1", () => {
+    const ps = readFileSync(resolve(__dirname, "../scripts/build.ps1"), "utf8");
     const listed = [...ps.matchAll(/^\s+"([^"]+)",?\s*$/gm)].map((m) => m[1]);
     expect([...INCLUDE].sort()).toEqual(listed.sort());
   });

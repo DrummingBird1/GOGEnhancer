@@ -8,7 +8,7 @@ coverage/
 # Upload packages only, one folder per browser (npm run package)
 dist/
 
-# The build steps' own outputs (build.ps1, scripts/build-firefox.mjs)
+# The build steps' own outputs (scripts/build.ps1, scripts/build-firefox.mjs)
 build/
 
 # Older versions' packages, banners and store pictures, archive/<version>/ (kept local, never deleted)
@@ -23,8 +23,11 @@ archive/
 AGENTS.local.md
 HANDOFF.local.md
 
-# A saved gog.com login for the logged-in e2e checks (node e2e/save-login.mjs) — a credential, never commit
-e2e/.auth/
+# Local working files (personal notes, audit sweeps, scratch pages), never shared
+.artifacts/
+
+# A saved gog.com login for the logged-in e2e checks (node tests/e2e/save-login.mjs) — a credential, never commit
+tests/e2e/.auth/
 
 # Where the visual-regression tool drops what it just rendered
-e2e/baselines/actual/
+tests/e2e/baselines/actual/

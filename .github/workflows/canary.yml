@@ -7,7 +7,7 @@ name: canary
 # comments on) a single issue labelled "canary"; when it recovers it closes it.
 #
 # It also records the site's structure and prints how it differs from
-# e2e/baseline/structure.json (informational only: a visitor's country can change
+# tests/e2e/baseline/structure.json (informational only: a visitor's country can change
 # what the site renders, so a difference there is a hint, not a verdict).
 
 on:
@@ -43,7 +43,7 @@ jobs:
         run: npx playwright-core install --with-deps chromium
 
       - name: Site structure against the recorded baseline (informational)
-        run: node e2e/structure.mjs 2>&1 | tee structure.log || true
+        run: node tests/e2e/structure.mjs 2>&1 | tee structure.log || true
 
       - name: Extension against the live site
         id: live
@@ -74,7 +74,7 @@ jobs:
             tail -60 structure.log || true
             echo '```'
             echo
-            echo "See ARCHITECTURE.md, \"When gog.com changes its markup\"."
+            echo "See documentation/ARCHITECTURE.md, \"When gog.com changes its markup\"."
           } > body.md
           existing=$(gh issue list --label canary --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then

@@ -60,7 +60,7 @@ jobs:
 
       - name: Build extension zip
         shell: pwsh
-        run: ./build.ps1
+        run: ./scripts/build.ps1
 
       - name: Build the Firefox variant (manifest differs; never run in a real Firefox — see scripts/build-firefox.mjs)
         run: node scripts/build-firefox.mjs

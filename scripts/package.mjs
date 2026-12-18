@@ -100,7 +100,7 @@ function main() {
   const { version } = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8"));
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   archiveOldPackages(ROOT, version);
-  run("pwsh", ["-NoProfile", "-File", "build.ps1"]);
+  run("pwsh", ["-NoProfile", "-File", "scripts/build.ps1"]);
   run(process.execPath, ["scripts/build-firefox.mjs"]);
   const sums = STORES.map(([store, built]) => {
     const rel = `${store}/${packageName(version, store)}`;

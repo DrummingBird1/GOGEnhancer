@@ -4,12 +4,12 @@ import { resolve, relative, join } from "node:path";
 
 // The privacy promise is only as good as the check that keeps it true. These
 // tests fail when the code, the manifest and the documents stop agreeing:
-//   • a permission or host added to manifest.json without PRIVACY.md,
+//   • a permission or host added to manifest.json without documentation/PRIVACY.md,
 //     docs/privacy.html and store-assets/STORE_LISTING.md saying so,
 //   • a network destination added to lib/net.js without the same,
 //   • a network call that bypasses lib/net.js (and so its allow-list and log),
 //   • anything that could load or run remote code.
-// ARCHITECTURE.md's "Doc consistency" rule describes the human process; this is the
+// documentation/ARCHITECTURE.md's "Doc consistency" rule describes the human process; this is the
 // part a machine can enforce.
 
 const ROOT = resolve(__dirname, "..");
@@ -32,10 +32,10 @@ const files = walk(EXT);
 const rel = (p) => relative(ROOT, p).replace(/\\/g, "/");
 const ofType = (...exts) => files.filter((f) => exts.some((e) => f.endsWith(e)));
 
-const PRIVACY = read("PRIVACY.md");
+const PRIVACY = read("documentation/PRIVACY.md");
 const PRIVACY_HTML = read("docs/privacy.html");
 const STORE = read("store-assets/STORE_LISTING.md");
-const CLAUDE = read("ARCHITECTURE.md");
+const CLAUDE = read("documentation/ARCHITECTURE.md");
 
 const hostOf = (pattern) => pattern.replace(/^https:\/\//, "").replace(/\/\*$/, "");
 
@@ -71,7 +71,7 @@ describe("permissions", () => {
 });
 
 describe("network destinations (lib/net.js allow-list)", () => {
-  it.each(NET_HOSTS)("%s is declared in the policy, its web page, the store listing and ARCHITECTURE.md or the privacy-boundary notes", (host) => {
+  it.each(NET_HOSTS)("%s is declared in the policy, its web page, the store listing and documentation/ARCHITECTURE.md or the privacy-boundary notes", (host) => {
     for (const doc of [PRIVACY, PRIVACY_HTML]) expect(doc).toContain(host);
     expect(STORE).toContain(host.replace(/^www\./, ""));
   });
@@ -154,6 +154,6 @@ describe("no remote code, no inline code", () => {
 describe("the documents agree with each other", () => {
   it("README, the Hebrew README, the policy and the store listing all mention the optional webhook permission row", () => {
     expect(read("README.md")).toContain("Optional host");
-    expect(read("README.he.md")).toContain("Host אופציונלי");
+    expect(read("documentation/readme/README.he.md")).toContain("Host אופציונלי");
   });
 });

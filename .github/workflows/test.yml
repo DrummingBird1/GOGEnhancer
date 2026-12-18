@@ -39,7 +39,7 @@ jobs:
 
       - name: Verify the extension actually builds
         shell: pwsh
-        run: ./build.ps1
+        run: ./scripts/build.ps1
 
       - name: Warn if extension/ changed without a version bump
         if: github.event_name == 'pull_request'
