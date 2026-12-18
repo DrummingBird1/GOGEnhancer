@@ -1,0 +1,80 @@
+GOG Enhancer adds prices in your currency, price history, buy-or-wait advice, personal tags and notes to GOG.com, for people who buy and collect games there. It is free, unofficial, and keeps your data on your device.
+
+💱 Prices in your currency
+• Shows GOG prices in more than 20 currencies
+• Exchange rates come from frankfurter.dev (European Central Bank data)
+• Works in every GOG site language and region
+
+📉 Price history and honest discounts
+• Saves a game's price each time you open its page or your wishlist
+• A chart shows the lowest price, the average and past sale periods
+• "Is this discount real?" compares a sale with GOG's lowest price of the last 30 days and with your own history
+• A table shows what Steam, Epic, Humble, Fanatical and GreenManGaming charge, and the lowest price ever seen there (from CheapShark, can be turned off)
+
+⚖️ Buy now or wait
+• One answer per game, with its reasons and the prices it rests on
+• A countdown to the end of an offer and the price per hour of play
+• A timer for GOG's 30-day refund window
+
+👀 Watching and alerts
+• The popup opens on the games you follow: good prices, offers ending soon, targets reached
+• A Watching tab lists every game you follow, with a target price for each or one for all
+• Optional desktop alerts, with quiet hours and one summary a day
+• Alerts can also go to a webhook address you type yourself
+
+🏷️ Tags, notes and your library
+• Private tags with colours, notes and play status (backlog, playing, finished)
+• A dashboard to search, filter, rename or merge tags, with charts and a year in review
+• "What to play tonight": a random pick from your backlog
+• Learns which games you own from the pages you open. It never logs in to your account
+• Local achievements, streaks and monthly challenges
+
+🛒 Catalog and wishlist
+• Hide or dim games you own, sort and filter on the page, and compare games side by side
+• Sort the wishlist by discount or by distance from the lowest price, with an "ending soon" filter and a live total
+• A pack's page shows what it contains and warns when it overlaps games you own
+
+🎮 Game page at a glance
+• The systems a game runs on, its features and goodies, and every language it supports
+• What the other editions cost and what they add
+• Whether it is DRM-free, or a pointer to the page's notes when part of it needs a connection
+• Links to IsThereAnyDeal, PCGamingWiki, HowLongToBeat and other sites
+
+🔄 Sync, backup and export
+• Sync between browsers through a folder you choose (Dropbox, OneDrive, Google Drive, Syncthing). No server of ours
+• Backups, optionally encrypted with a password
+• Export to CSV, Markdown, Obsidian, Notion, calendar files and images, all made on your device
+• Search your library from the address bar: type gog, press Tab, then a game name
+
+🎨 Look, languages and accessibility
+• Themes, including GOG's own look, high contrast and your own colours
+• Nine interface languages: English, Hebrew (right to left), Russian, Polish, German, French, Spanish, Simplified Chinese and Brazilian Portuguese
+• Works from the keyboard, with labels for screen readers, larger text and colour-vision palettes
+
+🔒 Privacy
+• No analytics, no ads, no tracking and no remote code
+• Your tags, notes and price history stay on your device
+• Requests go only to frankfurter.dev (exchange rates), gog.com and GOG's own APIs, and CheapShark (price comparison, can be turned off). Nothing else, unless you add your own webhook
+• No cookies, referrer or account details are sent, and Advanced Options lists every request
+• Open source under the MIT license
+
+🆕 New in 5.0.0 "Watchtower"
+• "Buy now or wait?": one answer per game, with its reasons
+• The popup opens on the games you follow, and the dashboard has a new Watching tab
+• The game page shows systems, editions, languages and DRM status at a glance
+• Prices on gog.com are read correctly in every currency and site language
+• After every update, a page shows what changed
+
+🔗 Links
+• GOG Enhancer on the Solvaris site: https://solvaris-website.pages.dev/projects/gog-enhancer/
+• Solvaris: https://solvaris-website.pages.dev/
+• Privacy policy: https://drummingbird1.github.io/GOGEnhancer/privacy.html
+• Support and bug reports: https://github.com/DrummingBird1/GOGEnhancer/issues
+• Source code: https://github.com/DrummingBird1/GOGEnhancer
+• Support the work on Ko-fi: https://ko-fi.com/solvaris1
+• Buy Me a Coffee: https://buymeacoffee.com/solvaris
+• Patreon: https://www.patreon.com/c/Solvaris
+
+Made by Solvaris. Built with the help of AI and reviewed by the developer.
+
+GOG Enhancer is an unofficial tool. It is not affiliated with, endorsed by or sponsored by GOG sp. z o.o. or CD PROJEKT S.A. The name "GOG" only names the site the extension works with.
