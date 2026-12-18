@@ -3,7 +3,7 @@
 //   npm run package      dist/gog-enhancer-v<version>-{chrome,edge,firefox}.zip and dist/SHA256SUMS.txt
 //
 // Edge gets the same files as Chrome. Packages of an earlier version are moved to
-// dist/archive, never overwritten. Run `npm run verify:full` first: this only packs.
+// archive/<version>/ in the project root, never overwritten. Run `npm run verify:full` first: this only packs.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -23,17 +23,30 @@ function run(bin, args) {
   if (r.status !== 0) throw new Error(`${bin} ${args.join(" ")} failed (exit ${r.status})`);
 }
 
-function main() {
-  const { version } = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8"));
-  // Older packages move to archive/<version>/ in the project root (git-ignored), never overwritten.
-  for (const name of readdirSync(DIST).filter((n) => isOldPackage(n, version))) {
-    const old = /^gog-enhancer-v(\d+\.\d+\.\d+)-/.exec(name)[1];
-    const archive = join(ROOT, "archive", old);
+/**
+ * Moves packages of another version from <root>/dist to <root>/archive/<version>/
+ * (git-ignored), never over an archived file. Creates dist/ when a fresh clone has none.
+ * @param {string} root @param {string} version @returns {string[]} what moved
+ */
+export function archiveOldPackages(root, version) {
+  const dist = join(root, "dist");
+  mkdirSync(dist, { recursive: true });
+  const moved = [];
+  for (const name of readdirSync(dist).filter((n) => isOldPackage(n, version))) {
+    const old = /** @type {RegExpExecArray} */ (/^gog-enhancer-v(\d+\.\d+\.\d+)-/.exec(name))[1];
+    const archive = join(root, "archive", old);
     mkdirSync(archive, { recursive: true });
     if (existsSync(join(archive, name))) throw new Error(`archive/${old}/${name} already exists: move one of the two by hand`);
-    renameSync(join(DIST, name), join(archive, name));
+    renameSync(join(dist, name), join(archive, name));
     console.log(`Archived ${name} -> archive/${old}/`);
+    moved.push(`${old}/${name}`);
   }
+  return moved;
+}
+
+function main() {
+  const { version } = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8"));
+  archiveOldPackages(ROOT, version);
   run("pwsh", ["-NoProfile", "-File", "build.ps1"]);
   run(process.execPath, ["scripts/build-firefox.mjs"]);
   const sums = [["chrome", "webstore"], ["edge", "webstore"], ["firefox", "firefox"]].map(([store, built]) => {

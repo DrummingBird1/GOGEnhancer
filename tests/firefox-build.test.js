@@ -30,6 +30,26 @@ describe("the Firefox build", () => {
     expect(isOldPackage("notes-v4.5.2-chrome.zip", "5.0.0")).toBe(false);
   });
 
+  it("archives older packages under archive/<version>/, never overwriting, and copes with no dist/", async () => {
+    const { mkdtempSync, writeFileSync, existsSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { archiveOldPackages } = await import("../scripts/package.mjs");
+    const root = mkdtempSync(join(tmpdir(), "gog-pkg-"));
+    try {
+      expect(archiveOldPackages(root, "5.0.0")).toEqual([]); // a fresh clone: no dist/ yet
+      writeFileSync(join(root, "dist", "gog-enhancer-v4.5.2-chrome.zip"), "old");
+      writeFileSync(join(root, "dist", "gog-enhancer-v5.0.0-chrome.zip"), "new");
+      expect(archiveOldPackages(root, "5.0.0")).toEqual(["4.5.2/gog-enhancer-v4.5.2-chrome.zip"]);
+      expect(existsSync(join(root, "archive", "4.5.2", "gog-enhancer-v4.5.2-chrome.zip"))).toBe(true);
+      expect(existsSync(join(root, "dist", "gog-enhancer-v5.0.0-chrome.zip"))).toBe(true);
+      writeFileSync(join(root, "dist", "gog-enhancer-v4.5.2-chrome.zip"), "again");
+      expect(() => archiveOldPackages(root, "5.0.0")).toThrow(/already exists/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("changes nothing else — the same permissions, hosts, scripts and pages", () => {
     const { background: _b, browser_specific_settings: _s, ...rest } = ff; // the minimum Chrome version means nothing there
     const { background: _c, minimum_chrome_version: _m, ...chromeRest } = chrome;
