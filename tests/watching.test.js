@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { dayOffset } from "./helpers/days.js";
+import { pageBody } from "./helpers/page-body.js";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
@@ -23,7 +23,7 @@ const getLocal = (k) => new Promise((r) => chrome.storage.local.get(k, r));
 const setLocal = (o) => new Promise((r) => chrome.storage.local.set(o, r));
 const rows = () => [...$("watchBody").children].map((r) => r.querySelector("a").textContent);
 const row = (title) => [...$("watchBody").children].find((r) => r.querySelector("a").textContent === title);
-const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(readFileSync(resolve(__dirname, "../extension/tags/tags.html"), "utf8"))[1].replace(/<script[\s\S]*?<\/script>/gi, "");
+const body = pageBody(resolve(__dirname, "../extension/tags/tags.html"));
 
 beforeEach(async () => {
   globalThis.__resetChromeStores();

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/i18n.js");
@@ -8,9 +8,7 @@ await import("../extension/lib/storage.js");
 
 // The real page, so a control that is renamed or dropped fails here.
 const fixtureHtml = () =>
-  readFileSync(resolve(__dirname, "../extension/onboarding/onboarding.html"), "utf8")
-    .match(/<body[^>]*>([\s\S]*)<\/body>/)[1]
-    .replace(/<script[\s\S]*?<\/script>/g, "");
+  pageBody(resolve(__dirname, "../extension/onboarding/onboarding.html"));
 
 async function bootOnboarding() {
   document.body.innerHTML = fixtureHtml();

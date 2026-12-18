@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/i18n.js");
@@ -139,7 +139,7 @@ describe("persist", () => {
 });
 
 describe("the popup notice", () => {
-  const html = /<body[^>]*>([\s\S]*)<\/body>/i.exec(readFileSync(resolve(__dirname, "../extension/popup/popup.html"), "utf8"))[1].replace(/<script[\s\S]*?<\/script>/gi, "");
+  const html = pageBody(resolve(__dirname, "../extension/popup/popup.html"));
 
   async function boot() {
     document.body.innerHTML = html;

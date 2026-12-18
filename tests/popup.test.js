@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { dayOffset } from "./helpers/days.js";
+import { pageBody } from "./helpers/page-body.js";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/i18n.js");
@@ -18,7 +18,7 @@ await import("../extension/lib/watch-view.js");
 
 /** The page's own markup, so the test can't drift from what ships. */
 const fixtureHtml = () =>
-  /<body[^>]*>([\s\S]*)<\/body>/i.exec(readFileSync(resolve(__dirname, "../extension/popup/popup.html"), "utf8"))[1].replace(/<script[\s\S]*?<\/script>/gi, "");
+  pageBody(resolve(__dirname, "../extension/popup/popup.html"));
 
 const $ = (id) => document.getElementById(id);
 const setLocal = (o) => new Promise((r) => chrome.storage.local.set(o, r));

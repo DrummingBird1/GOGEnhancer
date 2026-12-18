@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 await import("../extension/tags/state.js");
 
 // The dashboard's keyboard shortcuts, on the page's own markup.
 const $ = (id) => document.getElementById(id);
-const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(readFileSync(resolve(__dirname, "../extension/tags/tags.html"), "utf8"))[1].replace(/<script[\s\S]*?<\/script>/gi, "");
+const body = pageBody(resolve(__dirname, "../extension/tags/tags.html"));
 const press = (key, target = document.body, extra = {}) => {
   const e = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...extra });
   target.dispatchEvent(e);

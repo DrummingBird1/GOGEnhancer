@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 // Every other suite imports the modules it needs in an order the TEST author
 // chose. None of them would notice if manifest.json or an HTML page listed a
@@ -80,7 +81,7 @@ describe("extension pages load their scripts in a working order", () => {
       expect(files.length).toBeGreaterThan(0);
       for (const f of files) expect(() => readFileSync(f), f).not.toThrow();
       // Real DOM so scripts that wire up on load find their elements.
-      document.body.innerHTML = readFileSync(resolve(EXT, page), "utf8").match(/<body[^>]*>([\s\S]*)<\/body>/)?.[1].replace(/<script[\s\S]*?<\/script>/g, "") ?? "";
+      document.body.innerHTML = pageBody(resolve(EXT, page));
       await expect(loadInOrder(files)).resolves.toBeUndefined();
     });
   }

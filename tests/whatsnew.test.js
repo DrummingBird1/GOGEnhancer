@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 // The page opened in a new tab after every update (background.js).
-const html = readFileSync(resolve(__dirname, "../extension/tour/whatsnew.html"), "utf8");
-const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>/g, "");
+const body = pageBody(resolve(__dirname, "../extension/tour/whatsnew.html"));
 
 await import("../extension/lib/changelog.js");
 
