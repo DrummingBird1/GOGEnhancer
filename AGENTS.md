@@ -21,7 +21,7 @@ GOG Enhancer is an unofficial, privacy-first Chromium extension (Manifest V3) th
 
 ## Type
 
-- Browser extension in vanilla JavaScript and CSS, no framework and no bundler. The shippable code is entirely under `extension/` (`background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `icons/`, `manifest.json`).
+- Browser extension in vanilla JavaScript and CSS, no framework and no bundler. The shippable code is entirely under `extension/` (`_locales/`, `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`, `manifest.json`).
 - Tooling around it: Vitest with happy-dom, ESLint, `tsc --noEmit` over JSDoc-annotated modules, and Playwright-driven end-to-end checks in `e2e/` (local only: CI has no browser).
 - Other folders: `store/` (Web Store material, not shipped), `docs/` (the GitHub Pages site), `scripts/` (`verify.mjs`, `release.mjs`, `build-firefox.mjs`), `tests/`, `types/`. An experimental Firefox build is produced by `npm run build:firefox`.
 
