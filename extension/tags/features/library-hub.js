@@ -172,7 +172,9 @@
   function wrappedCard() {
     const L = window.GOGPlusLibraryTools;
     const card = el("div", "hub-card hub-card--wide");
-    card.appendChild(el("h3", "", "Your year in games"));
+    const heading = el("h3", "", "Your year in games");
+    heading.id = "hubWrappedTitle";
+    card.appendChild(heading);
     const thisYear = new Date().getFullYear();
     const years = new Set([thisYear]);
     for (const raw of Object.values(state.allPurchases)) {
@@ -181,6 +183,7 @@
     }
     const sel = /** @type {HTMLSelectElement} */ (el("select", "toolbar-select"));
     sel.id = "hubWrappedYear";
+    sel.setAttribute("aria-labelledby", "hubWrappedTitle");
     for (const y of [...years].filter(Number.isFinite).sort((a, b) => b - a)) {
       const o = /** @type {HTMLOptionElement} */ (el("option", "", String(y)));
       o.value = String(y);

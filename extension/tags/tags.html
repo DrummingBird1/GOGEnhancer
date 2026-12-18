@@ -20,10 +20,10 @@
         left to filter, or search by name.
       </p>
       <div class="toolbar" role="toolbar" aria-label="Search, filter, sort and export">
-        <input type="search" id="search" placeholder="Search… or use tag:X, status:playing, genre:rpg, lang:hebrew, owned:yes, lowest:<10, since:2026" autocomplete="off" title="Advanced filters: tag:rpg status:playing genre:rpg lang:hebrew owned:yes ends:3 lowest:<10 lowest:>5 snapshots:>3 since:2026 — combine freely with plain text" />
+        <input type="search" id="search" aria-label="Search the view on screen" placeholder="Search… or use tag:X, status:playing, genre:rpg, lang:hebrew, owned:yes, lowest:<10, since:2026" autocomplete="off" title="Advanced filters: tag:rpg status:playing genre:rpg lang:hebrew owned:yes ends:3 lowest:<10 lowest:>5 snapshots:>3 since:2026 — combine freely with plain text" />
         <button id="filterBuilderBtn" class="ghost" type="button" title="Browse available search filters" aria-haspopup="dialog" aria-expanded="false" aria-controls="filterBuilderPopover">⚙ Filters</button>
         <div id="filterBuilderPopover" class="filter-builder-popover" role="dialog" aria-label="Search filters" hidden></div>
-        <select id="sortBy" class="toolbar-select" title="Sort games by…">
+        <select id="sortBy" class="toolbar-select" title="Sort games by…" aria-label="Sort games by…">
           <option value="name">Name</option>
           <option value="lastVisit">Last visit</option>
           <option value="tagCount">Tag count</option>

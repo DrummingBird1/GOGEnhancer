@@ -338,7 +338,8 @@ html.gog-plus-disabled .gog-plus-toasts {
   font-family: inherit;
 }
 .gog-plus-quickadd-popover input:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */
+  outline-offset: 1px;
   border-color: var(--gp-cyan);
 }
 .gog-plus-quickadd-popover button {
@@ -876,7 +877,8 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   font-family: inherit;
 }
 .gog-plus-tag-input-row input:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */
+  outline-offset: 1px;
   border-color: var(--gp-cyan);
   box-shadow: 0 0 0 1px var(--gp-cyan);
 }
@@ -937,7 +939,8 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   margin-bottom: 12px;
 }
 .gog-plus-gamepanel textarea:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */
+  outline-offset: 1px;
   border-color: var(--gp-cyan);
 }
 .gog-plus-tag-dashboard-link {
@@ -1196,7 +1199,8 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   color-scheme: dark;
 }
 .gog-plus-refund-row input[type="date"]:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */
+  outline-offset: 1px;
   border-color: var(--gp-cyan);
 }
 .gog-plus-refund-row input[type="number"] {
@@ -1212,7 +1216,8 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   color-scheme: dark;
 }
 .gog-plus-refund-row input[type="number"]:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */
+  outline-offset: 1px;
   border-color: var(--gp-cyan);
 }
 .gog-plus-refund-clear {
@@ -1285,7 +1290,8 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   color-scheme: dark;
 }
 .gog-plus-alert-row input[type="number"]:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */
+  outline-offset: 1px;
   border-color: var(--gp-cyan);
 }
 .gog-plus-alert-row button {
@@ -1368,7 +1374,8 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
   flex: 1;
   background: transparent;
   border: none;
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */
+  outline-offset: 1px;
   color: var(--gp-text);
   font-family: var(--gp-body);
   font-size: 15px;

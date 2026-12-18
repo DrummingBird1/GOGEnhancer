@@ -183,7 +183,7 @@ a:hover { text-decoration: underline; }
   font-size: 13px;
 }
 .toolbar input[type="search"]:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px;
   border-color: var(--accent-cyan);
 }
 .counts {
@@ -570,7 +570,7 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
   color-scheme: dark;
 }
-.toolbar-select:focus { outline: none; border-color: var(--accent-cyan); }
+.toolbar-select:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 .game-card-slug {
   font-family: var(--mono);
   font-size: 11px;
@@ -814,7 +814,7 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
   color-scheme: dark;
 }
-.yr-year-select:focus { outline: none; border-color: var(--accent-cyan); }
+.yr-year-select:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 .yr-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -1220,10 +1220,12 @@ a:hover { text-decoration: underline; }
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
-  opacity: 0.4;
-  filter: grayscale(1);
   transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
 }
+/* A locked badge dims its icon and frame, not its words: they stay readable. */
+.achievement-badge:not(.unlocked) { border-style: dashed; }
+.achievement-badge:not(.unlocked) .achievement-icon { opacity: 0.4; filter: grayscale(1); }
+.achievement-badge:not(.unlocked) .achievement-title { color: var(--text-secondary); }
 .achievement-badge.unlocked {
   opacity: 1;
   filter: none;
@@ -1483,7 +1485,7 @@ html.gog-plus-theme--light .game-card-chip { color: var(--text-primary); }
 .achievement-badge.unlocked.tier-bronze { border-color: rgba(212, 154, 106, 0.6); }
 .achievement-badge.unlocked.tier-silver { border-color: rgba(200, 207, 220, 0.65); }
 .achievement-badge.unlocked.tier-gold { border-color: rgba(255, 209, 102, 0.8); box-shadow: 0 0 14px rgba(255, 209, 102, 0.18); }
-.achievement-badge.is-hidden { opacity: 0.3; border-style: dashed; }
+.achievement-badge.is-hidden .achievement-icon { opacity: 0.3; }
 .challenges { margin: 14px 0 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-surface); }
 .challenges-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .streak-chip { font-size: 12px; color: var(--text-secondary); }

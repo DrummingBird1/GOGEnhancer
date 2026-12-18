@@ -10,7 +10,7 @@
 
   const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
   const tx = (/** @type {string} */ s) => window.GOGPlusPageI18n?.tx(s) ?? s;
-  const MAX_PER_VERSION = 14;
+  const MAX_PER_VERSION = 16; // every line of the longest release so far (5.0.0 has 15)
 
   async function init() {
     const s = await window.GOGPlusStorage.get({ uiLanguage: "en" });

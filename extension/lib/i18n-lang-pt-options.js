@@ -351,5 +351,7 @@
     ["No price point stands out.", "Nenhum preço fora do comum."],
     ["Remove the ticked points", "Remover os marcados"],
     ["You sync through a folder, so removed prices can come back from its file. To stop that, delete the sync file there after removing them.", "Você sincroniza por uma pasta, então preços removidos podem voltar do arquivo dela. Para evitar isso, apague depois o arquivo de sincronização."],
+    ["Currency", "Moeda"],
+    ["Target price", "Preço-alvo"],
   ]);
 })();

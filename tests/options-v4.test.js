@@ -53,6 +53,21 @@ describe("building the page", () => {
   });
 });
 
+describe("every control it builds has a name a screen reader can read", () => {
+  it("from its label, its row's title or its own aria-label", async () => {
+    await boot();
+    const unnamed = [];
+    for (const f of document.querySelectorAll("main input, main select, main textarea")) {
+      if (f.type === "hidden" || f.closest("label") || f.getAttribute("aria-label")) continue;
+      const by = f.getAttribute("aria-labelledby");
+      if (by && by.split(" ").every((id) => $(id)?.textContent.trim())) continue;
+      if (f.id && document.querySelector(`label[for="${f.id}"]`)) continue;
+      unnamed.push(f.id || f.outerHTML.slice(0, 60));
+    }
+    expect(unnamed).toEqual([]);
+  });
+});
+
 describe("the switches that used to be in the popup", () => {
   it("are all here, show the stored value and save", async () => {
     await boot({ rtlLayout: true, customTags: false });

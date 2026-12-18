@@ -50,15 +50,33 @@
     const input = /** @type {HTMLInputElement} */ (el("input"));
     input.type = "checkbox";
     input.id = id;
-    label.append(input, textBlock(title, sub));
+    const text = textBlock(title, sub);
+    /** @type {HTMLElement} */ (text.firstElementChild).id = `${id}-title`;
+    label.append(input, text);
     return label;
   }
 
-  /** @param {string} title @param {string} sub @param {...HTMLElement} controls */
+  let rowCount = 0;
+  /**
+   * A setting with its own controls. The row's title names its fields and the
+   * line under it describes them, for screen readers too.
+   * @param {string} title @param {string} sub @param {...HTMLElement} controls
+   */
   function row(title, sub, ...controls) {
     const r = el("div", "dev-row");
     const text = el("div", "dev-toggle-text");
-    text.append(el("span", "dev-toggle-title", title), el("span", "dev-toggle-sub", sub));
+    const titleEl = el("span", "dev-toggle-title", title);
+    const subEl = el("span", "dev-toggle-sub", sub);
+    titleEl.id = `dev-row-title-${++rowCount}`;
+    subEl.id = `dev-row-sub-${rowCount}`;
+    text.append(titleEl, subEl);
+    for (const c of controls) {
+      for (const f of [c, ...c.querySelectorAll("input, select, textarea")]) {
+        if (!f.matches("input, select, textarea") || f.closest("label") || f.hasAttribute("aria-label") || f.hasAttribute("aria-labelledby")) continue;
+        f.setAttribute("aria-labelledby", titleEl.id);
+        f.setAttribute("aria-describedby", subEl.id);
+      }
+    }
     const box = el("div", "dev-num-suffixed");
     box.append(...controls);
     r.append(text, box);
@@ -211,8 +229,11 @@
     const tag = input("tagAlertTag", { type: "text", placeholder: "tag name", list: "tagAlertTagOptions", maxlength: "40" });
     const list = el("datalist");
     list.id = "tagAlertTagOptions";
+    tag.setAttribute("aria-label", "tag name");
     const amount = input("tagAlertAmount", { type: "number", min: "0", step: "0.01", placeholder: "10.00" });
+    amount.setAttribute("aria-label", "Target price");
     const cur = select("tagAlertCurrency", window.GOG_PLUS_CURRENCIES.TABLE.map((c) => [c.code, c.code]));
+    cur.setAttribute("aria-label", "Currency");
     const btn = /** @type {HTMLButtonElement} */ (el("button", "ghost", "Add tag alert"));
     btn.type = "button";
     btn.id = "tagAlertAdd";
@@ -235,6 +256,7 @@
     const url = input("webhookUrl", { type: "url", placeholder: "https://discord.com/api/webhooks/…", autocomplete: "off", spellcheck: "false" });
     url.classList.remove("dev-num");
     url.classList.add("webhook-url");
+    url.setAttribute("aria-labelledby", "webhookEnabled-title");
     const save = /** @type {HTMLButtonElement} */ (el("button", "primary", "Save & allow access"));
     save.type = "button";
     save.id = "webhookSave";
@@ -258,7 +280,10 @@
     btn.id = "settingsProfileApply";
     const hint = el("span", "card-sub");
     hint.id = "settingsProfileHint";
-    box.append(el("span", "dev-toggle-title", "Settings profile"), sel, btn, hint);
+    const title = el("span", "dev-toggle-title", "Settings profile");
+    title.id = "settingsProfileTitle";
+    sel.setAttribute("aria-labelledby", "settingsProfileTitle");
+    box.append(title, sel, btn, hint);
     return box;
   }
 
