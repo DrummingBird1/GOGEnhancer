@@ -162,19 +162,27 @@
     return cached;
   }
 
-  // Currencies where comma is conventionally the decimal mark.
-  // We disambiguate per-number by looking at the digits after the separator;
-  // 2 digits → decimal, 3 digits → thousands.
+  // Currencies without minor units.
   const WHOLE_UNIT = new Set(["IDR", "JPY", "KRW", "HUF"]);
-  const COMMA_DECIMAL_LOCALES = new Set(["EUR", "PLN", "RUB", "CZK", "SEK", "NOK", "DKK", "HUF", "RON", "TRY", "BRL"]);
 
   function normalizeNumber(raw, currency) {
-    // raw is a token like "1,234.56" / "1.234,56" / "19,99" / "1234"
-    const commaDecimal = COMMA_DECIMAL_LOCALES.has(currency);
+    // raw is a token like "1,234.56" / "1.234,56" / "19,99" / "1234".
+    // The decimal mark follows the SITE LANGUAGE, not the currency: on
+    // gog.com/de a shekel or dollar price reads "55,80", on /en a euro price
+    // can read "1,299.00" (checked live, 2026-12-18). So with one kind of
+    // separator, the digits decide: a price never has three decimals, so a
+    // last group of three is thousands, of one or two is the decimals.
     const hasDot = raw.includes(".");
     const hasComma = raw.includes(",");
     // Currencies without minor units write "Rp 142.000" / "¥1.500": the dot groups thousands.
     if (WHOLE_UNIT.has(currency) && /^\d{1,3}(\.\d{3})+$/.test(raw)) return parseFloat(raw.replace(/\./g, ""));
+    if (hasDot !== hasComma) {
+      const sep = hasDot ? "." : ",";
+      const groups = raw.split(sep);
+      const tail = groups[groups.length - 1];
+      if (groups.length > 2 || tail.length === 3) return parseFloat(groups.join(""));
+      return parseFloat(groups.join("."));
+    }
 
     if (hasDot && hasComma) {
       // Both present — the LAST one is the decimal separator.
@@ -184,21 +192,6 @@
         return parseFloat(raw.replace(/,/g, ""));
       }
       return parseFloat(raw.replace(/\./g, "").replace(",", "."));
-    }
-    if (hasComma && !hasDot) {
-      // Ambiguous: 2 digits after → decimal; 3 digits → thousands group.
-      const parts = raw.split(",");
-      const tail = parts[parts.length - 1];
-      if (commaDecimal && tail.length === 2) {
-        return parseFloat(raw.replace(",", "."));
-      }
-      if (!commaDecimal && tail.length === 3) {
-        return parseFloat(raw.replace(/,/g, ""));
-      }
-      // Fall back to locale default
-      return commaDecimal
-        ? parseFloat(raw.replace(/,/g, "."))
-        : parseFloat(raw.replace(/,/g, ""));
     }
     return parseFloat(raw);
   }

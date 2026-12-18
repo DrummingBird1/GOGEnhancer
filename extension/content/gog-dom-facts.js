@@ -50,11 +50,22 @@
     const Cur = window.GOGPlusCurrency;
     const withSymbol = Cur?.parsePrice(s, code && Cur.CODE_TO_SYMBOL[code] ? code : null);
     if (withSymbol != null) return withSymbol;
-    const m = s.match(/\d[\d.,]*/);
+    // A bare number (no symbol), in any of the site's formats: "1,299.00",
+    // "1 299,00" (spaces or NBSP group thousands), "1.299,00", "26 069", "4'499".
+    const m = s.match(/\d(?:[\d.,'\s  ]*\d)?/);
     if (!m) return null;
-    let raw = m[0];
-    if (raw.includes(",") && !raw.includes(".") && /,\d{1,2}$/.test(raw)) raw = raw.replace(",", ".");
-    else raw = raw.replace(/,/g, "");
+    let raw = m[0].replace(/['\s  ]/g, "");
+    const lastDot = raw.lastIndexOf(".");
+    const lastComma = raw.lastIndexOf(",");
+    if (lastDot >= 0 && lastComma >= 0) {
+      // Both: the later one is the decimal mark.
+      raw = lastComma > lastDot ? raw.replace(/\./g, "").replace(",", ".") : raw.replace(/,/g, "");
+    } else if (lastComma >= 0) {
+      raw = /^\d+,\d{1,2}$/.test(raw) ? raw.replace(",", ".") : raw.replace(/,/g, "");
+    } else if (lastDot >= 0) {
+      // "1.299" or "1.299.000" group thousands; "12.99" is a decimal.
+      if (!/^\d+\.\d{1,2}$/.test(raw)) raw = raw.replace(/\./g, "");
+    }
     const v = parseFloat(raw);
     return Number.isFinite(v) ? v : null;
   }
@@ -423,8 +434,28 @@
     const tag = [...document.querySelectorAll("a.details__link--tag")].some((a) => G.isSiteElement(a) && /\/online-only\/?$/i.test(a.getAttribute("href") || ""));
     if (tag) out.push("online-only");
     const notes = [...document.querySelectorAll(".system-requrements__additional-requirements")].filter((e) => G.isSiteElement(e)).map(text).join(" ");
-    if (/\b(online|internet connection|third[- ]party account|account is required|requires an? (\w+ )?account|GOG GALAXY is required|launcher)\b/i.test(notes)) out.push("online-parts");
+    if (notesSayOnline(notes)) out.push("online-parts");
     return out;
+  }
+
+  // The notes are translated with the site (checked live on /de, /fr, /pl,
+  // /ru and /zh, 2026-12-18); "GOG GALAXY" stays as it is in every language.
+  const ONLINE_NOTE = new RegExp(
+    [
+      "GOG\\s*GALAXY", "launcher", "third[- ]party account", "account is required", "requires an? (?:\\p{L}+ )?account",
+      "online", "internet", "en ligne", "en línea", "sieci", "sieciow", "онлайн", "интернет", "сетев", "在线", "联网", "線上", "網路",
+    ].map((w) => (/^\p{Script=Han}/u.test(w) ? w : `(?<![\\p{L}])${w}`)).join("|"),
+    "iu"
+  );
+  // A sentence that says something is NOT needed ("LAN does not require GOG
+  // GALAXY", "Il n'est pas nécessaire d'utiliser GOG GALAXY") is no caveat.
+  const NOT_NEEDED = /\b(?:not|no|without)\b[^.]*\b(?:requir|need)|doesn['’]t (?:requir|need)|n['’]est pas (?:nécessaire|obligatoire|requis)|nicht (?:erforderlich|benötigt|notwendig|nötig)|ohne |no es necesari|no se requiere|nie jest (?:wymagan|potrzebn)|не (?:требуется|нужен|нужно|обязател)|无需|不需要|無需|不需/iu;
+
+  /** @param {string} notes @returns {boolean} */
+  function notesSayOnline(notes) {
+    return String(notes)
+      .split(/(?<=[.!?。！？])\s*/u)
+      .some((s) => ONLINE_NOTE.test(s) && !NOT_NEEDED.test(s));
   }
 
   function readGameFacts() {
@@ -694,6 +725,7 @@
     readGoodies,
     readEditions,
     readOfflineCaveats,
+    notesSayOnline,
     bundleSlugs,
     readBundleItems,
     readReviews,

@@ -176,7 +176,11 @@
         const usual = sorted[Math.floor(sorted.length / 2)];
         entries.forEach((e, i) => {
           const around = [entries[i - 1], entries[i + 1]].filter(Boolean);
-          if (e.p < usual * 0.15 && around.every((n) => n.p > e.p * 3)) out.push({ slug, d: e.d, p: e.p, c: e.c, usual });
+          // Far below the usual price, or far above it: a price read 100 times too
+          // high (a decimal comma taken for a thousands mark, before 5.0) is one.
+          const low = e.p < usual * 0.15 && around.every((n) => n.p > e.p * 3);
+          const high = e.p > usual * 20 && around.every((n) => n.p * 3 < e.p);
+          if (low || high) out.push({ slug, d: e.d, p: e.p, c: e.c, usual });
         });
       }
     }
@@ -230,7 +234,21 @@
         return true;
       });
     };
-    return Object.assign(write, { remove });
+    // Forget whole games ("all" = everything), in the same queue as the writes,
+    // so a batch being written cannot bring a cleared history back.
+    const forget = (/** @type {string[] | "all"} */ slugs) =>
+      enqueue(async () => {
+        if (slugs === "all") {
+          await Storage.set({ priceHistory: {} });
+          return true;
+        }
+        if (!Array.isArray(slugs)) return false;
+        const { priceHistory } = await Storage.get({ priceHistory: {} });
+        for (const slug of slugs) if (typeof slug === "string") delete priceHistory[slug];
+        await Storage.set({ priceHistory });
+        return true;
+      });
+    return Object.assign(write, { remove, forget });
   }
 
   /** Longest a price may stay down and still be a sale; past it, it is the game's new price. */

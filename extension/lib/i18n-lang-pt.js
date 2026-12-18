@@ -172,5 +172,6 @@
     ["🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import", "🧮 Acompanhados: totais agora e no menor preço, ordem pela melhor oferta, metas em porcentagem e um arquivo da lista para exportar ou importar"],
     ["🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, what other editions cost and add, and that it is DRM-free, or points to the page's notes when part of it needs a connection", "🖥️ “Num relance” mostra em quais sistemas o jogo roda e se o seu está entre eles, seus recursos e brindes, quanto custam e o que adicionam as outras edições, e que ele é sem DRM — ou aponta as notas da página quando parte dele precisa de conexão"],
     ["⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them", "⌨️ Teclas do painel: / pesquisa, 1 e 2 trocam a visualização, c densidade, ? mostra a lista"],
+    ["💱 Prices on gog.com in German, French, Polish or Russian are read right in every currency (a dollar or shekel price was read 100 times too high)", "💱 Os preços no gog.com em alemão, francês, polonês ou russo são lidos corretamente em qualquer moeda (um preço em dólares ou shekels era lido 100 vezes mais alto)"],
   ]);
 })();

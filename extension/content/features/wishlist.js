@@ -267,11 +267,19 @@
       btn.className =
         "gog-plus-wlfilter gog-plus-wlfilter--genre" +
         (activeFilter === id ? " active" : "");
-      btn.innerHTML = `
-        <span class="gog-plus-wlfilter-icon" aria-hidden="true">${GENRE_ICONS[genre] || "·"}</span>
-        <span class="gog-plus-wlfilter-label">${genre[0].toUpperCase() + genre.slice(1)}</span>
-        <span class="gog-plus-wlfilter-count">${n}</span>
-      `;
+      // Built as nodes: the genre comes from storage, which a restored
+      // backup or a sync file can fill.
+      for (const [cls, text, hidden] of [
+        ["gog-plus-wlfilter-icon", GENRE_ICONS[genre] || "·", true],
+        ["gog-plus-wlfilter-label", genre[0].toUpperCase() + genre.slice(1), false],
+        ["gog-plus-wlfilter-count", String(n), false],
+      ]) {
+        const span = document.createElement("span");
+        span.className = cls;
+        if (hidden) span.setAttribute("aria-hidden", "true");
+        span.textContent = text;
+        btn.appendChild(span);
+      }
       genreHost.appendChild(btn);
       // Restore focus / aria state if user was on this button
       if (existing[id] === document.activeElement) btn.focus();

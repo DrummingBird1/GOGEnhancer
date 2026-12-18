@@ -425,6 +425,39 @@
    * what it adds (the items it includes that this edition does not).
    * @returns {HTMLElement | null}
    */
+  /**
+   * A comparison key for an edition item, so the same item named a little
+   * differently in two editions ("Digital Artbook" / "artbook", "Original
+   * Soundtrack" / "OST", "Map (PDF)" / "map") is not shown as added.
+   * Only wording is folded; "Game" and "Game: Expansion" stay different.
+   * @param {string} s
+   */
+  function itemKey(s) {
+    let k = String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+    k = k.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ");
+    const words = k.split(" ").filter((w) => w && !["the", "a", "an", "digital", "original", "official", "hd", "bonus"].includes(w));
+    const out = words.map((w) => (w === "ost" ? "soundtrack" : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w));
+    return out.join(" ") || String(s).toLowerCase().trim();
+  }
+
+  /**
+   * What `other` includes that `here` does not, each named once (GOG repeats
+   * an item once per language: "lorebooks, …, lorebooks").
+   * @param {string[]} here @param {string[]} other @returns {string[]}
+   */
+  function editionAdds(here, other) {
+    const have = new Set(here.map(itemKey));
+    const seen = new Set();
+    const adds = [];
+    for (const item of other) {
+      const k = itemKey(item);
+      if (have.has(k) || seen.has(k)) continue;
+      seen.add(k);
+      adds.push(item);
+    }
+    return adds;
+  }
+
   function editionsRow() {
     const list = Dom.readEditions();
     const here = list.find((e) => e.selected);
@@ -441,8 +474,7 @@
         const amount = formatPrice(Math.abs(diff), currency);
         t = diff > 0 ? `${e.name}: ${amount} more than this edition` : diff < 0 ? `${e.name}: ${amount} less than this edition` : `${e.name}: the same price as this edition`;
       }
-      // GOG repeats an item once per language ("lorebooks, …, lorebooks"): name it once.
-      const adds = [...new Set(e.includes.filter((i) => !here.includes.includes(i)))];
+      const adds = editionAdds(here.includes, e.includes);
       const li = el("li");
       li.appendChild(el("span", "", t));
       if (adds.length) li.append(" · ", el("span", "", `adds ${adds.slice(0, 4).join(", ")}${adds.length > 4 ? "…" : ""}`));
@@ -668,6 +700,6 @@
     renderFactsSection,
     renderLibrarySection,
     renderLinksSection,
-    _internals: { stopTimers, timerRow, realDiscountRows, pricePerHourRow, currencyTable, forecastRow, languageRow, ratingRow, changesRow },
+    _internals: { stopTimers, timerRow, realDiscountRows, pricePerHourRow, currencyTable, forecastRow, languageRow, ratingRow, changesRow, editionAdds },
   };
 })();

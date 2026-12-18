@@ -153,7 +153,9 @@
         // regex fallback (matchGenrePattern), which only recognizes titles
         // hand-listed in GENRE_PATTERNS.
         const genre = (state.settings.gameGenres && state.settings.gameGenres[slug]) || matchGenrePattern(slug);
-        if (genre) {
+        // Stored data from an older import can hold any string; a space in
+        // it would make classList.add throw and drop the whole badge strip.
+        if (genre && /^[a-z][a-z0-9-]*$/.test(genre)) {
           ensureFx(host);
           host.classList.add(`gog-plus-cover--genre-${genre}`);
         }

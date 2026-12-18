@@ -277,6 +277,19 @@ describe("At a glance", () => {
     expect(X().renderFactsSection(SLUG)?.querySelector(".gog-plus-editions")).toBeFalsy();
   });
 
+  it("does not list an item as added when the other edition only words it differently", () => {
+    const adds = X()._internals.editionAdds;
+    expect(
+      adds(
+        ["Cyberpunk 2077", "Original Soundtrack (MP3)", "Digital Artbook", "Wallpapers"],
+        ["Cyberpunk 2077", "OST", "artbook", "wallpaper", "Cyberpunk 2077: Phantom Liberty", "Making-of Video", "making of video"]
+      )
+    ).toEqual(["Cyberpunk 2077: Phantom Liberty", "Making-of Video"]);
+    // A real difference stays: an expansion is not its base game.
+    expect(adds(["The Witcher 3"], ["The Witcher 3", "The Witcher 3: Blood and Wine"])).toEqual(["The Witcher 3: Blood and Wine"]);
+    expect(adds([], [])).toEqual([]);
+  });
+
   it("is hidden when both features are off or there is nothing to say", () => {
     state.settings.languageMeter = false;
     state.settings.changesSinceVisit = false;

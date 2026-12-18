@@ -749,7 +749,27 @@ describe("full JSON import", () => {
 });
 
 describe("danger zone", () => {
+  // The worker's side of the clear messages: the same history queue as the writes.
+  const routeForget = () => {
+    const writer = window.GOGPlusHistoryCore.createWriter(window.GOGPlusStorage);
+    vi.spyOn(chrome.runtime, "sendMessage").mockImplementation(async (m) => (m.type === "forget-price-history" ? { ok: await writer.forget(m.slugs) } : undefined));
+    return writer;
+  };
+
+  it("a clear waits for a write already under way, so the old history does not come back", async () => {
+    await new Promise((r) => chrome.storage.local.set({ priceHistory: { hades: [{ d: "2026-01-01", p: 9, c: "USD" }] } }, r));
+    const writer = routeForget();
+    const writing = writer({ slug: "celeste", p: 5, c: "USD" });
+    await bootOptions();
+    document.getElementById("clearHistory").click();
+    await writing;
+    await new Promise((r) => setTimeout(r, 20));
+    const s = await new Promise((r) => chrome.storage.local.get(["priceHistory"], r));
+    expect(s.priceHistory).toEqual({});
+  });
+
   it("clearHistory wipes priceHistory after confirmation", async () => {
+    routeForget();
     await new Promise((r) =>
       chrome.storage.local.set({ priceHistory: { hades: [{ d: "x", p: 1, c: "USD" }] } }, r)
     );
@@ -784,6 +804,7 @@ describe("danger zone", () => {
   });
 
   it("clearOldHistory removes only games not seen for a year", async () => {
+    routeForget();
     const recent = new Date().toISOString().slice(0, 10);
     await new Promise((r) =>
       chrome.storage.local.set(

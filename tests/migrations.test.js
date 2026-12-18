@@ -178,3 +178,31 @@ describe("GOGPlusMigrations.run — v2→v3 (purchaseLog: string → {date, pric
     expect(sync.settingsVersion).toBe(CURRENT_VERSION);
   });
 });
+
+describe("GOGPlusMigrations.run — 5.0: one-language records are re-read once, per device", () => {
+  const facts = () => ({ one: { langs: { en: { audio: true } } }, two: { langs: { en: { audio: true }, de: { text: true } } } });
+  const localGet = () => new Promise((r) => chrome.storage.local.get(null, r));
+
+  it("drops one-language records even when another device already raised the synced version", async () => {
+    await new Promise((r) => chrome.storage.sync.set({ settingsVersion: CURRENT_VERSION }, r));
+    await new Promise((r) => chrome.storage.local.set({ gameFacts: facts() }, r));
+    await window.GOGPlusMigrations.run();
+    const { gameFacts, langsRereadV5 } = await localGet();
+    expect(gameFacts.one.langs).toBeUndefined();
+    expect(Object.keys(gameFacts.two.langs)).toEqual(["en", "de"]);
+    expect(langsRereadV5).toBe(true);
+  });
+
+  it("never runs twice, even if a device on 4.5.x lowers the synced version again", async () => {
+    await new Promise((r) => chrome.storage.sync.set({ settingsVersion: 3 }, r));
+    await new Promise((r) => chrome.storage.local.set({ gameFacts: {} }, r));
+    await window.GOGPlusMigrations.run();
+    // 5.0 then reads a game that really has one language…
+    await new Promise((r) => chrome.storage.local.set({ gameFacts: facts() }, r));
+    // …and an old device writes version 3 to sync, then the browser updates.
+    await new Promise((r) => chrome.storage.sync.set({ settingsVersion: 3 }, r));
+    await window.GOGPlusMigrations.run();
+    const { gameFacts } = await localGet();
+    expect(gameFacts.one.langs).toEqual({ en: { audio: true } });
+  });
+});

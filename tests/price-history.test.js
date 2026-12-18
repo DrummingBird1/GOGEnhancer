@@ -217,3 +217,15 @@ describe("list price (b)", () => {
     expect((await get()).a[0].b).toBe(12); // a later visit refreshes it
   });
 });
+
+describe("price points that don't fit", () => {
+  const H = () => window.GOGPlusHistoryCore;
+  const e = (d, p) => ({ d: `2026-01-0${d}`, p, c: "ILS" });
+  it("lists a point far below the usual price, and one read 100 times too high", () => {
+    const odd = H().oddPoints({ low: [e(1, 60), e(2, 2), e(3, 60)], high: [e(1, 55.8), e(2, 5580), e(3, 55.8)] });
+    expect(odd.map((o) => [o.slug, o.p])).toEqual([["low", 2], ["high", 5580]]);
+  });
+  it("leaves a normal sale and a normal price rise alone", () => {
+    expect(H().oddPoints({ sale: [e(1, 60), e(2, 15), e(3, 60)], rise: [e(1, 20), e(2, 40), e(3, 40)] })).toEqual([]);
+  });
+});

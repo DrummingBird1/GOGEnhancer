@@ -58,6 +58,32 @@ describe("validate: sanitizeStorage", () => {
     expect(skipped.sort()).toEqual(["madeUpKey", "vatPercent"]);
   });
 
+  it("keeps a history entry's last-seen day and list price only when they are valid", () => {
+    const { clean } = V.sanitizeStorage(
+      {
+        priceHistory: {
+          g: [
+            { d: "2026-01-02", p: 9.99, c: "USD", l: "2026-01-05", b: 19.99, extra: "<b>" },
+            { d: "2026-01-06", p: 8, c: "USD", l: 20260107, b: "lots" },
+          ],
+        },
+      },
+      D
+    );
+    expect(clean.priceHistory.g).toEqual([
+      { d: "2026-01-02", p: 9.99, c: "USD", l: "2026-01-05", b: 19.99 },
+      { d: "2026-01-06", p: 8, c: "USD" },
+    ]);
+  });
+
+  it("keeps only bucket-shaped genres (they become a CSS class and button text)", () => {
+    const { clean } = V.sanitizeStorage(
+      { gameGenres: { a_game: "rpg", b_game: "<img src=x onerror=alert(1)>", c_game: "two words", d_game: 7 } },
+      D
+    );
+    expect(clean.gameGenres).toEqual({ a_game: "rpg" });
+  });
+
   it("rebuilds history, colours, purchases and alerts, dropping markup in dates, currencies and colours", () => {
     const { clean } = V.sanitizeStorage(
       {

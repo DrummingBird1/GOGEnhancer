@@ -84,7 +84,9 @@
     tags: (v) => slugMap(v, (a) => (Array.isArray(a) ? a.filter((t) => typeof t === "string").map((t) => t.slice(0, 60)).slice(0, 50) : undefined)),
     notes: (v) => slugMap(v, (n) => str(n, 20000)),
     gameStatus: (v) => slugMap(v, (s) => str(s, 30)),
-    gameGenres: (v) => slugMap(v, (s) => str(s, 30)),
+    // A genre is a bucket name ("rpg", "horror"): it becomes a CSS class and
+    // button text, so anything else from a backup or sync file is dropped.
+    gameGenres: (v) => slugMap(v, (s) => (typeof s === "string" && /^[a-z][a-z0-9-]{0,29}$/.test(s) ? s : undefined)),
     statusDates: (v) => slugMap(v, (o) => (isPlainObject(o) ? o : undefined)),
     tagColors: (v) => {
       /** @type {Record<string, string>} */
@@ -97,7 +99,15 @@
         Array.isArray(arr)
           ? arr
               .filter((e) => isPlainObject(e) && Number.isFinite(e.p) && isDate(e.d) && isCurrency(e.c))
-              .map((e) => ({ ...e, p: Number(e.p), d: e.d, c: e.c }))
+              // Only the known fields, each checked: a number in `l` (last seen
+              // day) would make the history budget's date sort throw on every write.
+              .map((e) => {
+                /** @type {{ p: number, d: string, c: string, l?: string, b?: number }} */
+                const out = { p: Number(e.p), d: e.d, c: e.c };
+                if (isDate(e.l)) out.l = e.l;
+                if (Number.isFinite(e.b) && e.b > 0) out.b = Number(e.b);
+                return out;
+              })
               .slice(-HISTORY_LIMITS.max)
           : undefined
       ),

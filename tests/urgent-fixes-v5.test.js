@@ -31,10 +31,10 @@ async function loadBackground() {
   await import("../extension/background/background.js");
 }
 const fireDaily = () => L().alarm.forEach((fn) => fn({ name: "gog-plus-daily" }));
-function fireMessage(msg) {
+function fireMessage(msg, sender = {}) {
   return new Promise((done) => {
     let waits = false;
-    for (const fn of L().onMessage) if (fn(msg, {}, done)) waits = true;
+    for (const fn of L().onMessage) if (fn(msg, sender, done)) waits = true;
     if (!waits) done(undefined);
   });
 }
@@ -194,6 +194,39 @@ describe("the remembered wishlist", () => {
     expect(await known()).toHaveLength(4);
     await report(["a", "d"], true);
     expect(await known()).toEqual(["a", "d"]);
+  });
+  it("a failed write answers the tab and does not block the next report", async () => {
+    await setLocal({ wishlistSlugs: ["a"] });
+    const set = vi.spyOn(self.GOGPlusStorage, "set").mockRejectedValueOnce(new Error("quota"));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await report(["b"], false)).toEqual({ ok: true });
+    set.mockRestore();
+    await report(["c"], false);
+    expect([...(await known())].sort()).toEqual(["a", "c"]);
+    vi.restoreAllMocks();
+  });
+  it("loses no page when two tabs report different pages at the same time", async () => {
+    await setLocal({ wishlistSlugs: ["a"] });
+    await Promise.all([report(["b"], false), report(["c"], false), report(["d"], false)]);
+    expect([...(await known())].sort()).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("clearing price history goes through the worker's history queue", () => {
+  beforeEach(loadBackground);
+  const h = () => ({ a: [{ d: "2026-01-01", p: 5, c: "USD" }], b: [{ d: "2026-01-01", p: 6, c: "USD" }] });
+  it("forgets the named games, or all of them", async () => {
+    await setLocal({ priceHistory: h() });
+    expect(await fireMessage({ type: "forget-price-history", slugs: ["a"] })).toEqual({ ok: true });
+    expect(Object.keys((await getLocal(["priceHistory"])).priceHistory)).toEqual(["b"]);
+    await fireMessage({ type: "forget-price-history", slugs: "all" });
+    expect((await getLocal(["priceHistory"])).priceHistory).toEqual({});
+    expect(await fireMessage({ type: "forget-price-history", slugs: 7 })).toEqual({ ok: false });
+  });
+  it("ignores the request from a web page's content script", async () => {
+    await setLocal({ priceHistory: h() });
+    expect(await fireMessage({ type: "forget-price-history", slugs: "all" }, { tab: { id: 1 }, url: "https://www.gog.com/en/" })).toBeUndefined();
+    expect(Object.keys((await getLocal(["priceHistory"])).priceHistory)).toEqual(["a", "b"]);
   });
 });
 

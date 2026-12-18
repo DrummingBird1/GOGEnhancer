@@ -173,5 +173,6 @@
     ["🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import", "🧮 关注：当前与最低价合计、按最划算排序、按百分比设目标，以及可导出或导入的关注列表文件"],
     ["🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, what other editions cost and add, and that it is DRM-free, or points to the page's notes when part of it needs a connection", "🖥️ “一览”列出游戏能运行的系统以及是否包括你的系统、它的功能和赠品、其他版本的价格和额外内容，并说明它无 DRM；如果部分内容需要联网，则提示你查看页面上的说明"],
     ["⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them", "⌨️ 面板按键：/ 搜索，1 和 2 切换视图，c 密度，? 列出全部按键"],
+    ["💱 Prices on gog.com in German, French, Polish or Russian are read right in every currency (a dollar or shekel price was read 100 times too high)", "💱 德语、法语、波兰语或俄语的 gog.com 页面上，任何货币的价格现在都能正确读取（此前美元或谢克尔价格会被读高 100 倍）"],
   ]);
 })();

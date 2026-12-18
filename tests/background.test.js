@@ -281,6 +281,21 @@ describe("onInstalled", () => {
     expect(chrome.tabs.create).not.toHaveBeenCalled();
   });
 
+  it("opens no tab on a rollback to an older build", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.1" })));
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.0.1" })));
+    version.mockRestore();
+    expect(chrome.tabs.create).not.toHaveBeenCalled();
+  });
+
+  it("a new install starts with nothing to announce in the popup", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "install" })));
+    version.mockRestore();
+    expect((await getLocal(["lastSeenVersion"])).lastSeenVersion).toBe("5.0.0");
+  });
+
   it("keeps the look of an existing profile and starts a new one quiet", async () => {
     await setSync({ settingsVersion: 3, targetCurrency: "EUR" });
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.5.2" })));

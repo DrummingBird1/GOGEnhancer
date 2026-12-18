@@ -47,6 +47,9 @@
     "catalogPresets",
     "tagAlerts",
     "statusDates",
+    // "Stop watching" mutes a game's alerts; without this the other device
+    // kept alerting about it.
+    "watchMuted",
   ];
   const WHOLE_KEYS = ["tagOrder"];
   const HISTORY_KEY = "priceHistory";

@@ -654,7 +654,9 @@ function bind() {
   // Dangerous resets
   $("clearHistory").addEventListener("click", async () => {
     if (!confirm(tx("Clear ALL price history? This cannot be undone."))) return;
-    await window.GOGPlusStorage.set({ priceHistory: {} });
+    // Through the service worker's history queue, so a write already under way
+    // cannot put the old history back.
+    await chrome.runtime.sendMessage({ type: "forget-price-history", slugs: "all" });
     flashSaved();
     load();
   });
@@ -672,8 +674,7 @@ function bind() {
       return;
     }
     if (!confirm(tx("Delete the price history of games not seen for a year? This cannot be undone.") + ` (${stale.length})`)) return;
-    for (const slug of stale) delete priceHistory[slug];
-    await window.GOGPlusStorage.set({ priceHistory });
+    await chrome.runtime.sendMessage({ type: "forget-price-history", slugs: stale });
     flashSaved();
     load();
   });
@@ -683,7 +684,7 @@ function bind() {
     const box = $("oddPoints");
     box.hidden = false;
     $("oddPointsNote").textContent = odd.length
-      ? "These are far below the game's other prices. A deep sale can look the same, so nothing is ticked for you."
+      ? "These are far below or far above the game's other prices. A deep sale can look the same, so nothing is ticked for you."
       : "No price point stands out.";
     $("oddPointsSync").hidden = !odd.length || !syncFolderName;
     $("removeOddPoints").hidden = !odd.length;

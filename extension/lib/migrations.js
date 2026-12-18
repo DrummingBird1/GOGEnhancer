@@ -121,12 +121,24 @@
         const missing = Object.fromEntries(Object.entries(V3_DEFAULTS).filter(([k]) => stored[k] === undefined));
         if (Object.keys(missing).length) await Storage.set(missing);
       }
-      // Until 5.0 only the first language of a game page was read, so a record with one
-      // language says nothing about the others. Forget it: the next visit reads them all.
-      const { gameFacts = {} } = await new Promise((r) => chrome.storage.local.get({ gameFacts: {} }, r));
-      const partial = Object.values(gameFacts).filter((f) => f?.langs && Object.keys(f.langs).length === 1);
-      for (const f of partial) delete f.langs;
-      if (partial.length) await Storage.set({ gameFacts });
+    }
+
+    // Until 5.0 only the first language of a game page was read, so a record with one
+    // language says nothing about the others. Forget it once: the next visit reads them all.
+    // gameFacts is local, so the "done" mark is local too. The synced settingsVersion
+    // can be raised by another device, or lowered again by one still on 4.5.x.
+    {
+      const { gameFacts = {}, langsRereadV5 = false } = await new Promise((r) =>
+        chrome.storage.local.get({ gameFacts: {}, langsRereadV5: false }, r)
+      );
+      if (!langsRereadV5) {
+        const partial = Object.values(gameFacts).filter((f) => f?.langs && Object.keys(f.langs).length === 1);
+        for (const f of partial) delete f.langs;
+        /** @type {Record<string, any>} */
+        const done = { langsRereadV5: true };
+        if (partial.length) done.gameFacts = gameFacts;
+        await new Promise((r) => chrome.storage.local.set(done, () => r(undefined)));
+      }
     }
 
     await Storage.set({ settingsVersion: CURRENT_SETTINGS_VERSION });

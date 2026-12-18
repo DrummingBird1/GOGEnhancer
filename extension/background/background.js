@@ -902,13 +902,23 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await ensureAlarms();
 
   if (details.reason === "install") {
+    // Nothing is "new" to a new user: the popup's update summary starts with
+    // the next release, not with notes written for people upgrading.
+    await self.GOGPlusStorage.set({ lastSeenVersion: chrome.runtime.getManifest().version });
     chrome.tabs.create({
       url: chrome.runtime.getURL("onboarding/onboarding.html"),
     });
   } else if (details.reason === "update") {
     const version = chrome.runtime.getManifest().version;
     const from = details.previousVersion;
-    if (!from || from === version) return; // a reload, not an update
+    // A reload (same version) or a rollback to an older build is not an update.
+    const newer = (/** @type {string} */ a, /** @type {string} */ b) => {
+      const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
+      const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+      return false;
+    };
+    if (!from || !newer(version, from)) return;
     // Every update, a patch too, opens the page that says what changed.
     const major = (/** @type {string} */ v) => parseInt(v.split(".")[0], 10) || 0;
     const { tourSeen } = await self.GOGPlusStorage.get({ tourSeen: "" });
@@ -1113,6 +1123,9 @@ function mergeWishlist(known, seen, complete) {
 
 /* ---------------- messages ---------------- */
 
+/** @type {Promise<any>} */
+let wishlistReports = Promise.resolve();
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === "force-fx-refresh") {
     fetchLiveRates().then(() => sendResponse({ ok: true }));
@@ -1138,20 +1151,33 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     writePrice.remove(msg.points).then((/** @type {boolean} */ ok) => sendResponse({ ok }));
     return true;
   }
+  if (msg?.type === "forget-price-history") {
+    // Only the extension's own pages clear history, never a content script.
+    if (_sender?.tab && !String(_sender.url || "").startsWith(chrome.runtime.getURL(""))) return false;
+    writePrice.forget(msg.slugs).then((/** @type {boolean} */ ok) => sendResponse({ ok }));
+    return true;
+  }
   if (msg?.type === "wishlist-report") {
     // Content script saw the user's wishlist and counted discounted items live.
     const count = Math.max(0, Math.min(99, msg.discountedCount | 0));
-    self.GOGPlusStorage.get({
-      wishlistCache: { discountedCount: 0 },
-      wishlistSlugs: [],
-    }).then((prev) => {
-      const prevCount = prev.wishlistCache?.discountedCount | 0;
-      self.GOGPlusStorage.set({
+    // One report at a time: two tabs showing different pages of the list would
+    // otherwise both read the old slugs and the later write would drop the other's.
+    const merged = (wishlistReports = wishlistReports.then(async () => {
+      const prev = await self.GOGPlusStorage.get({ wishlistCache: { discountedCount: 0 }, wishlistSlugs: [] });
+      await self.GOGPlusStorage.set({
         ...(msg.partial === true ? {} : { wishlistCache: { discountedCount: count, total: msg.total | 0 }, wishlistCacheUpdatedAt: Date.now() }),
         // Powers checkWishlistWideAlerts() — background has no other way to
         // know which slugs are wishlisted (can't scrape the SPA route).
         wishlistSlugs: mergeWishlist(prev.wishlistSlugs, msg.slugs, msg.complete === true),
-      }).then(async () => {
+      });
+      return prev;
+    }).catch((e) => {
+      console.warn("[GOG+ bg] wishlist report failed", e);
+      return { wishlistCache: { discountedCount: count } };
+    }));
+    merged.then((prev) => {
+      const prevCount = prev.wishlistCache?.discountedCount | 0;
+      Promise.resolve().then(async () => {
         await writePrice(Array.isArray(msg.prices) ? msg.prices : []);
         // Awaited so the notification (and anything it queues) is settled
         // before the content script is told the report was handled.

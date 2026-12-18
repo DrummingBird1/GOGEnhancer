@@ -332,6 +332,14 @@ describe("mergeSnapshots — conflicts", () => {
     expect(m.data.notInterested).toEqual({ x: true });
     expect(Sync.SYNCED_KEYS).toEqual(expect.arrayContaining(["ownedSlugs", "notInterested", "catalogPresets", "tagAlerts", "statusDates"]));
   });
+
+  it("carries 'stop watching' to the other device, and an un-mute too", () => {
+    const local = snap({ watchMuted: { hades: "2026-12-01" } }, { "watchMuted:hades": { t: 5 } });
+    const remote = snap({ watchMuted: {} }, {});
+    expect(Sync.mergeSnapshots(local, remote, { now: 1000 }).data.watchMuted).toEqual({ hades: "2026-12-01" });
+    const unmuted = snap({ watchMuted: {} }, { "watchMuted:hades": { t: 9, del: true } });
+    expect(Sync.mergeSnapshots(local, unmuted, { now: 1000 }).data.watchMuted).toEqual({});
+  });
 });
 
 describe("mergeSnapshots — price history list price", () => {

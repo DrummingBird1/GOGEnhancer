@@ -347,7 +347,7 @@
     ["An optional extra, off unless you turn it on: it adds the percentage below to the converted price. GOG's price may already include tax where you live — the extension can't know.", "可选功能，默认关闭：它会在换算后的价格上加上下方的百分比。你所在地区的 GOG 价格可能已含税——扩展无法得知。"],
     ["Added to converted prices only, and marked on them.", "仅加到换算后的价格上，并会标注。"],
     ["Find price points that don't fit", "查找不合理的价格记录"],
-    ["These are far below the game's other prices. A deep sale can look the same, so nothing is ticked for you.", "这些价格远低于该游戏的其他价格。大幅促销也可能如此，因此没有预先勾选任何项。"],
+    ["These are far below or far above the game's other prices. A deep sale can look the same, so nothing is ticked for you.", "这些价格远低于或远高于该游戏的其他价格。大幅促销也可能如此，因此没有预先勾选任何项。"],
     ["No price point stands out.", "没有异常的价格记录。"],
     ["Remove the ticked points", "删除勾选的记录"],
     ["You sync through a folder, so removed prices can come back from its file. To stop that, delete the sync file there after removing them.", "你正在通过文件夹同步，已删除的价格可能会从其中的文件恢复。若要避免，请在删除后移除该文件夹中的同步文件。"],

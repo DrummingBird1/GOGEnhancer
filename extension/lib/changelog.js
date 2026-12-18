@@ -118,6 +118,7 @@
       "🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were",
       "🗞️ Every update now opens a page with what changed, and this popup shows a short summary",
       "🌐 Game pages now show every language a game supports, not only the first one",
+      "💱 Prices on gog.com in German, French, Polish or Russian are read right in every currency (a dollar or shekel price was read 100 times too high)",
     ],
   };
 
@@ -129,7 +130,7 @@
    * The what's-new page groups by it; a version without one is a plain list.
    * @type {Record<string, string>}
    */
-  const KINDS = { "5.0.0": "nnnnnnnfnfccf" };
+  const KINDS = { "5.0.0": "nnnnnnnfnfccff" };
 
   // Dotted-numeric version compare (3.9.0 < 3.10.0, unlike string sort).
   // Returns -1 / 0 / 1 like a standard sort comparator.
