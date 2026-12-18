@@ -1,10 +1,13 @@
 // Builds the three store packages for the version in manifest.json:
 //
-//   npm run package      dist/gog-enhancer-v<version>-{chrome,edge,firefox}.zip and dist/SHA256SUMS.txt
-//                        (and nothing else: the intermediate builds move to archive/<version>/)
+//   npm run package      dist/chrome/gog-enhancer-v<version>-chrome.zip, dist/edge/…-edge.zip,
+//                        dist/firefox/…-firefox.zip and dist/SHA256SUMS.txt — and nothing else
 //
-// Edge gets the same files as Chrome. Packages of an earlier version are moved to
-// archive/<version>/ in the project root, never overwritten. Run `npm run verify:full` first: this only packs.
+// dist/ holds only what is uploaded, one folder per browser. The build steps write their own
+// outputs to build/ (git-ignored), and this copies them in. Edge gets the same file as Chrome.
+// Packages of an earlier version move to archive/<version>/ in the project root, and anything
+// else found in dist/ moves to archive/<version>/dist-strays/<time>/; nothing is deleted or
+// overwritten. Run `npm run verify:full` first: this only packs.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -13,7 +16,13 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DIST = join(ROOT, "dist");
+
+/** The upload targets, and which build step's zip each one gets. */
+export const STORES = /** @type {const} */ ([["chrome", "webstore"], ["edge", "webstore"], ["firefox", "firefox"]]);
+const BROWSERS = STORES.map(([store]) => store);
+
+/** @param {string} version @param {string} store the file name of that store's package */
+export const packageName = (version, store) => `gog-enhancer-v${version}-${store}.zip`;
 
 /** @param {string} name @param {string} version true for a package of another version */
 export const isOldPackage = (name, version) => /^gog-enhancer-v\d+\.\d+\.\d+-(chrome|edge|firefox)\.zip$/.test(name) && !name.startsWith(`gog-enhancer-v${version}-`);
@@ -25,63 +34,91 @@ function run(bin, args) {
 }
 
 /**
- * Moves packages of another version from <root>/dist to <root>/archive/<version>/
- * (git-ignored), never over an archived file. Creates dist/ when a fresh clone has none.
+ * Moves packages of another version, from dist/ itself or a browser folder in it, to
+ * <root>/archive/<version>/ (git-ignored), never over an archived file. Creates dist/
+ * when a fresh clone has none.
  * @param {string} root @param {string} version @returns {string[]} what moved
  */
 export function archiveOldPackages(root, version) {
   const dist = join(root, "dist");
   mkdirSync(dist, { recursive: true });
   const moved = [];
-  for (const name of readdirSync(dist).filter((n) => isOldPackage(n, version))) {
-    const old = /** @type {RegExpExecArray} */ (/^gog-enhancer-v(\d+\.\d+\.\d+)-/.exec(name))[1];
-    const archive = join(root, "archive", old);
-    mkdirSync(archive, { recursive: true });
-    if (existsSync(join(archive, name))) throw new Error(`archive/${old}/${name} already exists: move one of the two by hand`);
-    renameSync(join(dist, name), join(archive, name));
-    console.log(`Archived ${name} -> archive/${old}/`);
-    moved.push(`${old}/${name}`);
+  for (const dir of [dist, ...BROWSERS.map((b) => join(dist, b))]) {
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir).filter((n) => isOldPackage(n, version))) {
+      const old = /** @type {RegExpExecArray} */ (/^gog-enhancer-v(\d+\.\d+\.\d+)-/.exec(name))[1];
+      const archive = join(root, "archive", old);
+      mkdirSync(archive, { recursive: true });
+      if (existsSync(join(archive, name))) throw new Error(`archive/${old}/${name} already exists: move one of the two by hand`);
+      renameSync(join(dir, name), join(archive, name));
+      console.log(`Archived ${name} -> archive/${old}/`);
+      moved.push(`${old}/${name}`);
+    }
   }
   return moved;
+}
+
+/**
+ * Leaves dist/ with only what is uploaded: dist/<browser>/gog-enhancer-v<version>-<browser>.zip
+ * for chrome, edge and firefox, and dist/SHA256SUMS.txt. Anything else (an intermediate zip,
+ * an unpacked folder, a package from the old flat layout) moves to
+ * archive/<version>/dist-strays/<time>/ under the same relative path, so nobody uploads it
+ * by mistake. Nothing is deleted or overwritten.
+ * @param {string} root @param {string} version @param {string} [stamp] @returns {string[]} what moved
+ */
+export function shelveStrays(root, version, stamp = new Date().toISOString().replace(/[:.]/g, "-")) {
+  const dist = join(root, "dist");
+  const moved = [];
+  /** @param {string} rel */
+  const shelve = (rel) => moved.push(shelveFile(root, version, stamp, rel));
+  for (const name of existsSync(dist) ? readdirSync(dist) : []) {
+    if (name === "SHA256SUMS.txt") continue;
+    const isBrowserDir = BROWSERS.includes(name) && statSync(join(dist, name)).isDirectory();
+    if (!isBrowserDir) {
+      shelve(name);
+      continue;
+    }
+    for (const inner of readdirSync(join(dist, name))) if (inner !== packageName(version, name)) shelve(`${name}/${inner}`);
+  }
+  if (moved.length) console.log(`Moved what doesn't belong in dist/ (${moved.join(", ")}) to archive/${version}/dist-strays/${stamp}/`);
+  return moved;
+}
+
+/**
+ * Moves dist/<rel> to archive/<version>/dist-strays/<stamp>/<rel>, never over a file.
+ * @param {string} root @param {string} version @param {string} stamp @param {string} rel @returns {string} rel
+ */
+export function shelveFile(root, version, stamp, rel) {
+  const to = join(root, "archive", version, "dist-strays", stamp, rel);
+  if (existsSync(to)) throw new Error(`${to} already exists`);
+  mkdirSync(dirname(to), { recursive: true });
+  renameSync(join(root, "dist", rel), to);
+  return rel;
 }
 
 function main() {
   const { version } = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8"));
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   archiveOldPackages(ROOT, version);
   run("pwsh", ["-NoProfile", "-File", "build.ps1"]);
   run(process.execPath, ["scripts/build-firefox.mjs"]);
-  const sums = [["chrome", "webstore"], ["edge", "webstore"], ["firefox", "firefox"]].map(([store, built]) => {
-    const name = `gog-enhancer-v${version}-${store}.zip`;
-    copyFileSync(join(DIST, `gog-enhancer-${built}.zip`), join(DIST, name));
-    const sum = createHash("sha256").update(readFileSync(join(DIST, name))).digest("hex");
-    console.log(`${sum}  ${name}  (${Math.round(statSync(join(DIST, name)).size / 1024)} KB)`);
-    return `${sum}  ${name}`;
+  const sums = STORES.map(([store, built]) => {
+    const rel = `${store}/${packageName(version, store)}`;
+    const to = join(ROOT, "dist", store, packageName(version, store));
+    mkdirSync(dirname(to), { recursive: true });
+    const from = join(ROOT, "build", `gog-enhancer-${built}.zip`);
+    // A same-version package that differs from this build is kept, not overwritten.
+    if (existsSync(to) && !readFileSync(to).equals(readFileSync(from))) shelveFile(ROOT, version, stamp, rel);
+    copyFileSync(from, to);
+    const sum = createHash("sha256").update(readFileSync(to)).digest("hex");
+    console.log(`${sum}  ${rel}  (${Math.round(statSync(to).size / 1024)} KB)`);
+    return `${sum}  ${rel}`;
   });
-  writeFileSync(join(DIST, "SHA256SUMS.txt"), sums.join("\n") + "\n");
-  shelveIntermediates(ROOT, version);
-}
-
-/**
- * Leaves dist/ with only what is uploaded: the three versioned zips and SHA256SUMS.txt.
- * The build steps' own outputs (gog-enhancer-webstore.zip, gog-enhancer-firefox.zip,
- * the unpacked firefox/ folder) move to archive/<version>/build-intermediates/<time>/,
- * so nobody uploads one of them by mistake. Nothing is deleted or overwritten.
- * @param {string} root @param {string} version @param {string} [stamp] @returns {string[]} what moved
- */
-export function shelveIntermediates(root, version, stamp = new Date().toISOString().replace(/[:.]/g, "-")) {
-  const dist = join(root, "dist");
-  const keep = new Set(["SHA256SUMS.txt", ...["chrome", "edge", "firefox"].map((s) => `gog-enhancer-v${version}-${s}.zip`)]);
-  const shelf = join(root, "archive", version, "build-intermediates", stamp);
-  const moved = [];
-  for (const name of existsSync(dist) ? readdirSync(dist) : []) {
-    if (keep.has(name) || !/^(gog-enhancer-(webstore|firefox)\.zip|firefox|gog-enhancer-webstore)$/.test(name)) continue;
-    mkdirSync(shelf, { recursive: true });
-    if (existsSync(join(shelf, name))) throw new Error(`${shelf}/${name} already exists`);
-    renameSync(join(dist, name), join(shelf, name));
-    moved.push(name);
-  }
-  if (moved.length) console.log(`Moved the build steps' own outputs (${moved.join(", ")}) to archive/${version}/build-intermediates/${stamp}/`);
-  return moved;
+  const sumsPath = join(ROOT, "dist", "SHA256SUMS.txt");
+  const text = sums.join("\n") + "\n";
+  if (existsSync(sumsPath) && readFileSync(sumsPath, "utf8") !== text) shelveFile(ROOT, version, stamp, "SHA256SUMS.txt");
+  writeFileSync(sumsPath, text);
+  shelveStrays(ROOT, version, stamp);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

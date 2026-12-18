@@ -1,7 +1,7 @@
 // Regenerates the Chrome Web Store / website screenshots (1280x800) from the real
 // extension:
 //
-//   node e2e/store-screenshots.mjs [outDir] [locale]   default: store/screenshots/<locale>/NN-name.png for every
+//   node e2e/store-screenshots.mjs [outDir] [locale]   default: store-assets/screenshots/<locale>/NN-name.png for every
 //                                                     locale in extension/_locales (en, he, de, es, fr, pl, pt_BR,
 //                                                     ru, zh_CN); the English ones also feed docs/assets/screenshots
 //
@@ -60,7 +60,7 @@ const LOCALES = {
     notes: ["等 Blood and Wine 合集降价。", "和 Dana 一起玩——十一月开始。"] },
 };
 const ALL = Object.keys(LOCALES);
-const OUT = process.argv[2] && !ALL.includes(process.argv[2]) ? resolve(process.argv[2]) : join(ROOT, "store", "screenshots");
+const OUT = process.argv[2] && !ALL.includes(process.argv[2]) ? resolve(process.argv[2]) : join(ROOT, "store-assets", "screenshots");
 const ONLY = process.argv.find((a) => ALL.includes(a));
 const LANGS = ONLY ? [ONLY] : ALL;
 
@@ -284,7 +284,7 @@ async function run(LANG) {
 
 for (const l of LANGS) await run(l);
 
-if (OUT === join(ROOT, "store", "screenshots") && LANGS.includes("en")) {
+if (OUT === join(ROOT, "store-assets", "screenshots") && LANGS.includes("en")) {
   const docs = join(ROOT, "docs", "assets", "screenshots");
   const map = { "04-currency": "currency-banner", "01-verdict": "game-page-panel", "06-library": "tag-dashboard", "02-popup": "popup-settings", "09-privacy": "advanced-settings" };
   for (const [from, to] of Object.entries(map)) cpSync(join(OUT, "en", `${from}.png`), join(docs, `${to}.png`));

@@ -124,8 +124,8 @@ function main(argv) {
     write(manifestPath, setManifestVersion(read(manifestPath), version));
     write("extension/lib/changelog.js", addChangelogJsStub(read("extension/lib/changelog.js"), version));
     write("docs/changelog.html", addChangelogHtmlStub(read("docs/changelog.html"), version, tagline));
-    run("uv", ["run", "--with", "pillow", "python", "generate_release_banner.py", "--version", version, "--tagline", tagline, ...(highlights ? ["--highlights", highlights] : [])], { cwd: join(ROOT, "store", "release-images") });
-    console.log(`\nDone. Now:\n  1. replace every TODO in extension/lib/changelog.js and docs/changelog.html\n  2. update README.md / README.he.md / PRIVACY.md / store/STORE_LISTING.md if features or permissions changed\n  3. node scripts/release.mjs ${version} --commit`);
+    run("uv", ["run", "--with", "pillow", "python", "generate_release_banner.py", "--version", version, "--tagline", tagline, ...(highlights ? ["--highlights", highlights] : [])], { cwd: join(ROOT, "store-assets", "release-images") });
+    console.log(`\nDone. Now:\n  1. replace every TODO in extension/lib/changelog.js and docs/changelog.html\n  2. update README.md / README.he.md / PRIVACY.md / store-assets/STORE_LISTING.md if features or permissions changed\n  3. node scripts/release.mjs ${version} --commit`);
     return 0;
   }
 
@@ -136,7 +136,7 @@ function main(argv) {
       return 1;
     }
     if (JSON.parse(read(manifestPath)).version !== version) throw new Error(`manifest.json says ${current}, not ${version} — run --apply first`);
-    if (!existsSync(join(ROOT, "store", "release-images", `v${version}.png`))) throw new Error(`store/release-images/v${version}.png is missing — run --apply (or the banner generator) first`);
+    if (!existsSync(join(ROOT, "store-assets", "release-images", `v${version}.png`))) throw new Error(`store-assets/release-images/v${version}.png is missing — run --apply (or the banner generator) first`);
     console.log("Running the gates…");
     run("npm", ["test"]);
     run("npm", ["run", "lint"]);

@@ -4,7 +4,7 @@ a violet-to-cyan rounded square, a bold white plus ("adds to the store") and a s
 four-point spark ("enhance"). `draw_logo(size)` returns an RGBA image; run this file to
 write the extension icons, the store logo, the site favicon and the hero icon.
 
-    uv run --with pillow python store/brand/logo.py
+    uv run --with pillow python store-assets/brand/logo.py
 """
 import math
 import os
@@ -106,7 +106,7 @@ def main():
         "extension/icons/icon128.png": 128,
         "extension/icons/icon48.png": 48,
         "extension/icons/icon16.png": 16,
-        "store/logo-128x128.png": 128,
+        "store-assets/logo-128x128.png": 128,
         "docs/assets/favicon.png": 48,
         "docs/assets/hero-icon.png": 1024,
     }

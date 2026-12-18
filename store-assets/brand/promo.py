@@ -1,9 +1,9 @@
 """
 Chrome Web Store promo images, one set per store language, in that language's folder:
-  store/screenshots/<locale>/promo-small-440x280.png
-  store/screenshots/<locale>/promo-marquee-1400x560.png
+  store-assets/screenshots/<locale>/promo-small-440x280.png
+  store-assets/screenshots/<locale>/promo-marquee-1400x560.png
 
-    uv run --with pillow python store/brand/promo.py
+    uv run --with pillow python store-assets/brand/promo.py
 
 The texts other than English and Hebrew are machine translations.
 """

@@ -5,7 +5,7 @@ import { resolve, relative, join } from "node:path";
 // The privacy promise is only as good as the check that keeps it true. These
 // tests fail when the code, the manifest and the documents stop agreeing:
 //   • a permission or host added to manifest.json without PRIVACY.md,
-//     docs/privacy.html and store/STORE_LISTING.md saying so,
+//     docs/privacy.html and store-assets/STORE_LISTING.md saying so,
 //   • a network destination added to lib/net.js without the same,
 //   • a network call that bypasses lib/net.js (and so its allow-list and log),
 //   • anything that could load or run remote code.
@@ -34,7 +34,7 @@ const ofType = (...exts) => files.filter((f) => exts.some((e) => f.endsWith(e)))
 
 const PRIVACY = read("PRIVACY.md");
 const PRIVACY_HTML = read("docs/privacy.html");
-const STORE = read("store/STORE_LISTING.md");
+const STORE = read("store-assets/STORE_LISTING.md");
 const CLAUDE = read("ARCHITECTURE.md");
 
 const hostOf = (pattern) => pattern.replace(/^https:\/\//, "").replace(/\/\*$/, "");

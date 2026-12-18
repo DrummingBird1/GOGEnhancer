@@ -30,36 +30,51 @@ describe("the Firefox build", () => {
     expect(isOldPackage("notes-v4.5.2-chrome.zip", "5.0.0")).toBe(false);
   });
 
-  it("leaves only the three upload zips and the checksums in dist/", async () => {
+  it("leaves dist/ with one folder per browser and the checksums, shelving everything else", async () => {
     const { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
-    const { shelveIntermediates } = await import("../scripts/package.mjs");
+    const { shelveStrays, packageName } = await import("../scripts/package.mjs");
     const root = mkdtempSync(join(tmpdir(), "gog-pkg-"));
     try {
       const dist = join(root, "dist");
-      mkdirSync(join(dist, "firefox"), { recursive: true });
-      for (const n of ["gog-enhancer-webstore.zip", "gog-enhancer-firefox.zip", "SHA256SUMS.txt", "notes.txt", ...["chrome", "edge", "firefox"].map((s) => `gog-enhancer-v5.0.0-${s}.zip`)]) writeFileSync(join(dist, n), n);
-      expect(shelveIntermediates(root, "5.0.0", "t1").sort()).toEqual(["firefox", "gog-enhancer-firefox.zip", "gog-enhancer-webstore.zip"]);
-      expect(readdirSync(dist).sort()).toEqual(["SHA256SUMS.txt", "gog-enhancer-v5.0.0-chrome.zip", "gog-enhancer-v5.0.0-edge.zip", "gog-enhancer-v5.0.0-firefox.zip", "notes.txt"]);
-      expect(existsSync(join(root, "archive", "5.0.0", "build-intermediates", "t1", "firefox"))).toBe(true);
+      for (const s of ["chrome", "edge", "firefox"]) {
+        mkdirSync(join(dist, s), { recursive: true });
+        writeFileSync(join(dist, s, packageName("5.0.0", s)), s);
+      }
+      writeFileSync(join(dist, "firefox", "notes.txt"), "x");
+      mkdirSync(join(dist, "unpacked"));
+      // the old flat layout, and the build steps' own zips
+      for (const n of ["SHA256SUMS.txt", "gog-enhancer-webstore.zip", "gog-enhancer-v5.0.0-chrome.zip"]) writeFileSync(join(dist, n), n);
+      expect(shelveStrays(root, "5.0.0", "t1").sort()).toEqual(["firefox/notes.txt", "gog-enhancer-v5.0.0-chrome.zip", "gog-enhancer-webstore.zip", "unpacked"]);
+      expect(readdirSync(dist).sort()).toEqual(["SHA256SUMS.txt", "chrome", "edge", "firefox"]);
+      for (const s of ["chrome", "edge", "firefox"]) expect(readdirSync(join(dist, s))).toEqual([`gog-enhancer-v5.0.0-${s}.zip`]);
+      const shelf = join(root, "archive", "5.0.0", "dist-strays", "t1");
+      expect(existsSync(join(shelf, "firefox", "notes.txt"))).toBe(true);
+      expect(existsSync(join(shelf, "unpacked"))).toBe(true);
+      // never over a shelved file
+      writeFileSync(join(dist, "gog-enhancer-webstore.zip"), "again");
+      expect(() => shelveStrays(root, "5.0.0", "t1")).toThrow(/already exists/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 
-  it("archives older packages under archive/<version>/, never overwriting, and copes with no dist/", async () => {
-    const { mkdtempSync, writeFileSync, existsSync, rmSync } = await import("node:fs");
+  it("archives older packages under archive/<version>/, from dist/ or a browser folder, never overwriting, and copes with no dist/", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const { archiveOldPackages } = await import("../scripts/package.mjs");
     const root = mkdtempSync(join(tmpdir(), "gog-pkg-"));
     try {
       expect(archiveOldPackages(root, "5.0.0")).toEqual([]); // a fresh clone: no dist/ yet
+      mkdirSync(join(root, "dist", "edge"));
       writeFileSync(join(root, "dist", "gog-enhancer-v4.5.2-chrome.zip"), "old");
+      writeFileSync(join(root, "dist", "edge", "gog-enhancer-v4.5.2-edge.zip"), "old");
       writeFileSync(join(root, "dist", "gog-enhancer-v5.0.0-chrome.zip"), "new");
-      expect(archiveOldPackages(root, "5.0.0")).toEqual(["4.5.2/gog-enhancer-v4.5.2-chrome.zip"]);
+      expect(archiveOldPackages(root, "5.0.0").sort()).toEqual(["4.5.2/gog-enhancer-v4.5.2-chrome.zip", "4.5.2/gog-enhancer-v4.5.2-edge.zip"]);
       expect(existsSync(join(root, "archive", "4.5.2", "gog-enhancer-v4.5.2-chrome.zip"))).toBe(true);
+      expect(existsSync(join(root, "archive", "4.5.2", "gog-enhancer-v4.5.2-edge.zip"))).toBe(true);
       expect(existsSync(join(root, "dist", "gog-enhancer-v5.0.0-chrome.zip"))).toBe(true);
       writeFileSync(join(root, "dist", "gog-enhancer-v4.5.2-chrome.zip"), "again");
       expect(() => archiveOldPackages(root, "5.0.0")).toThrow(/already exists/);

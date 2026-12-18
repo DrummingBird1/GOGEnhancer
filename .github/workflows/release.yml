@@ -93,12 +93,12 @@ jobs:
           fi
 
           # Optional per-release banner — generated via
-          # store/release-images/generate_release_banner.py and committed
+          # store-assets/release-images/generate_release_banner.py and committed
           # before tagging (see CONTRIBUTING.md, "Releases, banners and store material"). Only
           # prepended if it exists for this exact tag; older releases and
           # any release someone forgets to generate one for just don't get
           # an image, no failure either way.
-          BANNER_PATH="store/release-images/${{ github.ref_name }}.png"
+          BANNER_PATH="store-assets/release-images/${{ github.ref_name }}.png"
           if [ -f "$BANNER_PATH" ]; then
             BANNER_URL="https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/$BANNER_PATH"
             printf '![%s banner](%s)\n\n%s\n' "${{ github.ref_name }}" "$BANNER_URL" "$(cat release-notes.md)" > release-notes.md
@@ -111,6 +111,6 @@ jobs:
           body_path: release-notes.md
           generate_release_notes: ${{ steps.changelog.outputs.fallback == 'true' }}
           files: |
-            dist/gog-enhancer-webstore.zip
-            dist/gog-enhancer-firefox.zip
+            build/gog-enhancer-webstore.zip
+            build/gog-enhancer-firefox.zip
           fail_on_unmatched_files: true

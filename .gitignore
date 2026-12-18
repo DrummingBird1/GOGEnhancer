@@ -5,8 +5,11 @@ node_modules/
 # vitest coverage report output (npm run coverage) — regenerated on demand
 coverage/
 
-# Build artifacts and manual extractions (all under dist/)
+# Upload packages only, one folder per browser (npm run package)
 dist/
+
+# The build steps' own outputs (build.ps1, scripts/build-firefox.mjs)
+build/
 
 # Older versions' packages, banners and store pictures, archive/<version>/ (kept local, never deleted)
 archive/

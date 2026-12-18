@@ -1,7 +1,7 @@
 // One command to run the checks before declaring work done.
 //
 //   npm run verify            the gates every change must pass: unit tests, lint, typecheck, coverage
-//   npm run verify -- --e2e   …plus the end-to-end suite and the build of both zips
+//   npm run verify -- --e2e   …plus the end-to-end suite and the store packages in dist/<browser>/
 //   npm run verify -- --full  …plus every local deep check in e2e/ (needs a Chromium that honours
 //                              --load-extension — see ARCHITECTURE.md "Running and debugging")
 //
@@ -28,8 +28,7 @@ const steps = [
 if (e2e) {
   steps.push(
     ["end-to-end suite (synthetic + recorded shapes)", ["npm", "run", "e2e"]],
-    ["Chrome zip", ["pwsh", "-NoProfile", "-File", "build.ps1"]],
-    ["Firefox zip", ["npm", "run", "build:firefox"]],
+    ["the store packages (dist/chrome, dist/edge, dist/firefox)", ["node", "scripts/package.mjs"]],
     ["zip contents + the unpacked zip in a browser", ["node", "e2e/zip-check.mjs"]]
   );
 }

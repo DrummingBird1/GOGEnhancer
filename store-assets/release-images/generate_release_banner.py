@@ -7,8 +7,8 @@ Usage:
         --tagline "Wishlist deals, worth-waiting verdicts & a big testing pass" \
         [--icon ../../extension/icons/icon128.png]
 
-Writes store/release-images/v<version>.png (1280x400, RGB, no alpha —
-matches the brand palette used in store/*.py and docs/assets/hero-icon.png:
+Writes store-assets/release-images/v<version>.png (1280x400, RGB, no alpha —
+matches the brand palette used in store-assets/brand/*.py and docs/assets/hero-icon.png:
 dark near-black background, cyan + magenta glow blobs, the extension's own
 plus-mark icon). release.yml embeds this file automatically via its raw
 GitHub URL when it exists at that path for the tag being released — see
