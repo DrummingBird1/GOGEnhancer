@@ -104,7 +104,7 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 - ⚖️ **«¿Comprar ahora o esperar?»** — una respuesta por juego, con sus motivos, su grado de seguridad y los precios en que se basa. La comprobación de la oferta debajo dice lo mismo.
 - 👀 **Una ventana sobre tus juegos** y una pestaña **Vigilados** en el panel: lo que cuestan ahora y a los precios más bajos que viste, ordenados por mejor oferta, un objetivo para muchos juegos (un precio o un porcentaje por debajo del precio de cada juego) y la lista vigilada como archivo para exportar e importar, o como CSV.
 - 📈 **Periodos de oferta en el gráfico de precios**, con el precio habitual de oferta de las ofertas que viste. Abrir tu lista de deseos también registra sus precios.
-- 🖥️ **De un vistazo**: todos los idiomas del juego, los sistemas en que funciona y si el tuyo está entre ellos, sus funciones, sus extras y una nota sobre que no tiene DRM.
+- 🖥️ **De un vistazo**: todos los idiomas del juego, los sistemas en que funciona y si el tuyo está entre ellos, sus funciones, sus extras, cuánto cuestan y qué añaden las otras ediciones y una nota sobre que no tiene DRM (o una referencia a las notas de la página cuando una parte del juego necesita conexión).
 - 🗞️ **Novedades tras cada actualización**: una página con los cambios de la nueva versión, un breve resumen en la ventana emergente y enlaces al sitio de Solvaris y a las páginas de donación.
 - ⌨️ **Teclas del panel**: `/` buscar, `1` / `2` cambiar de vista, `c` densidad, `?` la lista de teclas.
 

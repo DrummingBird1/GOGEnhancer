@@ -104,7 +104,7 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 - ⚖️ **„Kupić teraz czy poczekać?”** — jedna odpowiedź dla każdej gry, z powodami, poziomem pewności i cenami, na których się opiera. Sprawdzenie promocji pod nią mówi to samo.
 - 👀 **Okno o Twoich grach** i karta **Obserwowane** w panelu: ile kosztują teraz i po najniższych widzianych cenach, kolejność według najlepszej okazji, jeden cel dla wielu gier (cena albo procent poniżej ceny każdej gry) oraz lista obserwowanych jako plik do eksportu i importu albo jako CSV.
 - 📈 **Okresy promocji na wykresie cen** z typową ceną promocyjną z promocji, które widziałeś(-aś). Otwarcie listy życzeń też zapisuje jej ceny.
-- 🖥️ **W skrócie**: wszystkie języki gry, systemy, na których działa, i czy jest wśród nich Twój, jej funkcje, dodatki i informacja, że jest bez DRM.
+- 🖥️ **W skrócie**: wszystkie języki gry, systemy, na których działa, i czy jest wśród nich Twój, jej funkcje, dodatki, ile kosztują i co dodają inne edycje oraz informacja, że jest bez DRM (albo odesłanie do uwag na stronie, gdy część gry wymaga połączenia).
 - 🗞️ **Co nowego po każdej aktualizacji**: strona ze zmianami nowej wersji, krótkie podsumowanie w okienku oraz linki do strony Solvaris i stron wsparcia.
 - ⌨️ **Klawisze w panelu**: `/` wyszukiwanie, `1` / `2` przełączanie widoków, `c` gęstość, `?` lista klawiszy.
 

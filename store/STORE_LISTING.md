@@ -111,8 +111,8 @@ code.
   cost now and at the lowest prices you saw, and the watch list as a
   file you can export and import. The price chart shades sale periods
   and marks the usual sale price. On a game page, "At a glance" names
-  the systems it runs on and whether yours is one, its features and its
-  goodies.
+  the systems it runs on and whether yours is one, its features, its
+  goodies and what the other editions cost and add.
   Prices are the ones you saw on gog.com; a weekly digest can be
   downloaded. Untagged games in the tag dashboard also show a one-click suggested
   tag based on GOG's own genre metadata, never applied without a click.

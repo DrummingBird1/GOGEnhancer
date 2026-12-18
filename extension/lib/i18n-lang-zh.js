@@ -171,7 +171,7 @@
     ["🧡 Buy Me a Coffee", "🧡 请我喝杯咖啡"],
     ["📊 The price chart shades sale periods and marks the usual sale price", "📊 价格图表会标出促销期和常见促销价"],
     ["🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import", "🧮 关注：当前与最低价合计、按最划算排序、按百分比设目标，以及可导出或导入的关注列表文件"],
-    ["🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, and that it is DRM-free", "🖥️ “一览”会列出游戏支持的系统以及是否包括你的系统、它的功能和赠品，并说明它无 DRM"],
+    ["🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, what other editions cost and add, and that it is DRM-free, or points to the page's notes when part of it needs a connection", "🖥️ “一览”列出游戏能运行的系统以及是否包括你的系统、它的功能和赠品、其他版本的价格和额外内容，并说明它无 DRM；如果部分内容需要联网，则提示你查看页面上的说明"],
     ["⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them", "⌨️ 面板按键：/ 搜索，1 和 2 切换视图，c 密度，? 列出全部按键"],
   ]);
 })();

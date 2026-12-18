@@ -104,7 +104,7 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 - ⚖️ **„Jetzt kaufen oder warten?“** — eine Antwort pro Spiel, mit Gründen, wie sicher sie ist und den Preisen, auf denen sie beruht. Der Angebotscheck darunter sagt dasselbe.
 - 👀 **Ein Popup über deine Spiele** und ein Tab **Beobachtet** im Dashboard: was sie jetzt und zu den niedrigsten gesehenen Preisen kosten, sortiert nach bestem Angebot, ein Ziel für viele Spiele (ein Preis oder ein Prozentsatz unter dem Preis jedes Spiels) und die Beobachtungsliste als Datei zum Exportieren und Importieren oder als CSV.
 - 📈 **Angebotszeiträume im Preisdiagramm**, mit dem üblichen Angebotspreis aus den Angeboten, die du gesehen hast. Auch das Öffnen der Wunschliste speichert ihre Preise.
-- 🖥️ **Auf einen Blick**: alle unterstützten Sprachen, die Systeme, auf denen das Spiel läuft, und ob deines dabei ist, seine Funktionen, seine Extras und ein Hinweis auf DRM-Freiheit.
+- 🖥️ **Auf einen Blick**: alle unterstützten Sprachen, die Systeme, auf denen das Spiel läuft, und ob deines dabei ist, seine Funktionen, seine Extras, was andere Editionen kosten und mitbringen, und ein Hinweis auf DRM-Freiheit (oder auf die Hinweise der Seite, wenn ein Teil des Spiels eine Verbindung braucht).
 - 🗞️ **Was ist neu nach jedem Update**: eine Seite mit den Änderungen der neuen Version, eine kurze Zusammenfassung im Popup und Links zur Solvaris-Website und zu den Spendenseiten.
 - ⌨️ **Tasten im Dashboard**: `/` Suche, `1` / `2` Ansicht wechseln, `c` Dichte, `?` die Liste der Tasten.
 

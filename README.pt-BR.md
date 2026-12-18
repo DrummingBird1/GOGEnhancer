@@ -104,7 +104,7 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 - ⚖️ **"Comprar agora ou esperar?"** — uma resposta por jogo, com os motivos, o grau de certeza e os preços em que se baseia. A verificação da oferta logo abaixo diz o mesmo.
 - 👀 **Uma janela sobre seus jogos** e uma aba **Acompanhados** no painel: quanto custam agora e pelos menores preços que você viu, ordenados pela melhor oferta, uma meta para muitos jogos (um preço ou uma porcentagem abaixo do preço de cada jogo) e a lista acompanhada como arquivo para exportar e importar, ou como CSV.
 - 📈 **Períodos de promoção no gráfico de preços**, com o preço habitual em promoção das promoções que você viu. Abrir sua lista de desejos também registra os preços dela.
-- 🖥️ **Num relance**: todos os idiomas do jogo, os sistemas em que ele roda e se o seu está entre eles, seus recursos, seus brindes e uma nota de que ele é sem DRM.
+- 🖥️ **Num relance**: todos os idiomas do jogo, os sistemas em que ele roda e se o seu está entre eles, seus recursos, seus brindes, quanto custam e o que adicionam as outras edições e uma nota de que ele é sem DRM (ou um aviso para ler as notas da página quando parte do jogo precisa de conexão).
 - 🗞️ **Novidades depois de cada atualização**: uma página com as mudanças da nova versão, um breve resumo na janela do ícone e links para o site da Solvaris e para as páginas de doação.
 - ⌨️ **Teclas do painel**: `/` pesquisa, `1` / `2` trocam a visualização, `c` densidade, `?` a lista de teclas.
 

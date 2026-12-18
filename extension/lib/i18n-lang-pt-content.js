@@ -84,5 +84,11 @@
     ["Comes with {n} goodies: {}.", "Vem com {1} brindes: {2}."],
     ["Comes with {n} goodies, such as {}.", "Vem com {1} brindes, como {2}."],
     ["Sold DRM-free: after buying, offline installers are in your library on gog.com, no launcher needed.", "Vendido sem DRM: depois da compra, os instaladores offline ficam na sua biblioteca em gog.com, sem precisar de launcher."],
+    ["Other editions:", "Outras edições:"],
+    ["{}: {} more than this edition", "{1}: {2} a mais que esta edição"],
+    ["{}: {} less than this edition", "{1}: {2} a menos que esta edição"],
+    ["{}: the same price as this edition", "{1}: o mesmo preço desta edição"],
+    ["adds {}", "adiciona {1}"],
+    ["See the notes on this page before buying: part of this game needs an online connection, an account or GOG GALAXY.", "Leia as notas desta página antes de comprar: parte do jogo precisa de conexão com a internet, de uma conta ou do GOG GALAXY."],
   ]);
 })();

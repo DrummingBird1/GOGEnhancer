@@ -380,6 +380,53 @@
     return out;
   }
 
+  /**
+   * The editions GOG sells this game in, from the edition picker (checked on the
+   * live Cyberpunk 2077 and Divinity: Original Sin 2 pages, 2026-12-18):
+   * `a.edition-picker-list__item[href="/en/game/<slug>"]`, the current one with
+   * `.is-selected`, holding `__edition-name`, `__includes` ("Includes: a, b, c")
+   * and `__price-final` (a bare number in the page's currency). Empty when the
+   * page has one edition only.
+   * @returns {Array<{ name: string, slug: string | null, selected: boolean, includes: string[], price: number | null }>}
+   */
+  function readEditions() {
+    const code = pageCurrencyCode();
+    const out = [];
+    for (const a of document.querySelectorAll("a.edition-picker-list__item")) {
+      if (!G.isSiteElement(a)) continue;
+      const name = text(a.querySelector(".edition-picker-list__edition-name"));
+      if (!name) continue;
+      const inc = text(a.querySelector(".edition-picker-list__includes")).replace(/^[^:]*:\s*/, "");
+      out.push({
+        name,
+        slug: G.slugFromHref(a.getAttribute("href")) || null,
+        selected: a.classList.contains("is-selected"),
+        includes: inc ? inc.split(/,\s+/).filter(Boolean) : [],
+        price: numberFromText(text(a.querySelector(".edition-picker-list__price-final")), code),
+      });
+    }
+    return out.length > 1 ? out : [];
+  }
+
+  /**
+   * Does the page itself warn that the game is not fully offline? Two places say
+   * so on the live site (2026-12-18): the "Online-only" tag
+   * (`a.details__link--tag[href=".../tags/online-only"]`, Gwent) and the extra
+   * notes under the system requirements (`.system-requrements__additional-requirements`
+   * — GOG's spelling — e.g. "GOG GALAXY is required to access online features",
+   * No Man's Sky). Other notes there (a seizure warning) are not caveats.
+   * @returns {Array<"online-only" | "online-parts">}
+   */
+  function readOfflineCaveats() {
+    /** @type {Array<"online-only" | "online-parts">} */
+    const out = [];
+    const tag = [...document.querySelectorAll("a.details__link--tag")].some((a) => G.isSiteElement(a) && /\/online-only\/?$/i.test(a.getAttribute("href") || ""));
+    if (tag) out.push("online-only");
+    const notes = [...document.querySelectorAll(".system-requrements__additional-requirements")].filter((e) => G.isSiteElement(e)).map(text).join(" ");
+    if (/\b(online|internet connection|third[- ]party account|account is required|requires an? (\w+ )?account|GOG GALAXY is required|launcher)\b/i.test(notes)) out.push("online-parts");
+    return out;
+  }
+
   function readGameFacts() {
     return {
       title: G.gameTitle(),
@@ -645,6 +692,8 @@
     readSystems,
     readFeatures,
     readGoodies,
+    readEditions,
+    readOfflineCaveats,
     bundleSlugs,
     readBundleItems,
     readReviews,

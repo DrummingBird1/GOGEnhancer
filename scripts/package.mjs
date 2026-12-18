@@ -1,6 +1,7 @@
 // Builds the three store packages for the version in manifest.json:
 //
 //   npm run package      dist/gog-enhancer-v<version>-{chrome,edge,firefox}.zip and dist/SHA256SUMS.txt
+//                        (and nothing else: the intermediate builds move to archive/<version>/)
 //
 // Edge gets the same files as Chrome. Packages of an earlier version are moved to
 // archive/<version>/ in the project root, never overwritten. Run `npm run verify:full` first: this only packs.
@@ -57,6 +58,30 @@ function main() {
     return `${sum}  ${name}`;
   });
   writeFileSync(join(DIST, "SHA256SUMS.txt"), sums.join("\n") + "\n");
+  shelveIntermediates(ROOT, version);
+}
+
+/**
+ * Leaves dist/ with only what is uploaded: the three versioned zips and SHA256SUMS.txt.
+ * The build steps' own outputs (gog-enhancer-webstore.zip, gog-enhancer-firefox.zip,
+ * the unpacked firefox/ folder) move to archive/<version>/build-intermediates/<time>/,
+ * so nobody uploads one of them by mistake. Nothing is deleted or overwritten.
+ * @param {string} root @param {string} version @param {string} [stamp] @returns {string[]} what moved
+ */
+export function shelveIntermediates(root, version, stamp = new Date().toISOString().replace(/[:.]/g, "-")) {
+  const dist = join(root, "dist");
+  const keep = new Set(["SHA256SUMS.txt", ...["chrome", "edge", "firefox"].map((s) => `gog-enhancer-v${version}-${s}.zip`)]);
+  const shelf = join(root, "archive", version, "build-intermediates", stamp);
+  const moved = [];
+  for (const name of existsSync(dist) ? readdirSync(dist) : []) {
+    if (keep.has(name) || !/^(gog-enhancer-(webstore|firefox)\.zip|firefox|gog-enhancer-webstore)$/.test(name)) continue;
+    mkdirSync(shelf, { recursive: true });
+    if (existsSync(join(shelf, name))) throw new Error(`${shelf}/${name} already exists`);
+    renameSync(join(dist, name), join(shelf, name));
+    moved.push(name);
+  }
+  if (moved.length) console.log(`Moved the build steps' own outputs (${moved.join(", ")}) to archive/${version}/build-intermediates/${stamp}/`);
+  return moved;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

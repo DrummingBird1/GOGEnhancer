@@ -84,5 +84,11 @@
     ["Comes with {n} goodies: {}.", "附带 {1} 项赠品：{2}。"],
     ["Comes with {n} goodies, such as {}.", "附带 {1} 项赠品，例如 {2}。"],
     ["Sold DRM-free: after buying, offline installers are in your library on gog.com, no launcher needed.", "无 DRM 销售：购买后，离线安装程序就在你 gog.com 的游戏库中，无需启动器。"],
+    ["Other editions:", "其他版本："],
+    ["{}: {} more than this edition", "{1}：比此版本贵 {2}"],
+    ["{}: {} less than this edition", "{1}：比此版本便宜 {2}"],
+    ["{}: the same price as this edition", "{1}：与此版本价格相同"],
+    ["adds {}", "额外包含 {1}"],
+    ["See the notes on this page before buying: part of this game needs an online connection, an account or GOG GALAXY.", "购买前请阅读本页的说明：游戏的部分内容需要联网、账户或 GOG GALAXY。"],
   ]);
 })();

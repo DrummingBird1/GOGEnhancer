@@ -888,6 +888,7 @@ try {
     });
     check("at a glance: the systems the page lists, with this one among them", /Works on Windows, macOS, Linux, including your (Windows|macOS|Linux)\./.test(g.glance), g.glance.slice(0, 400));
     check("at a glance: the features in the page's order, the goodies and the DRM-free note", /Features: Achievements, Cloud saves/.test(g.glance) && /Comes with 2 goodies: soundtrack \(MP3\), artworks\./.test(g.glance) && /Sold DRM-free/.test(g.glance), g.glance.slice(0, 500));
+    check("at a glance: the other edition, what it costs next to this one and what it adds", /Other editions:\s*Deluxe Edition: \$11\.00 more than this edition · adds Alpha Game: The Expansion, artbook/.test(g.glance), g.glance.slice(0, 700));
     check("the deal check compares the advertised discount with GOG's own 30-day low", /−50% off the list price/.test(g.deal) && /an earlier sale price, back again/.test(g.deal), g.deal.slice(0, 260));
     check("the offer countdown comes from the page's machine-readable timer", g.timer && /Offer ends in 1d|Offer ends in 2d|Offer ends in 4\dh/.test(g.deal), g.deal.slice(0, 120));
     check("the language check finds English (text + audio) and flags a missing Hebrew", g.chips[0] === "English: text + audio ✓" && g.chips[1] === "Hebrew: not supported", JSON.stringify(g.chips));

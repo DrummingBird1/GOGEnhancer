@@ -420,6 +420,38 @@
     return line("", list.length > 3 ? `Comes with ${list.length} goodies, such as ${some}.` : `Comes with ${list.length} goodies: ${some}.`);
   }
 
+  /**
+   * The other editions on sale, each with what it costs next to this one and
+   * what it adds (the items it includes that this edition does not).
+   * @returns {HTMLElement | null}
+   */
+  function editionsRow() {
+    const list = Dom.readEditions();
+    const here = list.find((e) => e.selected);
+    if (!here) return null;
+    const currency = Dom.readGamePrices().currency;
+    const box = el("div", "gog-plus-editions");
+    box.appendChild(line("", "Other editions:"));
+    const ul = el("ul");
+    for (const e of list.filter((x) => !x.selected)) {
+      let t;
+      if (e.price == null || here.price == null || !currency) t = e.name;
+      else {
+        const diff = Math.round((e.price - here.price) * 100) / 100;
+        const amount = formatPrice(Math.abs(diff), currency);
+        t = diff > 0 ? `${e.name}: ${amount} more than this edition` : diff < 0 ? `${e.name}: ${amount} less than this edition` : `${e.name}: the same price as this edition`;
+      }
+      // GOG repeats an item once per language ("lorebooks, …, lorebooks"): name it once.
+      const adds = [...new Set(e.includes.filter((i) => !here.includes.includes(i)))];
+      const li = el("li");
+      li.appendChild(el("span", "", t));
+      if (adds.length) li.append(" · ", el("span", "", `adds ${adds.slice(0, 4).join(", ")}${adds.length > 4 ? "…" : ""}`));
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    return box;
+  }
+
   /** @param {string} slug @returns {HTMLElement | null} */
   function renderFactsSection(slug) {
     const s = state.settings;
@@ -432,9 +464,15 @@
     }
     const rating = ratingRow();
     if (rating) wrap.appendChild(rating);
-    for (const row of [systemRow(), featuresRow(), goodiesRow()]) if (row) wrap.appendChild(row);
+    for (const row of [systemRow(), featuresRow(), goodiesRow(), editionsRow()]) if (row) wrap.appendChild(row);
     if (Dom.readSystems().length && !Dom.isGameOwned()) {
-      wrap.appendChild(line("is-muted", "Sold DRM-free: after buying, offline installers are in your library on gog.com, no launcher needed."));
+      // The page knows best: when it says part of the game needs a connection,
+      // point there instead of promising a fully offline game.
+      wrap.appendChild(
+        Dom.readOfflineCaveats().length
+          ? line("is-ok", "See the notes on this page before buying: part of this game needs an online connection, an account or GOG GALAXY.")
+          : line("is-muted", "Sold DRM-free: after buying, offline installers are in your library on gog.com, no launcher needed.")
+      );
     }
     if (s.changesSinceVisit) {
       const row = changesRow(slug);

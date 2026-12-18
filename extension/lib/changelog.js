@@ -110,7 +110,7 @@
       "📋 A Watching tab in the dashboard: every followed game, with a target for each or one for all",
       "📊 The price chart shades sale periods and marks the usual sale price",
       "🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import",
-      "🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, and that it is DRM-free",
+      "🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, what other editions cost and add, and that it is DRM-free, or points to the page's notes when part of it needs a connection",
       "⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them",
       "🔔 Alerts use only prices you saw in the last two days, speak your language, and open the game when clicked",
       "📈 Opening your wishlist now updates the price history of the games on it",

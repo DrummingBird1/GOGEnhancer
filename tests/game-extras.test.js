@@ -242,6 +242,41 @@ describe("At a glance", () => {
     expect(text(X().renderFactsSection(SLUG))).not.toContain("Sold DRM-free");
   });
 
+  it("points to the page's own notes instead of promising a fully offline game", () => {
+    document.body.innerHTML = gamePageHtml({ onlineOnly: true });
+    let t = text(X().renderFactsSection(SLUG));
+    expect(t).toContain("See the notes on this page before buying");
+    expect(t).not.toContain("Sold DRM-free");
+    document.body.innerHTML = gamePageHtml({ extraRequirements: "Please note: GOG GALAXY is required to access online features for No Man's Sky." });
+    expect(text(X().renderFactsSection(SLUG))).toContain("See the notes on this page before buying");
+    // A note that is not about going online (Cyberpunk 2077's seizure warning) changes nothing.
+    document.body.innerHTML = gamePageHtml({ extraRequirements: "<b>WARNING: RISK OF SEIZURE</b><br> In this game you will encounter a variety of visual effects (e.g. flashing lights during braindance sequences)." });
+    t = text(X().renderFactsSection(SLUG));
+    expect(t).toContain("Sold DRM-free");
+    expect(t).not.toContain("See the notes");
+  });
+
+  it("compares the other editions with this one: price difference and what they add", () => {
+    const base = ["Soundtrack (MP3)", "Wallpapers"];
+    document.body.innerHTML = gamePageHtml({
+      final: "55.80",
+      editions: [
+        { name: "Base Edition", slug: "cyberpunk_2077", selected: true, includes: base, price: "55.80" },
+        { name: "Ultimate Edition", slug: "cyberpunk_2077_ultimate_edition", selected: false, includes: ["Cyberpunk 2077: Phantom Liberty", ...base, "Cyberpunk 2077: Phantom Liberty"], price: "77.60" },
+        { name: "Lite Edition", slug: "cyberpunk_2077_lite", selected: false, includes: ["Wallpapers"], price: "40.00" },
+      ],
+    });
+    const box = /** @type {HTMLElement} */ (X().renderFactsSection(SLUG)).querySelector(".gog-plus-editions");
+    expect(box).toBeTruthy();
+    const items = [...box.querySelectorAll("li")].map((li) => li.textContent.replace(/\s+/g, " ").trim());
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatch(/^Ultimate Edition: \S*21\.80\S* more than this edition · adds Cyberpunk 2077: Phantom Liberty$/);
+    expect(items[1]).toMatch(/^Lite Edition: \S*15\.80\S* less than this edition$/);
+    // One edition only: no row.
+    document.body.innerHTML = gamePageHtml({ editions: [{ name: "Base Edition", slug: "x", selected: true, includes: [], price: "1" }] });
+    expect(X().renderFactsSection(SLUG)?.querySelector(".gog-plus-editions")).toBeFalsy();
+  });
+
   it("is hidden when both features are off or there is nothing to say", () => {
     state.settings.languageMeter = false;
     state.settings.changesSinceVisit = false;

@@ -104,7 +104,7 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 - ⚖️ **"Buy now or wait?"** — one answer per game, with its reasons, how sure it is and the prices it rests on. The deal check below it says the same thing.
 - 👀 **A popup about your games** and a **Watching** tab in the dashboard: what they cost now and at the lowest prices you saw, ordered by best deal, one target for many games (a price, or a percentage under each game's own price), and the watch list as a file to export and import, or as CSV.
 - 📈 **Sale periods on the price chart**, with the usual sale price of the sales you saw. Opening your wishlist records its prices too.
-- 🖥️ **At a glance**: every language the game supports, the systems it runs on and whether yours is one of them, its features, its goodies and a DRM-free note.
+- 🖥️ **At a glance**: every language the game supports, the systems it runs on and whether yours is one of them, its features, its goodies, what other editions cost and add, and a DRM-free note (or a pointer to the page's own notes when part of the game needs a connection).
 - 🗞️ **What's new after every update**: a page with the new version's changes, a short summary in the popup, and links to the Solvaris site and the donation pages.
 - ⌨️ **Dashboard keys**: `/` search, `1` / `2` switch views, `c` density, `?` the list of keys.
 

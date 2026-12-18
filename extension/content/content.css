@@ -1490,6 +1490,8 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
 .gog-plus-suggest-chip:hover { color: var(--gp-text); border-color: var(--gp-cyan); }
 .gog-plus-open-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .gog-plus-changes ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: 13px; color: var(--gp-text-dim); }
+.gog-plus-editions ul { margin: 0 0 6px; padding-inline-start: 18px; font-size: 13px; color: var(--gp-text-dim); }
+.gog-plus-editions .gog-plus-deal-line { margin-bottom: 2px; }
 
 /* ---------- panel chrome: collapse, reorder, dock ---------- */
 .gog-plus-gp-toggle,
