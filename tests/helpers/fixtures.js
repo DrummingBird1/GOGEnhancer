@@ -72,6 +72,12 @@ export function gamePageHtml({
   year = 2015,
   reviews = [],
   productId = null,
+  systems = ["windows"],
+  features = [["achievements", "Achievements"], ["cloud_saves", "Cloud saves"]],
+  goodies = [],
+  editions = [],
+  onlineOnly = false,
+  extraRequirements = "",
 } = {}) {
   const tick = '<svg class="ic-svg details__languages-icon details__languages-icon--tick"><use xlink:href="#check_tick"></use></svg>';
   return `
@@ -94,16 +100,34 @@ export function gamePageHtml({
   </div></div></div>
   <div class="table__row details__row" selenium-id="ProductTags"><div class="details__category">Tags:</div><div class="details__content">${tags
     .map((t) => `<a href="/games/x" class="details__link details__link--tag"><span class="details__link-text">${t}</span><span>, </span></a>`)
-    .join("")}</div></div>
-  <div class="table__row details__row details__row--first" selenium-id="DetailsLanguages"><div class="details__category">Languages</div><div class="details__content details__languages-row">
-    ${languages
-      .map(
-        ([name, audio, text]) => `<div class="details__languages-row--cell details__languages-row--language-name">${name}</div>
+    .join("")}${onlineOnly ? '<a href="/games/tags/online-only" class="details__link details__link--tag"><span class="details__link-text">Online-only</span></a>' : ""}</div></div>
+  ${
+    editions.length
+      ? `<div class="dropdown dropdown--bottom-left edition-picker"><span class="dropdown__trigger"><div class="edition-picker__trigger"><div class="edition-picker__label">Edition:</div><div class="edition-picker__selected-edition"> ${editions.find((e) => e.selected)?.name} </div></div></span><div class="dropdown__layer"><div class="edition-picker-list">${editions
+          .map(
+            (e) =>
+              `<a href="/en/game/${e.slug}" class="edition-picker-list__item ${e.selected ? "is-selected" : ""} ng-scope"><span class="edition-picker-list__checkbox"></span><div class="edition-picker-list__edition-name">${e.name}</div><div class="edition-picker-list__includes">Includes: ${e.includes.join(", ")}</div><span class="edition-picker-list__price ng-scope"><span class="edition-picker-list__price-discount ng-binding">-70%</span><span class="edition-picker-list__price-final _price ng-binding">${e.price}</span></span></a>`
+          )
+          .join("")}</div></div></div>`
+      : ""
+  }
+  ${extraRequirements ? `<div class="system-requrements__additional-requirements"><p>${extraRequirements}</p></div>` : ""}
+  ${languages
+    .map(
+      ([name, audio, text], i) => `<div class="table__row details__row ${i ? "details__row--without-label" : "details__row--first"}" selenium-id="DetailsLanguages"><div class="details__category">${i ? "" : "Languages"}</div><div class="details__content details__languages-row">
+      <div class="details__languages-row--cell details__languages-row--language-name">${name}</div>
       <div class="details__languages-row--cell details__languages-row--audio-support">${audio ? tick : ""}</div>
-      <div class="details__languages-row--cell details__languages-row--text-support">${text ? tick : ""}</div>`
-      )
-      .join("")}
-  </div></div>
+      <div class="details__languages-row--cell details__languages-row--text-support">${text ? tick : ""}</div>
+    </div></div>`
+    )
+    .join("")}
+  <div class="productcard-os-support" selenium-id="SupportedOperatingSystems">${systems.map((os) => `<svg class="ic-svg productcard-os-support__system productcard-os-support__system--${os}"><use xlink:href="#${os}"></use></svg>`).join("")}</div>
+  ${features
+    .map(
+      ([key, name], i) => `<div class="table__row details__rating details__row ${i ? "" : "details__row--first"}"><div class="details__category table__row-label">${i ? "" : " Game features "}</div><div class="details__content table__row-content"><a href="/games?features=${key}" class="details__feature"><svg class="details__feature-icon"><use xlink:href="#${key}"></use></svg> ${name} <svg class="details__feature-chevron-icon"></svg></a></div></div>`
+    )
+    .join("")}
+  ${goodies.length ? `<div class="goodies goodies--inline">${goodies.map((g) => `<span class="goodies__item"><svg class="ic-svg goodies__icon"></svg><span class="goodies__description-text">\n ${g}\n </span></span>`).join("")}</div>` : ""}
   <div selenium-id="ReviewsList"><div class="reviews__main-col">${reviews
     .map(
       ({ stars, verified }) => `<article class="review__item"><span class="review__stars">${[1, 2, 3, 4, 5]

@@ -3,10 +3,12 @@
  * GOG+ onboarding wizard logic.
  *
  * Steps:
- *   1 — pick currency
- *   2 — pick region preset (sets VAT)
- *   3 — toggle features
- *   4 — done
+ *   1 — pick a currency (and, if asked for, a tax estimate)
+ *   2 — notifications, off unless ticked
+ *   3 — done
+ *
+ * Closing the page halfway is safe: the built-in defaults convert nothing, add
+ * no tax and send no notification.
  */
 
 /** The wizard's controls are looked up by id / selector and used as inputs, buttons, … — typed loosely. */
@@ -15,12 +17,13 @@ const $ = (id) => document.getElementById(id);
 /** @type {(selector: string) => NodeListOf<HTMLElement>} */
 const $$ = (selector) => document.querySelectorAll(selector);
 
+/** Tax only: the currency is the one picked in the cards. */
 const PRESETS = {
-  il: { targetCurrency: "ILS", vatPercent: 18, vatLabel: "כולל מע״מ" },
-  eu: { targetCurrency: "EUR", vatPercent: 20, vatLabel: "incl. VAT" },
-  uk: { targetCurrency: "GBP", vatPercent: 20, vatLabel: "incl. VAT" },
-  pl: { targetCurrency: "PLN", vatPercent: 23, vatLabel: "z VAT" },
-  us: { targetCurrency: "USD", vatPercent: 0, vatLabel: "" },
+  il: { vatPercent: 18, vatLabel: "כולל מע״מ" },
+  eu: { vatPercent: 20, vatLabel: "incl. VAT" },
+  uk: { vatPercent: 20, vatLabel: "incl. VAT" },
+  pl: { vatPercent: 23, vatLabel: "z VAT" },
+  us: { vatPercent: 0, vatLabel: "" },
   none: { vatPercent: 0, vatLabel: "" },
 };
 
@@ -53,12 +56,6 @@ $$(".currency-card").forEach((btn) => {
     btn.classList.add("selected");
     state.selectedCurrency = btn.dataset.cur;
     $("next1").disabled = false;
-
-    // Auto-pick a sensible region for the chosen currency
-    const map = { ILS: "il", EUR: "eu", GBP: "uk", PLN: "pl", USD: "us" };
-    if (map[state.selectedCurrency]) {
-      state.selectedPreset = map[state.selectedCurrency];
-    }
   });
 });
 
@@ -66,14 +63,13 @@ $$(".currency-card").forEach((btn) => {
 (async () => {
   const sel = $("moreCurrency");
   const C = window.GOG_PLUS_CURRENCIES;
-  if (!sel || !C) return;
   const { uiLanguage } = await window.GOGPlusStorage.get({ uiLanguage: "en" });
   const withCard = new Set(["USD", "ILS", "EUR", "GBP", "PLN", "RUB"]);
   for (const c of C.TABLE) {
     if (withCard.has(c.code)) continue;
     const opt = document.createElement("option");
     opt.value = c.code;
-    opt.textContent = C.label(c.code, uiLanguage || "en");
+    opt.textContent = C.label(c.code, uiLanguage);
     sel.appendChild(opt);
   }
   sel.addEventListener("change", () => {
@@ -85,88 +81,47 @@ $$(".currency-card").forEach((btn) => {
   $$(".currency-card").forEach((b) => b.addEventListener("click", () => { sel.value = ""; }));
 })();
 
-$("next1").addEventListener("click", async () => {
-  await window.GOGPlusStorage.set({
-    targetCurrency: state.selectedCurrency,
-    currencyConverter: state.selectedCurrency !== "none",
-  });
-  // Pre-select region based on currency
-  if (state.selectedPreset) {
-    document
-      .querySelector(`.region-card[data-preset="${state.selectedPreset}"]`)
-      ?.classList.add("selected");
-  }
-  showStep(2);
-});
-
-/* ---- step 2: region preset ---- */
-
 $$(".region-card").forEach((btn) => {
   btn.addEventListener("click", () => {
-    $$(".region-card").forEach((b) =>
-      b.classList.remove("selected")
-    );
-    btn.classList.add("selected");
+    $$(".region-card").forEach((b) => b.classList.toggle("selected", b === btn));
     state.selectedPreset = btn.dataset.preset;
   });
 });
 
-$("next2").addEventListener("click", async () => {
-  if (state.selectedPreset && PRESETS[state.selectedPreset]) {
-    await window.GOGPlusStorage.set({
-      ...PRESETS[state.selectedPreset],
-      regionPreset: state.selectedPreset,
-      taxEstimator:
-        state.selectedPreset !== "none" && PRESETS[state.selectedPreset].vatPercent > 0,
-    });
-  } else if (!state.selectedPreset) {
-    // Continuing without choosing must not leave another country's VAT in place
-    // (the built-in defaults are Israeli): convert the currency, estimate no tax.
-    await window.GOGPlusStorage.set({ regionPreset: "custom", taxEstimator: false, vatPercent: 0, vatLabel: "" });
-  }
-  showStep(3);
-});
-
-/* ---- step 3: features ---- */
-
-$("next3").addEventListener("click", async () => {
-  const features = {
-    designInjection: $("f-design").checked,
-    drmFreeBanner: $("f-banner").checked,
-    refundBadge: $("f-refund").checked,
-    modIndicator: $("f-mods").checked,
-    priceHistoryTracking: $("f-history").checked,
-    itadCompare: $("f-itad").checked,
-    wishlistAlerts: $("f-wlAlerts").checked,
-    customTags: $("f-tags").checked,
-    hebrewTranslations: $("f-hebrew").checked,
-    rtlLayout: $("f-rtl").checked,
-    enabled: true,
-  };
-  await window.GOGPlusStorage.set(features);
-  // Pre-select default theme on entry
-  document.querySelector('.theme-card[data-theme="neon"]')?.classList.add("selected");
-  state.selectedTheme = "neon";
-  showStep(4);
-});
-
-/* ---- step 4: theme ---- */
-
-$$(".theme-card").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    $$(".theme-card").forEach((b) => b.classList.remove("selected"));
-    btn.classList.add("selected");
-    state.selectedTheme = btn.dataset.theme;
+$("next1").addEventListener("click", async () => {
+  // No region picked means no tax, also for someone running the wizard again.
+  const tax = PRESETS[state.selectedPreset] || PRESETS.none;
+  await window.GOGPlusStorage.set({
+    targetCurrency: state.selectedCurrency,
+    currencyConverter: state.selectedCurrency !== "none",
+    ...tax,
+    taxEstimator: tax.vatPercent > 0,
+    regionPreset: "custom",
   });
+  showStep(2);
+});
+
+/* ---- step 2: notifications ---- */
+
+// Wishlist drops are notifications too: ticking them turns notifications on.
+$("f-wishlistDrops").addEventListener("change", () => {
+  if ($("f-wishlistDrops").checked) $("f-notify").checked = true;
+});
+$("f-notify").addEventListener("change", () => {
+  if (!$("f-notify").checked) $("f-wishlistDrops").checked = false;
 });
 
 $("finish").addEventListener("click", async () => {
   await window.GOGPlusStorage.set({
-    theme: state.selectedTheme || "neon",
+    desktopNotifications: $("f-notify").checked,
+    wishlistPriceAlerts: $("f-wishlistDrops").checked,
+    enabled: true,
     onboardingComplete: true,
   });
-  showStep(5);
+  showStep(3);
 });
+
+$("openSettings").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
 /* ---- back buttons ---- */
 
@@ -178,12 +133,11 @@ $$('[data-action="back"]').forEach((btn) => {
 
 // Init
 window.GOGPlusStorage.get({ uiLanguage: "en" }).then((s) => {
-  window.GOGPlusI18n?.apply(s.uiLanguage || "en");
+  window.GOGPlusI18n.apply(s.uiLanguage);
 });
-const versionEl = $("onboardingVersion");
-if (versionEl) versionEl.textContent = `v${chrome.runtime.getManifest().version}`;
+$("onboardingVersion").textContent = `v${chrome.runtime.getManifest().version}`;
 showStep(1);
 
-$("closeBtn")?.addEventListener("click", () => {
+$("closeBtn").addEventListener("click", () => {
   window.close();
 });

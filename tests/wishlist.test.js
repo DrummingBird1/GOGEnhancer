@@ -152,6 +152,20 @@ describe("updateWishlistFilterCounts", () => {
     const genreHost = document.getElementById("gog-plus-wlfilters-genres");
     expect(genreHost.querySelector('button[data-f="genre-horror"]')).not.toBeNull();
   });
+
+  it("shows a stored genre as text, never as markup (an older import could hold anything)", () => {
+    state.settings.gameGenres = { hades: "<img src=x onerror=alert(1)>" };
+    document.body.innerHTML = `
+      <div id="host">${cardHtml({ slug: "hades" })}</div>
+      ${FILTER_BAR_HTML}
+    `;
+    const bar = document.getElementById("gog-plus-wlfilters");
+    updateWishlistFilterCounts(bar);
+    const genreHost = document.getElementById("gog-plus-wlfilters-genres");
+    expect(genreHost.querySelector("img")).toBeNull();
+    expect(genreHost.querySelector(".gog-plus-wlfilter-label").textContent).toBe("<img src=x onerror=alert(1)>");
+    delete state.settings.gameGenres;
+  });
 });
 
 describe("applyWishlistFilter", () => {

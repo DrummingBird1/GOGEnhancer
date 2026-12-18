@@ -50,11 +50,22 @@
     const Cur = window.GOGPlusCurrency;
     const withSymbol = Cur?.parsePrice(s, code && Cur.CODE_TO_SYMBOL[code] ? code : null);
     if (withSymbol != null) return withSymbol;
-    const m = s.match(/\d[\d.,]*/);
+    // A bare number (no symbol), in any of the site's formats: "1,299.00",
+    // "1 299,00" (spaces or NBSP group thousands), "1.299,00", "26 069", "4'499".
+    const m = s.match(/\d(?:[\d.,'\s  ]*\d)?/);
     if (!m) return null;
-    let raw = m[0];
-    if (raw.includes(",") && !raw.includes(".") && /,\d{1,2}$/.test(raw)) raw = raw.replace(",", ".");
-    else raw = raw.replace(/,/g, "");
+    let raw = m[0].replace(/['\s  ]/g, "");
+    const lastDot = raw.lastIndexOf(".");
+    const lastComma = raw.lastIndexOf(",");
+    if (lastDot >= 0 && lastComma >= 0) {
+      // Both: the later one is the decimal mark.
+      raw = lastComma > lastDot ? raw.replace(/\./g, "").replace(",", ".") : raw.replace(/,/g, "");
+    } else if (lastComma >= 0) {
+      raw = /^\d+,\d{1,2}$/.test(raw) ? raw.replace(",", ".") : raw.replace(/,/g, "");
+    } else if (lastDot >= 0) {
+      // "1.299" or "1.299.000" group thousands; "12.99" is a decimal.
+      if (!/^\d+\.\d{1,2}$/.test(raw)) raw = raw.replace(/\./g, "");
+    }
     const v = parseFloat(raw);
     return Number.isFinite(v) ? v : null;
   }
@@ -137,6 +148,59 @@
     };
   }
 
+  const BUY_AREA_SEL = '[class*="product-actions"], [class*="ProductActions"], [selenium-id*="ProductActions"]';
+  const LIST_PRICE_SEL = 's, del, strike, [selenium-id="ProductBasePrice"], [class*="base-amount"], [selenium-id="LowestPriceBeforeDiscount"]';
+
+  /**
+   * The price in the page's own structured data (JSON-LD `offers`): the same
+   * figure the page shows, in the visitor's currency, "0" for a free game.
+   * Games that can't be bought yet have no offer.
+   * @returns {{ value: number, currency: string } | null}
+   */
+  function offerPrice() {
+    for (const item of ldItems()) {
+      const offer = Array.isArray(item?.offers) ? item.offers[0] : item?.offers;
+      const value = parseFloat(offer?.price);
+      if (Number.isFinite(value) && value >= 0 && /^[A-Z]{3}$/.test(offer?.priceCurrency)) return { value, currency: offer.priceCurrency };
+    }
+    return null;
+  }
+
+  /**
+   * What this game costs now, or null when the page does not say so clearly:
+   * the price it shows, or else the one in its structured data. Never a price
+   * from elsewhere on the page — recommendations and add-ons show prices of
+   * OTHER games.
+   * @returns {number | null}
+   */
+  function askingPrice() {
+    const seen = shownPrice();
+    if (seen !== null) return seen;
+    const offer = offerPrice();
+    return offer && offer.value > 0 && offer.currency === pageCurrencyCode() ? offer.value : null;
+  }
+
+  /**
+   * The price as the page shows it: the site's own "final price" hook, or else
+   * the one price that stands in the buy area.
+   * @returns {number | null}
+   */
+  function shownPrice() {
+    const code = pageCurrencyCode();
+    const final = priceOf(G.findFinalPrice(), code);
+    if (final) return final.value;
+    /** @type {Set<number>} */
+    const found = new Set();
+    for (const area of document.querySelectorAll(BUY_AREA_SEL)) {
+      for (const el of G.findPriceNodes(area).nodes) {
+        if (el.closest(LIST_PRICE_SEL) || el.querySelector(LIST_PRICE_SEL) || !shown(el)) continue;
+        const p = priceOf(el, code);
+        if (p) found.add(p.value);
+      }
+    }
+    return found.size === 1 ? [...found][0] : null;
+  }
+
   /**
    * The offer's end as the page's machine-readable `timer` attribute (an ISO
    * date-time with an offset), or null. The visible text is ambiguous
@@ -154,11 +218,12 @@
    * @returns {Record<string, { audio: boolean, text: boolean }> | null}
    */
   function readLanguages() {
-    const host = document.querySelector('[selenium-id="DetailsLanguages"]');
-    if (!host || !G.isSiteElement(host)) return null;
+    // The live page has one such row per language, all in the page from the start
+    // (the ones behind "show more" are only hidden).
+    const hosts = [...document.querySelectorAll('[selenium-id="DetailsLanguages"]')].filter(G.isSiteElement);
     /** @type {Record<string, { audio: boolean, text: boolean }>} */
     const out = {};
-    for (const nameEl of host.querySelectorAll(".details__languages-row--language-name")) {
+    for (const nameEl of hosts.flatMap((h) => [...h.querySelectorAll(".details__languages-row--language-name")])) {
       const name = text(nameEl);
       if (!name) continue;
       // The audio / text cells are the siblings that follow the name cell, up to
@@ -227,23 +292,27 @@
     return [...seen];
   }
 
+  /** Every object of the page's JSON-LD. @returns {any[]} */
+  function ldItems() {
+    /** @type {any[]} */
+    const out = [];
+    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try {
+        out.push(...[JSON.parse(s.textContent || "")].flat());
+      } catch {
+        // Malformed JSON-LD is the page's problem.
+      }
+    }
+    return out;
+  }
+
   /**
    * The page's schema.org Product (JSON-LD), or null. It carries the product id
    * (`sku`) and the release date, both far more stable than any class name.
    * @returns {any | null}
    */
   function ldProduct() {
-    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-      try {
-        const data = JSON.parse(s.textContent || "");
-        for (const item of Array.isArray(data) ? data : [data]) {
-          if (item && (item.sku || item.releaseDate)) return item;
-        }
-      } catch {
-        // Malformed JSON-LD is the page's problem.
-      }
-    }
-    return null;
+    return ldItems().find((item) => item && (item.sku || item.releaseDate)) || null;
   }
 
   /** Release year from the page's JSON-LD, or null. */
@@ -279,6 +348,116 @@
   }
 
   /** Everything a game page says about the game, for the facts cache and the panel. */
+  /**
+   * The systems the page lists, from the icons in `[selenium-id="SupportedOperatingSystems"]`
+   * (`productcard-os-support__system--windows|osx|linux`, live page 2026-12-18).
+   * @returns {Array<"windows" | "mac" | "linux">}
+   */
+  function readSystems() {
+    const host = document.querySelector('[selenium-id="SupportedOperatingSystems"]');
+    if (!host || !G.isSiteElement(host)) return [];
+    /** @type {Array<"windows" | "mac" | "linux">} */
+    const out = [];
+    for (const [cls, os] of /** @type {const} */ ([["windows", "windows"], ["osx", "mac"], ["linux", "linux"]])) {
+      if (host.querySelector(`.productcard-os-support__system--${cls}`)) out.push(os);
+    }
+    return out;
+  }
+
+  /**
+   * The "Game features" rows: one link per feature, `a.details__feature` with
+   * `href="/games?features=<key>"` and the feature's name as text.
+   * @returns {Array<{ key: string, name: string }>}
+   */
+  function readFeatures() {
+    const out = [];
+    for (const a of document.querySelectorAll("a.details__feature")) {
+      if (!G.isSiteElement(a)) continue;
+      const key = /features=([a-z0-9_-]+)/i.exec(a.getAttribute("href") || "")?.[1];
+      const name = text(a);
+      if (key && name && !out.some((f) => f.key === key)) out.push({ key, name });
+    }
+    return out;
+  }
+
+  /** The names of the goodies (soundtrack, artbook…), from `.goodies__item .goodies__description-text`. @returns {string[]} */
+  function readGoodies() {
+    const out = [];
+    for (const t of document.querySelectorAll(".goodies__item .goodies__description-text")) {
+      if (!G.isSiteElement(t)) continue;
+      const name = text(t);
+      if (name && !out.includes(name)) out.push(name);
+    }
+    return out;
+  }
+
+  /**
+   * The editions GOG sells this game in, from the edition picker (checked on the
+   * live Cyberpunk 2077 and Divinity: Original Sin 2 pages, 2026-12-18):
+   * `a.edition-picker-list__item[href="/en/game/<slug>"]`, the current one with
+   * `.is-selected`, holding `__edition-name`, `__includes` ("Includes: a, b, c")
+   * and `__price-final` (a bare number in the page's currency). Empty when the
+   * page has one edition only.
+   * @returns {Array<{ name: string, slug: string | null, selected: boolean, includes: string[], price: number | null }>}
+   */
+  function readEditions() {
+    const code = pageCurrencyCode();
+    const out = [];
+    for (const a of document.querySelectorAll("a.edition-picker-list__item")) {
+      if (!G.isSiteElement(a)) continue;
+      const name = text(a.querySelector(".edition-picker-list__edition-name"));
+      if (!name) continue;
+      const inc = text(a.querySelector(".edition-picker-list__includes")).replace(/^[^:]*:\s*/, "");
+      out.push({
+        name,
+        slug: G.slugFromHref(a.getAttribute("href")) || null,
+        selected: a.classList.contains("is-selected"),
+        includes: inc ? inc.split(/,\s+/).filter(Boolean) : [],
+        price: numberFromText(text(a.querySelector(".edition-picker-list__price-final")), code),
+      });
+    }
+    return out.length > 1 ? out : [];
+  }
+
+  /**
+   * Does the page itself warn that the game is not fully offline? Two places say
+   * so on the live site (2026-12-18): the "Online-only" tag
+   * (`a.details__link--tag[href=".../tags/online-only"]`, Gwent) and the extra
+   * notes under the system requirements (`.system-requrements__additional-requirements`
+   * — GOG's spelling — e.g. "GOG GALAXY is required to access online features",
+   * No Man's Sky). Other notes there (a seizure warning) are not caveats.
+   * @returns {Array<"online-only" | "online-parts">}
+   */
+  function readOfflineCaveats() {
+    /** @type {Array<"online-only" | "online-parts">} */
+    const out = [];
+    const tag = [...document.querySelectorAll("a.details__link--tag")].some((a) => G.isSiteElement(a) && /\/online-only\/?$/i.test(a.getAttribute("href") || ""));
+    if (tag) out.push("online-only");
+    const notes = [...document.querySelectorAll(".system-requrements__additional-requirements")].filter((e) => G.isSiteElement(e)).map(text).join(" ");
+    if (notesSayOnline(notes)) out.push("online-parts");
+    return out;
+  }
+
+  // The notes are translated with the site (checked live on /de, /fr, /pl,
+  // /ru and /zh, 2026-12-18); "GOG GALAXY" stays as it is in every language.
+  const ONLINE_NOTE = new RegExp(
+    [
+      "GOG\\s*GALAXY", "launcher", "third[- ]party account", "account is required", "requires an? (?:\\p{L}+ )?account",
+      "online", "internet", "en ligne", "en línea", "sieci", "sieciow", "онлайн", "интернет", "сетев", "在线", "联网", "線上", "網路",
+    ].map((w) => (/^\p{Script=Han}/u.test(w) ? w : `(?<![\\p{L}])${w}`)).join("|"),
+    "iu"
+  );
+  // A sentence that says something is NOT needed ("LAN does not require GOG
+  // GALAXY", "Il n'est pas nécessaire d'utiliser GOG GALAXY") is no caveat.
+  const NOT_NEEDED = /\b(?:not|no|without)\b[^.]*\b(?:requir|need)|doesn['’]t (?:requir|need)|n['’]est pas (?:nécessaire|obligatoire|requis)|nicht (?:erforderlich|benötigt|notwendig|nötig)|ohne |no es necesari|no se requiere|nie jest (?:wymagan|potrzebn)|не (?:требуется|нужен|нужно|обязател)|无需|不需要|無需|不需/iu;
+
+  /** @param {string} notes @returns {boolean} */
+  function notesSayOnline(notes) {
+    return String(notes)
+      .split(/(?<=[.!?。！？])\s*/u)
+      .some((s) => ONLINE_NOTE.test(s) && !NOT_NEEDED.test(s));
+  }
+
   function readGameFacts() {
     return {
       title: G.gameTitle(),
@@ -392,6 +571,16 @@
     return out;
   }
 
+  /**
+   * How many links to games the page's own content has, whatever they look
+   * like. What tells "the tiles were renamed" from "nothing to show".
+   */
+  function gameLinkCount() {
+    const root = G.pageType() === "wishlist" ? document.querySelector(".account__products") : document;
+    if (!root) return 0;
+    return G.findCards(root, { includeProcessed: true }).filter((a) => !a.closest(".menu-v3, header, footer")).length;
+  }
+
   /** The grid that holds the catalog tiles, or null. */
   function catalogGrid() {
     const sel = document.querySelector(".paginated-products-grid");
@@ -429,6 +618,31 @@
   /** Real wishlist rows only (never the header menu's tiles). */
   function wishlistRows() {
     return Array.from(document.querySelectorAll(".product-row--wishlist")).filter(G.isSiteElement);
+  }
+
+  /**
+   * Is every game of the wishlist on the page right now? Only then may a game
+   * that is missing be forgotten. A pager, a filter or page number in the
+   * address, or text in any search box means there may be more; when in doubt
+   * the answer is no, and nothing is forgotten.
+   */
+  function wishlistIsWhole() {
+    return wishlistRows().length > 0 && nothingHidden();
+  }
+
+  /** The list was drawn and has no game in it (asked only after waiting for it to load). */
+  function wishlistIsEmpty() {
+    const list = document.querySelector(".account__products");
+    return !!list && G.isSiteElement(list) && shown(list) && !wishlistRows().length && !list.querySelector('a[href*="/game/"], [class*="spinner"], [class*="loading"]') && nothingHidden();
+  }
+
+  function nothingHidden() {
+    if (location.search || location.hash.length > 1) return false;
+    const pager = Array.from(document.querySelectorAll('[class*="pagination"], [class*="pagin-"], [class*="load-more"]')).some((e) => G.isSiteElement(e) && shown(e));
+    const search = Array.from(document.querySelectorAll('input[type="text"], input[type="search"], input:not([type])')).some(
+      (e) => G.isSiteElement(e) && /** @type {HTMLInputElement} */ (e).value.trim() !== ""
+    );
+    return !pager && !search;
   }
 
   /** The list container the rows live in, or null. */
@@ -493,6 +707,9 @@
     isLoggedIn,
     isGameOwned,
     readGamePrices,
+    askingPrice,
+    shownPrice,
+    offerPrice,
     promoEndRaw,
     readLanguages,
     readRating,
@@ -503,14 +720,23 @@
     readReleaseDate,
     readProductId,
     readGameFacts,
+    readSystems,
+    readFeatures,
+    readGoodies,
+    readEditions,
+    readOfflineCaveats,
+    notesSayOnline,
     bundleSlugs,
     readBundleItems,
     readReviews,
     reviewsMount,
     catalogTiles,
+    gameLinkCount,
     catalogGrid,
     readTile,
     wishlistRows,
+    wishlistIsWhole,
+    wishlistIsEmpty,
     wishlistList,
     readWishlistRow,
     homeSaleBanner,

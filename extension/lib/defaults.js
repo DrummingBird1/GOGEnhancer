@@ -16,7 +16,7 @@
 (() => {
   "use strict";
 
-  const SETTINGS_VERSION = 3;
+  const SETTINGS_VERSION = 4;
 
   /**
    * @typedef {Object} Settings
@@ -121,6 +121,10 @@
    * @property {number} monthlyGoal games to finish per month (0 = no goal)
    * @property {Record<string, true | string>} ownedSlugs slug -> date first seen in the library (learned from the site's own labels)
    * @property {Record<string, true | string>} notInterested slug -> date hidden from catalogs
+   * @property {Record<string, { p: number, at: number, checked: number }>} storeLows lowest price ever per CheapShark (USD), a one-week cache
+   * @property {Record<string, string[]>} contractMisses check id → pages where a required part was missing (content/dom-contract.js)
+   * @property {string} updateDot the version whose "what's new" dot is on the toolbar icon, or ""
+   * @property {Record<string, string>} watchMuted slug -> day the user stopped watching it
    * @property {Record<string, GameFacts>} gameFacts per-game facts read from game pages (languages, ratings, last price…)
    * @property {Record<string, string>} catalogPresets name -> saved catalog path + query
    * @property {Record<string, {threshold: number, currency: string}>} tagAlerts tag name -> alert for every game with that tag
@@ -296,9 +300,9 @@
     // feature toggles
     enabled: true,
     currencyConverter: true,
-    taxEstimator: true,
+    taxEstimator: false,
     refundBadge: true,
-    drmFreeBanner: true,
+    drmFreeBanner: false,
     hideExpiredSales: true,
     hebrewTranslations: false,
     rtlLayout: false,
@@ -306,7 +310,7 @@
     wishlistFilters: true,
     modIndicator: true,
     cleanLayout: true,
-    designInjection: true,
+    designInjection: false,
     priceHistoryTracking: true,
     lowestPriceBadge: true,
     itadCompare: true,
@@ -320,14 +324,14 @@
     historyMaxEntries: 100,
 
     // currency + region
-    targetCurrency: "ILS",
+    targetCurrency: "none", // until the user picks one: nobody is assumed to live anywhere
     rates: Object.fromEntries(CURRENCY_TABLE.filter((c) => c.code !== "USD").map((c) => [c.code, c.rate])),
     ratesUpdatedAt: 0,
     lastFxError: null,
-    vatPercent: 18,
-    vatLabel: "כולל מע״מ",
-    regionPreset: "il",
-    theme: "neon",
+    vatPercent: 0,
+    vatLabel: "",
+    regionPreset: "none",
+    theme: "native",
     uiLanguage: "en",
     wishlistAlertPercent: 20,
     priceCompareTable: true,
@@ -404,6 +408,10 @@
     ownedSlugs: {},
     notInterested: {},
     gameFacts: {},
+    storeLows: {},
+    contractMisses: {},
+    watchMuted: {},
+    updateDot: "",
     catalogPresets: {},
     tagAlerts: {},
     statusDates: {},

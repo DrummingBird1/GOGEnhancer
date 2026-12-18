@@ -20,8 +20,13 @@
   const PER_BROWSER_KEYS = [
     "syncFolderName", "lastFolderSyncAt", "syncBaseMeta", "syncConflicts",
     "autoSync", "autoBackup", "lastAutoBackupAt", "webhookUrl", "webhookEnabled",
-    "notifyQueue", "tourSeen", "netLog", "failureLog", "failureSeenAt",
+    "notifyQueue", "tourSeen", "netLog", "failureLog", "failureSeenAt", "contractMisses", "storeLows", "updateDot",
+    // One-off migration marks: they describe this profile, not the user's data.
+    "langsRereadV5",
   ];
+
+  /** Price points kept per game: the `historyMaxEntries` setting's range, and what an import may carry. */
+  const HISTORY_LIMITS = { min: 10, max: 500, default: 100 };
 
   const PROTO_NAMES = new Set(["__proto__", "constructor", "prototype", "hasOwnProperty", "toString", "valueOf"]);
   const SLUG_RE = /^[a-z0-9_-]{1,120}$/;
@@ -81,7 +86,9 @@
     tags: (v) => slugMap(v, (a) => (Array.isArray(a) ? a.filter((t) => typeof t === "string").map((t) => t.slice(0, 60)).slice(0, 50) : undefined)),
     notes: (v) => slugMap(v, (n) => str(n, 20000)),
     gameStatus: (v) => slugMap(v, (s) => str(s, 30)),
-    gameGenres: (v) => slugMap(v, (s) => str(s, 30)),
+    // A genre is a bucket name ("rpg", "horror"): it becomes a CSS class and
+    // button text, so anything else from a backup or sync file is dropped.
+    gameGenres: (v) => slugMap(v, (s) => (typeof s === "string" && /^[a-z][a-z0-9-]{0,29}$/.test(s) ? s : undefined)),
     statusDates: (v) => slugMap(v, (o) => (isPlainObject(o) ? o : undefined)),
     tagColors: (v) => {
       /** @type {Record<string, string>} */
@@ -94,8 +101,16 @@
         Array.isArray(arr)
           ? arr
               .filter((e) => isPlainObject(e) && Number.isFinite(e.p) && isDate(e.d) && isCurrency(e.c))
-              .map((e) => ({ ...e, p: Number(e.p), d: e.d, c: e.c }))
-              .slice(-400)
+              // Only the known fields, each checked: a number in `l` (last seen
+              // day) would make the history budget's date sort throw on every write.
+              .map((e) => {
+                /** @type {{ p: number, d: string, c: string, l?: string, b?: number }} */
+                const out = { p: Number(e.p), d: e.d, c: e.c };
+                if (isDate(e.l)) out.l = e.l;
+                if (Number.isFinite(e.b) && e.b > 0) out.b = Number(e.b);
+                return out;
+              })
+              .slice(-HISTORY_LIMITS.max)
           : undefined
       ),
     purchaseLog: (v) =>
@@ -112,7 +127,10 @@
       slugMap(v, (a) => (isPlainObject(a) && Number.isFinite(a.threshold) && isCurrency(a.currency) ? { ...a, threshold: Number(a.threshold) } : undefined)),
     ownedSlugs: (v) => slugMap(v),
     notInterested: (v) => slugMap(v),
+    watchMuted: (v) => slugMap(v, (d) => (isDate(d) ? d : undefined)),
     gameFacts: (v) => slugMap(v, (o) => (isPlainObject(o) ? o : undefined)),
+    storeLows: (v) =>
+      slugMap(v, (o) => (isPlainObject(o) && [o.p, o.at, o.checked].every((n) => Number.isFinite(n) && n > 0) ? o : undefined)),
     packInfo: (v) => slugMap(v, (o) => (isPlainObject(o) ? o : undefined)),
     noteHistory: (v) => slugMap(v, (o) => (Array.isArray(o) ? o : undefined)),
     wishlistSlugs: (v) => (Array.isArray(v) ? v.filter(isSlug) : []),
@@ -202,7 +220,7 @@
   }
 
   const api = {
-    isGogImageUrl, PER_BROWSER_KEYS, isSlug, isPlainObject, isDate, isCurrency, safeHex, slugMap,
+    isGogImageUrl, PER_BROWSER_KEYS, HISTORY_LIMITS, isSlug, isPlainObject, isDate, isCurrency, safeHex, slugMap,
     sanitizeStorage, csvCell, CSV_BOM, safeFileName,
   };
   if (typeof window !== "undefined") /** @type {any} */ (window).GOGPlusValidate = api;

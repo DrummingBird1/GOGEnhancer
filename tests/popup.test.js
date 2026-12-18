@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { resolve } from "node:path";
+import { dayOffset } from "./helpers/days.js";
+import { pageBody } from "./helpers/page-body.js";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/i18n.js");
@@ -6,61 +9,24 @@ await import("../extension/lib/storage.js");
 await import("../extension/lib/changelog.js");
 await import("../extension/lib/digest-html.js");
 
-const BOOLEAN_IDS = [
-  "taxEstimator",
-  "refundBadge",
-  "drmFreeBanner",
-  "modIndicator",
-  "hideExpiredSales",
-  "cleanLayout",
-  "skeletonLoaders",
-  "designInjection",
-  "richTooltips",
-  "customTags",
-  "wishlistFilters",
-  "wishlistAlerts",
-  "priceHistoryTracking",
-  "lowestPriceBadge",
-  "refundTimer",
-  "itadCompare",
-  "priceCompareTable",
-  "hebrewTranslations",
-  "rtlLayout",
-];
+await import("../extension/lib/validate.js");
+await import("../extension/lib/history-core.js");
+await import("../extension/lib/deals.js");
+await import("../extension/lib/purchases.js");
+await import("../extension/lib/verdict.js");
+await import("../extension/lib/watch-view.js");
 
-function fixtureHtml() {
-  const toggles = BOOLEAN_IDS.map((id) => `<input type="checkbox" id="${id}">`).join("\n");
-  return `
-    <input type="checkbox" id="masterEnabled">
-    <div id="whatsNew" hidden>
-      <span id="whatsNewVersion"></span>
-      <ul id="whatsNewList"></ul>
-      <button id="whatsNewDismiss"></button>
-    </div>
-    <div id="rateStrip"></div>
-    <div id="dealsSection" hidden>
-      <ul id="dealsList"></ul>
-    </div>
-    <div id="digestSection" hidden>
-      <button id="digestDownload" type="button">Save as page</button>
-      <ul id="digestList"></ul>
-    </div>
-    <select id="targetCurrency">
-      <option value="none">Off</option>
-      <option value="ILS">ILS</option>
-      <option value="EUR">EUR</option>
-      <option value="GBP">GBP</option>
-      <option value="RUB">RUB</option>
-      <option value="PLN">PLN</option>
-    </select>
-    <input type="number" id="vatPercent">
-    <button id="refreshRates">refresh</button>
-    ${toggles}
-    <button id="openTags"></button>
-    <button id="openOptions"></button>
-    <button id="reload"></button>
-  `;
-}
+/** The page's own markup, so the test can't drift from what ships. */
+const fixtureHtml = () =>
+  pageBody(resolve(__dirname, "../extension/popup/popup.html"));
+
+const $ = (id) => document.getElementById(id);
+const setLocal = (o) => new Promise((r) => chrome.storage.local.set(o, r));
+/** Months at 20, one sale at 12, then `price` seen `ago` days ago. */
+const history = (price, ago = 0) => [
+  { d: dayOffset(200), p: 20, c: "USD" }, { d: dayOffset(150), p: 12, c: "USD" }, { d: dayOffset(140), p: 20, c: "USD" }, { d: dayOffset(ago), p: price, c: "USD" },
+];
+const names = (id) => [...document.querySelectorAll(`#${id} .watch-name`)].map((n) => n.textContent);
 
 async function bootPopup() {
   document.body.innerHTML = fixtureHtml();
@@ -79,25 +45,14 @@ beforeEach(() => {
 });
 
 describe("popup load()", () => {
-  it("reflects stored settings into the master toggle, currency, and VAT fields", async () => {
+  it("reflects stored settings into the master toggle and the currency", async () => {
     await new Promise((r) =>
-      chrome.storage.sync.set({ enabled: false, targetCurrency: "EUR", vatPercent: 21 }, r)
+      chrome.storage.sync.set({ enabled: false, targetCurrency: "EUR" }, r)
     );
     await bootPopup();
     expect(document.getElementById("masterEnabled").checked).toBe(false);
     expect(document.getElementById("targetCurrency").value).toBe("EUR");
-    expect(document.getElementById("vatPercent").value).toBe("21");
     expect(document.body.classList.contains("disabled")).toBe(true);
-  });
-
-  it("checks every boolean toggle from its stored value", async () => {
-    await new Promise((r) =>
-      chrome.storage.sync.set({ hebrewTranslations: true, rtlLayout: true }, r)
-    );
-    await bootPopup();
-    expect(document.getElementById("hebrewTranslations").checked).toBe(true);
-    expect(document.getElementById("rtlLayout").checked).toBe(true);
-    expect(document.getElementById("customTags").checked).toBe(true); // default is true
   });
 
   it("falls back to bundled-rates copy when no rate has ever been fetched", async () => {
@@ -152,36 +107,41 @@ describe("What's new panel", () => {
     expect(document.getElementById("whatsNewList").children.length).toBeGreaterThan(0);
   });
 
-  it("lists the headline changes only, with a link to the rest, so the popup stays short", async () => {
+  it("shows the new version's first four lines and a link to its what's-new page", async () => {
     const many = Array.from({ length: 11 }, (_, i) => `change ${i + 1}`);
     window.GOGPlusChangelog.CHANGELOG["9.9.9"] = many;
     chrome.runtime.getManifest = () => ({ version: "9.9.9" });
-    await new Promise((r) => chrome.storage.local.set({ lastSeenVersion: "" }, r));
+    await new Promise((r) => chrome.storage.local.set({ lastSeenVersion: "9.0.0" }, r));
     try {
       await bootPopup();
       const items = [...document.getElementById("whatsNewList").children];
-      expect(items.filter((li) => !li.classList.contains("whatsnew-more")).map((li) => li.textContent)).toEqual(many.slice(0, 6));
-      const more = items.find((li) => li.classList.contains("whatsnew-more"));
-      expect(more.textContent).toBe("…and 5 more changes — see the full changelog");
-      expect(more.querySelector("a").href).toBe("https://drummingbird1.github.io/GOGEnhancer/changelog.html");
-      expect(more.querySelector("a").rel).toContain("noopener");
+      expect(items.filter((li) => !li.classList.contains("whatsnew-more")).map((li) => li.textContent)).toEqual(many.slice(0, 4));
+      const more = items.find((li) => li.classList.contains("whatsnew-more")).querySelector("a");
+      expect(more.textContent).toBe("Everything new in this version");
+      expect(more.href).toBe("chrome-extension://test-id/tour/whatsnew.html?from=9.0.0");
+      expect(more.rel).toContain("noopener");
+      expect(document.getElementById("whatsNewLink").href).toBe("chrome-extension://test-id/tour/whatsnew.html");
     } finally {
       delete window.GOGPlusChangelog.CHANGELOG["9.9.9"];
     }
   });
 
-  it("shows a short entry in full, with no link", async () => {
+  it("hides the summary on Got it and keeps the what's-new link", async () => {
     window.GOGPlusChangelog.CHANGELOG["9.9.8"] = ["only one"];
     chrome.runtime.getManifest = () => ({ version: "9.9.8" });
     await new Promise((r) => chrome.storage.local.set({ lastSeenVersion: "" }, r));
     try {
       await bootPopup();
-      expect(document.getElementById("whatsNewList").children).toHaveLength(1);
-      expect(document.querySelector(".whatsnew-more")).toBeNull();
+      expect(document.querySelectorAll("#whatsNewList li:not(.whatsnew-more)")).toHaveLength(1);
+      document.getElementById("whatsNewDismiss").click();
+      await vi.waitFor(async () => expect((await new Promise((r) => chrome.storage.local.get("lastSeenVersion", r))).lastSeenVersion).toBe("9.9.8"));
+      expect(document.getElementById("whatsNew").hidden).toBe(true);
+      expect(document.getElementById("whatsNewLink").hidden).toBe(false);
     } finally {
       delete window.GOGPlusChangelog.CHANGELOG["9.9.8"];
     }
   });
+
 
   it("dismiss button hides the panel and persists lastSeenVersion", async () => {
     const known = Object.keys(window.GOGPlusChangelog.CHANGELOG).sort(
@@ -200,16 +160,7 @@ describe("What's new panel", () => {
 });
 
 describe("binding — writes back to storage on change", () => {
-  it("persists a boolean toggle flip", async () => {
-    await bootPopup();
-    const el = document.getElementById("skeletonLoaders");
-    el.checked = false;
-    el.dispatchEvent(new Event("change"));
-    const s = await new Promise((r) => chrome.storage.sync.get(["skeletonLoaders"], r));
-    expect(s.skeletonLoaders).toBe(false);
-  });
-
-  it("toggling masterEnabled updates the disabled class immediately", async () => {
+  it("toggling masterEnabled saves it and updates the disabled class immediately", async () => {
     await bootPopup();
     const el = document.getElementById("masterEnabled");
     el.checked = false;
@@ -227,24 +178,6 @@ describe("binding — writes back to storage on change", () => {
     );
     expect(s.targetCurrency).toBe("none");
     expect(s.currencyConverter).toBe(false);
-  });
-
-  it("clamps VAT input into [0, 40]", async () => {
-    await bootPopup();
-    const input = document.getElementById("vatPercent");
-    input.value = "999";
-    input.dispatchEvent(new Event("change"));
-    expect(input.value).toBe("40");
-    const s = await new Promise((r) => chrome.storage.sync.get(["vatPercent"], r));
-    expect(s.vatPercent).toBe(40);
-  });
-
-  it("treats a negative or NaN VAT input as 0", async () => {
-    await bootPopup();
-    const input = document.getElementById("vatPercent");
-    input.value = "not-a-number";
-    input.dispatchEvent(new Event("change"));
-    expect(input.value).toBe("0");
   });
 });
 
@@ -270,91 +203,65 @@ describe("footer buttons", () => {
   });
 });
 
-describe("wishlist deals in the popup", () => {
-  it("stays hidden with no wishlist price history", async () => {
-    await new Promise((r) => chrome.storage.sync.set({ wishlistAlerts: true }, r));
+describe("what is worth knowing now", () => {
+  it("says so when nothing is watched yet", async () => {
     await bootPopup();
-    expect(document.getElementById("dealsSection").hidden).toBe(true);
+    for (const id of ["goodList", "endingList", "alertsList"]) expect($(id).hidden, id).toBe(true);
+    for (const id of ["goodEmpty", "endingEmpty", "alertsEmpty"]) expect($(id).hidden, id).toBe(false);
+    expect($("watchNote").textContent).toContain("Nothing is being watched yet");
   });
 
-  it("stays hidden when wishlistAlerts is off, even with qualifying history", async () => {
-    await new Promise((r) => chrome.storage.sync.set({ wishlistAlerts: false }, r));
-    await new Promise((r) =>
-      chrome.storage.local.set(
-        {
-          wishlistSlugs: ["hades"],
-          priceHistory: {
-            hades: [{ d: "2026-01-01", p: 100, c: "USD" }, { d: "2026-02-01", p: 70, c: "USD" }],
-          },
-        },
-        r
-      )
-    );
+  it("lists a good price with its age, linked to the game page", async () => {
+    await setLocal({ wishlistSlugs: ["disco_elysium", "dear"], priceHistory: { disco_elysium: history(11, 1), dear: history(19) } });
     await bootPopup();
-    expect(document.getElementById("dealsSection").hidden).toBe(true);
+    expect(names("goodList")).toEqual(["Disco Elysium"]);
+    const a = document.querySelector("#goodList a");
+    expect(a.href).toBe("https://www.gog.com/en/game/disco_elysium");
+    expect(a.rel).toContain("noopener");
+    expect(a.textContent).toContain("$11.00");
+    expect([...a.querySelectorAll(".watch-fact")].map((e) => e.textContent)).toEqual(["the lowest you've seen", "seen yesterday"]);
+    expect($("watchNote").textContent).toMatch(/^Watching 2 games\./);
   });
 
-  it("shows the top deals sorted by biggest drop, capped at 3", async () => {
-    await new Promise((r) => chrome.storage.sync.set({ wishlistAlerts: true }, r));
-    await new Promise((r) =>
-      chrome.storage.local.set(
-        {
-          wishlistSlugs: ["hades", "disco_elysium", "stardew_valley", "outer_wilds"],
-          priceHistory: {
-            hades: [{ d: "d1", p: 100, c: "USD" }, { d: "d2", p: 85, c: "USD" }], // -15%
-            disco_elysium: [{ d: "d1", p: 100, c: "USD" }, { d: "d2", p: 50, c: "USD" }], // -50%
-            stardew_valley: [{ d: "d1", p: 100, c: "USD" }, { d: "d2", p: 98, c: "USD" }], // -2%, below threshold
-            outer_wilds: [{ d: "d1", p: 100, c: "USD" }, { d: "d2", p: 70, c: "USD" }], // -30%
-          },
-        },
-        r
-      )
-    );
+  it("never presents an old price as a good one or as a reached alert", async () => {
+    await setLocal({ wishlistSlugs: ["hades"], priceAlerts: { hades: { threshold: 15, currency: "USD" } }, priceHistory: { hades: history(11, 30) } });
     await bootPopup();
-    const section = document.getElementById("dealsSection");
-    expect(section.hidden).toBe(false);
-    const items = [...document.querySelectorAll("#dealsList .deals-item-name")].map((n) => n.textContent);
-    expect(items).toEqual(["Disco Elysium", "Outer Wilds", "Hades"]); // sorted by drop %, stardew excluded
+    expect(names("goodList")).toEqual([]);
+    expect(names("alertsList")).toEqual([]);
   });
 
-  it("skips a slug with fewer than two snapshots or mixed-currency history", async () => {
-    await new Promise((r) => chrome.storage.sync.set({ wishlistAlerts: true }, r));
-    await new Promise((r) =>
-      chrome.storage.local.set(
-        {
-          wishlistSlugs: ["one_snapshot", "mixed_currency"],
-          priceHistory: {
-            one_snapshot: [{ d: "d1", p: 100, c: "USD" }],
-            mixed_currency: [{ d: "d1", p: 100, c: "USD" }, { d: "d2", p: 50, c: "ILS" }],
-          },
-        },
-        r
-      )
-    );
+  it("shows a refund window about to close, and an alert that was reached with its target", async () => {
+    await setLocal({
+      purchaseLog: { hades: { date: dayOffset(28) } },
+      priceAlerts: { celeste: { threshold: 15, currency: "USD" } },
+      priceHistory: { celeste: [{ d: dayOffset(0), p: 9.99, c: "USD" }] },
+    });
     await bootPopup();
-    expect(document.getElementById("dealsSection").hidden).toBe(true);
+    expect(names("endingList")).toEqual(["Hades"]);
+    expect($("endingList").textContent).toContain("refund window");
+    expect(names("alertsList")).toEqual(["Celeste"]);
+    expect($("alertsList").textContent).toContain("your target: $15.00");
   });
 
-  it("links each deal to its GOG game page", async () => {
-    await new Promise((r) => chrome.storage.sync.set({ wishlistAlerts: true }, r));
-    await new Promise((r) =>
-      chrome.storage.local.set(
-        {
-          wishlistSlugs: ["hades"],
-          priceHistory: { hades: [{ d: "d1", p: 100, c: "USD" }, { d: "d2", p: 60, c: "USD" }] },
-        },
-        r
-      )
-    );
+  it("stays short: four rows, then a button to the full list", async () => {
+    const slugs = ["a", "b", "c", "d", "e", "f"];
+    await setLocal({ wishlistSlugs: slugs, priceHistory: Object.fromEntries(slugs.map((x) => [x, history(11)])) });
     await bootPopup();
-    const link = document.querySelector("#dealsList a");
-    expect(link.href).toBe("https://www.gog.com/en/game/hades");
-    expect(link.textContent).toContain("$60.00");
-    expect(link.textContent).toContain("-40%");
+    expect(names("goodList")).toHaveLength(4);
+    expect($("goodMore").textContent).toBe("Show all 6");
+    $("goodMore").click();
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: expect.stringContaining("tags/tags.html#watching") });
+  });
+
+  it("shows a title from a page as text, never as markup", async () => {
+    await setLocal({ wishlistSlugs: ["x"], gameFacts: { x: { title: "<img src=x onerror=1>" } }, priceHistory: { x: history(11) } });
+    await bootPopup();
+    expect(names("goodList")).toEqual(["<img src=x onerror=1>"]);
+    expect(document.querySelector("#goodList img")).toBeNull();
   });
 });
 
-describe("weekly digest ('This week') in the popup", () => {
+describe("saving the weekly digest from the popup", () => {
   it("saves the digest as a self-contained web page", async () => {
     await new Promise((r) =>
       chrome.storage.local.set(
@@ -392,12 +299,12 @@ describe("weekly digest ('This week') in the popup", () => {
     expect(URL.createObjectURL).not.toHaveBeenCalled();
   });
 
-  it("stays hidden when there is no weeklyDigest yet (fresh install, alarm hasn't fired)", async () => {
+  it("offers no button when there is no weeklyDigest yet (fresh install, alarm hasn't fired)", async () => {
     await bootPopup();
-    expect(document.getElementById("digestSection").hidden).toBe(true);
+    expect($("digestDownload").hidden).toBe(true);
   });
 
-  it("stays hidden when the digest exists but has nothing actionable, even with a nonzero dropsThisWeek trivia count", async () => {
+  it("offers no button when the digest exists but has nothing actionable, even with a nonzero dropsThisWeek trivia count", async () => {
     await new Promise((r) =>
       chrome.storage.local.set(
         {
@@ -413,43 +320,6 @@ describe("weekly digest ('This week') in the popup", () => {
       )
     );
     await bootPopup();
-    expect(document.getElementById("digestSection").hidden).toBe(true);
-  });
-
-  it("shows refund windows closing, price-alert hits, and wishlist drops as linked items", async () => {
-    await new Promise((r) =>
-      chrome.storage.local.set(
-        {
-          weeklyDigest: {
-            generatedAt: Date.now(),
-            dropsThisWeek: 3,
-            refundClosing: [{ slug: "hades", daysLeft: 2 }],
-            priceAlertHits: [{ slug: "celeste", price: 9.99, currency: "USD", threshold: 15 }],
-            wishlistDrops: [{ slug: "disco_elysium", price: 20, currency: "USD", dropPct: 50 }],
-          },
-        },
-        r
-      )
-    );
-    await bootPopup();
-    const section = document.getElementById("digestSection");
-    expect(section.hidden).toBe(false);
-    const items = [...document.querySelectorAll("#digestList .digest-item")];
-    expect(items).toHaveLength(3);
-
-    const names = items.map((li) => li.querySelector(".digest-item-name").textContent);
-    expect(names).toEqual(["Hades", "Celeste", "Disco Elysium"]);
-
-    const metas = items.map((li) => li.querySelector(".digest-item-meta").textContent);
-    expect(metas[0]).toContain("2d");
-    expect(metas[1]).toContain("$9.99");
-    expect(metas[2]).toContain("-50%");
-
-    const links = items.map((li) => li.querySelector("a").href);
-    expect(links).toEqual([
-      "https://www.gog.com/en/game/hades",
-      "https://www.gog.com/en/game/celeste",
-      "https://www.gog.com/en/game/disco_elysium",
-    ]);
+    expect($("digestDownload").hidden).toBe(true);
   });
 });

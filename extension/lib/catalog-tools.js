@@ -130,8 +130,10 @@
           const langs = facts[it.slug]?.langs;
           if (!langs) return dash;
           if (!preferred.length) return dash;
-          const hit = preferred.filter((p) => langs[p]);
-          return hit.length ? hit.map((p) => `${p}${langs[p].a ? " (audio)" : ""}`).join(", ") : "none";
+          // The page names a language in that language ("polski"), the setting in English.
+          const find = /** @type {any} */ (globalThis).GOGPlusLangNames.findLanguage;
+          const hit = preferred.filter((p) => find(langs, p));
+          return hit.length ? hit.map((p) => `${p}${langs[find(langs, p)].a ? " (audio)" : ""}`).join(", ") : "none";
         }),
       },
       { label: "Time to beat", cells: items.map((it) => facts[it.slug]?.hours?.Main || dash) },

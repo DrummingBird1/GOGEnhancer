@@ -10,7 +10,7 @@ How the extension is put together: layout, storage, load order, the site adapter
 
 The shippable extension lives entirely under **`extension/`** — `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `icons/`, and `manifest.json`. This is the folder you "Load unpacked" in Chrome and the only thing `build.ps1` zips. Paths inside `manifest.json` and the HTML files are relative to `extension/`, so the whole folder moves as a unit.
 
-**`store/`** holds Web-Store material that is *not* part of the extension: `STORE_LISTING.md` (submission text, English and Hebrew) and `screenshots/` (the 5 listing PNGs, uploaded separately to the dashboard; regenerate with `node e2e/store-screenshots.mjs` — they use demo data) and `release-images/`. Nothing here ships in the zip.
+**`store/`** holds Web-Store material that is *not* part of the extension: `STORE_LISTING.md` (store form fields, permission justifications, submission checklist), `listings/<locale>.txt` (the store description, one plain-text file per `_locales` language, checked by `tests/store-listings.test.js`) and `screenshots/<locale>/` (one full set per store language: ten screenshots from `node e2e/store-screenshots.mjs`, which use demo data, and the two promo images from `store/brand/promo.py`) and `release-images/` (the current release's banner). Older versions' packages and pictures live in `archive/<version>/` in the project root, outside git. Nothing here ships in the zip.
 
 Everything else stays at the repo root because it's neither the extension nor store-facing:
 - User-facing docs: `README.md` (English, the repo's front page), `README.he.md` (full Hebrew translation, linked from the top of both), `PRIVACY.md`, `LICENSE`, `ARCHITECTURE.md` (this file).
@@ -30,7 +30,7 @@ The extension itself is plain vanilla JS — no bundler, no framework. A Vitest 
 - **Content-script debug logging**: flip "Verbose console logging" in Advanced Options, or set `window.GOG_PLUS_DEBUG = true` in the gog.com DevTools console for one-off use. The content script logs prefixed `[GOG+]`.
 - **Inspect the service worker**: `chrome://extensions/` → "service worker" link under the extension card. Use its console to inspect alarms, FX fetches, and `runtime.onMessage` traffic.
 - **Force background jobs** (no need to wait for alarms): in the SW console, send `chrome.runtime.sendMessage({type: "force-fx-refresh"})` / `"force-mods-refresh"` / `"force-wishlist-refresh"`. Or use the buttons on the options page.
-- **Repack for Web Store**: `.\build.ps1` → zips `extension/` into `dist/gog-enhancer-webstore.zip`.
+- **Repack for Web Store**: `.\build.ps1` → zips `extension/` into `dist/gog-enhancer-webstore.zip`. `npm run package` builds the three store files, `dist/gog-enhancer-v<version>-{chrome,edge,firefox}.zip`, with their SHA-256 sums.
 - **Run everything that gates a change**: `npm run verify` (tests, lint, typecheck, coverage); `npm run verify:e2e` adds the browser suite, both zips and the zip check; `npm run verify:full` adds the deep checks. Each deep check also has an npm alias (`e2e:upgrade`, `e2e:backup`, `e2e:locales`, `e2e:pages`, `e2e:a11y`, `e2e:soak`, `e2e:resilience`, `e2e:sw`, `e2e:bigbackup`, `e2e:zip`, `e2e:structure`).
 - **Run tests**: `npm install` (one-time) → `npm test` (one-shot) or `npm run test:watch`. Specs live under `tests/`; environment is happy-dom with a chrome.* shim in `tests/setup.js`. **Use `npm` in this repo, not `pnpm`**: `package-lock.json` is what CI installs from, and a stray `pnpm install` once bumped happy-dom and left a `pnpm-lock.yaml` behind. Content-script feature tests share `tests/helpers/content-env.js` (loads the real modules in manifest order against a fresh DOM) and `tests/helpers/fixtures.js` (markup recorded from the live site). `npm run coverage` enforces the per-folder thresholds in `vitest.config.js` (`lib/` 80/75/80/80) and is what CI runs.
 - **`options.js`/`popup.js`/`tags.js` register their boot listener with `{ once: true }`** (`document.addEventListener("DOMContentLoaded", init, { once: true })`) — not cosmetic. Their test files re-import the module fresh per test (`vi.resetModules()` + dynamic `import()`) against the *same* long-lived `document`; without `{ once: true }`, `document.addEventListener` accumulates one listener per test, and a later test's `dispatchEvent(new Event("DOMContentLoaded"))` re-fires *every* earlier test's `init()` too — each of which calls `bind()` against the current test's fresh DOM, attaching duplicate click/change listeners. This stayed invisible for a long time because most existing assertions were loose (`toHaveBeenCalled()`, not an exact count) or idempotent; it surfaced once a v2.11.0 test asserted an exact single alert message. If a new page script needs its own boot listener, register it the same way.
@@ -51,7 +51,7 @@ The extension itself is plain vanilla JS — no bundler, no framework. A Vitest 
 Storage is split across two `chrome.storage` areas, keyed by a hardcoded set:
 
 - **`storage.sync`** (~100 KB, syncs across devices) — **preferences only**: feature toggles, target currency, FX rates, VAT, region preset, onboarding flag.
-- **`storage.local`** (~5 MB, per-device) — **user data**: tags, notes, price history, mods list cache, wishlist cache, library, purchase log.
+- **`storage.local`** (10 MB in current Chrome, 5 MB in older versions; per-device) — **user data**: tags, notes, price history, mods list cache, wishlist cache, library, purchase log.
 
 `window.GOGPlusStorage` (also `self.GOGPlusStorage` for the service worker) exposes `get`/`set`/`remove`/`onChange` with promise APIs. **Always go through this wrapper** — it auto-routes keys to the correct area via the `SYNC_KEYS`/`LOCAL_KEYS` sets. If you add a new persisted key, add it to one of those sets in `lib/storage.js`, otherwise it falls through to `local` (safer-by-default but not what you usually want for a preference). Direct `chrome.storage.sync`/`chrome.storage.local` access exists in only three places — `lib/migrations.js`, the export/import/clear flows in `options.js`, and inside `lib/storage.js` itself — and is intentional in all three.
 
@@ -79,11 +79,12 @@ lib/dom-safety.js       → window.GOGPlusDomSafety (escapeHtml)
 lib/currency-format.js  → window.GOGPlusCurrencyFormat (symbolFor, formatPrice)
 lib/genres.js           → window.GOGPlusGenres (GENRE_PATTERNS, matchGenrePattern, mapGenreLabel)
 lib/game-status.js      → window.GOGPlusGameStatus (STATUSES, statusById) — shared with tags/ dashboard
-lib/price-compare.js    → window.GOGPlusPriceCompare (fetchDeals against cheapshark.com — see Privacy boundary)
+lib/price-compare.js    → window.GOGPlusPriceCompare (fetchDeals and fetchLowestEver, the latter cached for a week in `storeLows`, against cheapshark.com — see Privacy boundary)
 lib/gog-api.js         → window.GOGPlusGogApi (GOG's own catalog + product APIs: endless scrolling, pack contents)
 lib/purchases.js        → window.GOGPlusPurchases (purchaseLog shape helpers)
 lib/sysreq.js           → window.GOGPlusSysReq (RAM-requirement parsing + comparison for the game page)
-lib/deals.js            → window.GOGPlusDeals (deal score, "is this a real discount", sale-season heuristic, pack-overlap warning)
+lib/deals.js            → window.GOGPlusDeals ("is this a real discount", sale-season heuristic, pack-overlap warning)
+lib/verdict.js          → window.GOGPlusVerdict ("Buy now or wait?": the single place that turns a price, the 30-day low and the history into buy / fair / wait / unknown, with reasons; tests/verdict.test.js is its spec)
 lib/lang-names.js       → window.GOGPlusLangNames (language name normalisation for the "has my language" check)
 lib/links.js            → window.GOGPlusLinks (outbound search/wiki links — plain <a href>, no fetch)
 lib/wishlist-tools.js   → window.GOGPlusWishlistTools (sorting/grouping/totals over wishlist rows)
@@ -93,11 +94,12 @@ lib/ics.js              → window.GOGPlusIcs (.ics files: an offer end, refund 
 lib/share-card.js       → window.GOGPlusShareCard (Wrapped / collector / wishlist cards as PNG)
 lib/pack.js             → window.GOGPlusPack (tag-pack export/import, mergePack)
 lib/note-history.js     → window.GOGPlusNoteHistory (revision history for notes)
+lib/history-core.js     → window.GOGPlusHistoryCore (price-history rules: freshness, currency-safe lowest, eviction, the queued writer; MUST follow validate.js)
 content/gog-dom.js      → window.GOGPlusGogDom (the site adapter — see "Site adapter" below; MUST precede utils.js)
 content/gog-dom-facts.js → extends GOGPlusGogDom (catalog tiles, wishlist rows, game facts, ownership; MUST follow gog-dom.js)
 content/translations.js → window.GOG_PLUS_TRANSLATIONS
 content/currency-detection.js → window.GOGPlusCurrency
-content/price-history.js → window.GOGPlusPriceHistory
+content/price-history.js → window.GOGPlusPriceHistory (reads; `record()` only reports to the service worker, the single writer of `priceHistory`)
 content/tooltips.js     → (binds to data-gog-plus-tip)
 content/toasts.js       → window.GOGPlusToasts
 content/announce.js     → window.GOGPlusAnnounce (aria-live announcements)
@@ -153,8 +155,17 @@ Rules that earned their place the hard way:
 
 The **"native" theme** (`content/native-theme.js`) hard-codes no palette: it reads the page's computed background/text/font and the primary call-to-action colour and writes the `--gp-*` custom properties inline. `content.js` calls `GOGPlusNativeTheme.clear()` on every pass before applying any theme so one theme's inline vars never leak into the next.
 
+### Watched games (popup and the Watching tab)
+
+`lib/watch-view.js` (`GOGPlusWatchView`, pure) is the only place that decides what is watched: the wishlist, games with a price alert and games with an alerted tag, minus owned, bought and muted ones. `rows()` gives one row per game and `sections()` the popup's three lists. A price counts as "now" for at most `DIGEST_MAX_DAYS` (7), and every row carries the age of its price, so an old price is never shown as a current one. The popup (`popup/popup.js`) and `tags/features/watching.js` only draw those rows. "Stop watching" writes `watchMuted` (`{slug: day}`), which the wishlist-wide alerts, the tag alerts and the digest skip; setting an alert on a game page clears it.
+
+Prices come from two places: `content/features/price-history.js` on a game page and the rows of the wishlist page (`wishlist-report`'s `prices`, sent only while `priceHistoryTracking` is on). Both go through `GOGPlusHistoryCore.createWriter`, which writes a list in one storage write.
+
+The popup holds the main switch and the display currency; every other switch is built by `options/settings-v4.js` (`PAGE_TOGGLES`, `TRACKING_TOGGLES`) and keeps its `popup.row.*` translation key.
+
 ### When gog.com changes its markup (playbook)
 
+0. Users are told too: `content/dom-contract.js` compares each page with itself (its JSON-LD names a price, but none can be read; it links to games, but has no tiles) and, after two such pages in a row, writes to the local failure log the popup shows. While the shown price can't be read, `askingPrice()` uses the JSON-LD one. Free and coming-soon pages have no price and are not failures.
 1. Reproduce with `E2E_LIVE=1 npm run e2e` — a failing live check names the lookup that stopped working; the options page's "Check this page" shows which adapter strategy matched.
 2. Inspect the real page (the in-app browser works logged-out), update **only** the lookup in `gog-dom.js` / `gog-dom-facts.js`, and add the new shape to `e2e/fixtures-real.mjs` (structure only, no content) **and** `tests/helpers/fixtures.js`.
 3. Re-run `E2E_ONLY=real npm run e2e`, then the full gates. Note the inspection date in the "Site adapter" section above.
@@ -190,8 +201,8 @@ ES module service worker. Three responsibilities:
    - `gog-plus-wishlist` (every 6 h) — update toolbar badge from cached count (see below).
    - `gog-plus-daily` (every 24 h) — local-only. Scans `purchaseLog`, fires `chrome.notifications` for refund windows with 1–2 days left. Only runs if the user enabled `desktopNotifications`; dedupes via `notifLog`.
    - `FLUSH_ALARM` — delivers notifications that quiet hours or the "daily batch" mode held back; `AUTOSYNC_ALARM` (30 min) — folder auto-sync (see Folder sync).
-2. **Lifecycle**: on `onInstalled`, run `GOGPlusMigrations.run()` → `ensureDefaults()` → create alarms → open onboarding tab if `reason === "install"`.
-3. **Message handler** for `force-fx-refresh`, `force-mods-refresh`, `force-wishlist-refresh`, `wishlist-report`, `open-tag-dashboard`, plus the v4 `sale-radar` (content script reports prices it saw → radar heuristic), `webhook-test` and `force-flush`.
+2. **Lifecycle**: on `onInstalled`, run `GOGPlusMigrations.run()` → `ensureDefaults()` → create alarms → open onboarding tab if `reason === "install"`. After an update, only a new major version opens the "what's new" tab; any other one sets `updateDot`, a dot on the toolbar icon that goes when the popup is opened.
+3. **Message handler** for `force-fx-refresh`, `force-mods-refresh`, `force-wishlist-refresh`, `wishlist-report`, `remove-price-points` (the options page deletes recorded prices through the history writer's queue), `open-tag-dashboard`, plus the v4 `sale-radar` (content script reports prices it saw → radar heuristic), `webhook-test` and `force-flush`.
 
    **Notifications go through one pipeline** (`emit` → `deliver` → `flushQueue` → optional `postWebhook`) governed by the pure `lib/notify-policy.js`: quiet hours (may wrap midnight), "daily" batching, price thresholds, per-tag alerts, the sale radar, and a digest that includes ending-soon offers. Status-change dates and note revisions are stamped from `storage.onChanged` in the SW too, so no write site needs to know.
 4. **`syncMeta` timestamping** from `storage.onChanged` (see Storage tiering → Folder sync) and the **omnibox keyword** `gog` (`manifest.json` `omnibox`; searches the user's own library from local storage via `lib/library-search.js` — no permission, no network).
@@ -200,7 +211,7 @@ ES module service worker. Three responsibilities:
 
 gog.com is an Angular SPA, so `fetch('/account/wishlist')` from the SW returns the SSR shell, not the wishlist. The badge therefore uses a content-script→background round-trip:
 
-1. When the user visits `/account/wishlist`, `content.js#reportWishlistCount()` polls the DOM at 750 ms intervals (up to ~6 s) until the card count is stable across two consecutive ticks, then counts `a[href*="/game/"]` containing `-NN%` and `chrome.runtime.sendMessage({type: "wishlist-report", discountedCount, total})`. The same data is used to populate live counters on the wishlist filter chips.
+1. When the user visits `/account/wishlist`, `content.js#reportWishlistCount()` polls the DOM at 750 ms intervals (up to ~6 s) until the card count is stable across two consecutive ticks, then counts `a[href*="/game/"]` containing `-NN%` and `chrome.runtime.sendMessage({type: "wishlist-report", discountedCount, total})`. The same data is used to populate live counters on the wishlist filter chips. When the rows change later (another page of the list, a game removed) it reports again, with `partial: true` unless the whole list is on the page: a partial report adds games and prices but leaves the sale count alone. Only real wishlist rows name games, and only a `complete` report (the whole list, or a list drawn empty) may forget any.
 2. Background caches `{discountedCount, total}` as `wishlistCache` with a `wishlistCacheUpdatedAt` timestamp and a **24 h TTL**. The `gog-plus-wishlist` alarm only displays the cached count if fresh; otherwise it clears the badge and changes the action title to "visit your wishlist to refresh".
 
 Don't try to make the SW scrape `/account/wishlist` directly — it won't work.

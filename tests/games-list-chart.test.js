@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
+await import("../extension/lib/history-core.js");
 await import("../extension/lib/dom-safety.js");
 await import("../extension/lib/currency-format.js");
 await import("../extension/lib/genres.js");
@@ -67,6 +68,25 @@ describe("buildDashboardChart", () => {
       { d: "2026-01-10", p: 90, c: "ILS" },
     ]);
     expect(html).toContain("₪90.00");
+  });
+});
+
+describe("buildDashboardChart — several currencies", () => {
+  it("draws only the points in the latest point's currency", () => {
+    const html = buildDashboardChart([
+      { d: "2026-01-01", p: 5, c: "USD" },
+      { d: "2026-01-10", p: 90, c: "ILS" },
+      { d: "2026-01-20", p: 70, c: "ILS" },
+    ]);
+    expect(html).toContain("Low: ₪70.00");
+    expect(html).toContain("Avg: ₪80.00");
+    expect(html).not.toContain("5.00");
+  });
+
+  it("gives the latest price without a line when it is alone in its currency", () => {
+    const html = buildDashboardChart([{ d: "2026-01-01", p: 5, c: "USD" }, { d: "2026-01-10", p: 90, c: "ILS" }]);
+    expect(html).not.toContain("<svg");
+    expect(html).toContain("Latest: ₪90.00");
   });
 });
 

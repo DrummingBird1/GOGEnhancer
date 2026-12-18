@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { dayOffset } from "./helpers/days.js";
+// The latest price is dated today: alerts ignore one that is more than 48 hours old.
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
@@ -265,20 +267,61 @@ describe("onInstalled", () => {
     });
   });
 
-  it("does not open onboarding on an update within v4, but shows what changed in one new tab", async () => {
-    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.0.0" })));
-    expect(chrome.tabs.create).toHaveBeenCalledTimes(1);
-    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=4.0.0" });
+  it("opens what's new after a patch too", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.1" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.0" })));
+    version.mockRestore();
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=5.0.0" });
   });
 
-  it("shows the v4 tour once to someone updating from an older version", async () => {
+  it("opens no tab when the same version is reloaded", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.0" })));
+    version.mockRestore();
+    expect(chrome.tabs.create).not.toHaveBeenCalled();
+  });
+
+  it("opens no tab on a rollback to an older build", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.1" })));
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.0.1" })));
+    version.mockRestore();
+    expect(chrome.tabs.create).not.toHaveBeenCalled();
+  });
+
+  it("a new install starts with nothing to announce in the popup", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "install" })));
+    version.mockRestore();
+    expect((await getLocal(["lastSeenVersion"])).lastSeenVersion).toBe("5.0.0");
+  });
+
+  it("an 'install' for a profile that already has data keeps the update summary", async () => {
+    await setSync({ settingsVersion: 3 });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "install" })));
+    expect((await getLocal(["lastSeenVersion"])).lastSeenVersion).toBeFalsy();
+  });
+
+  it("keeps the look of an existing profile and starts a new one quiet", async () => {
+    await setSync({ settingsVersion: 3, targetCurrency: "EUR" });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.5.2" })));
+    const keys = ["theme", "drmFreeBanner", "designInjection"];
+    expect(await getSync(keys)).toEqual({ theme: "neon", drmFreeBanner: true, designInjection: true });
+    globalThis.__resetChromeStores();
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "install" })));
+    expect(await getSync(keys)).toEqual({ theme: "native", drmFreeBanner: false, designInjection: false });
+  });
+
+  it("offers the v4 tour on the what's-new page once to someone updating from an older version", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "3.0.0" })));
     expect(chrome.tabs.create).toHaveBeenCalledTimes(1);
-    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/tour.html" });
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=3.0.0&tour=1" });
     expect((await getLocal(["tourSeen"])).tourSeen).toBe("4");
     chrome.tabs.create.mockClear();
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "3.0.0" })));
-    expect(chrome.tabs.create).not.toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/tour.html" }); // the tour never twice
+    version.mockRestore();
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=3.0.0" }); // the tour never twice
   });
 
   it("fills in any settings keys missing from storage with defaults", async () => {
@@ -286,7 +329,7 @@ describe("onInstalled", () => {
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update" })));
     const s = await getSync(["targetCurrency", "vatPercent"]);
     expect(s.targetCurrency).toBe("EUR"); // untouched — already set
-    expect(s.vatPercent).toBe(18); // filled from GOG_PLUS_DEFAULTS
+    expect(s.vatPercent).toBe(0); // filled from GOG_PLUS_DEFAULTS
   });
 });
 
@@ -332,11 +375,21 @@ describe("daily jobs — per-game price alerts", () => {
     await setSync({ desktopNotifications: true });
     await setLocal({
       priceAlerts: { hades: { threshold: 50, currency: "USD", createdAt: 0 } },
-      priceHistory: { hades: [{ d: "2026-01-01", p: 60, c: "USD" }, { d: "2026-02-01", p: 45, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(30), p: 60, c: "USD" }, { d: dayOffset(0), p: 45, c: "USD" }] },
     });
     fireAlarm("gog-plus-daily");
     await vi.waitFor(() => expect(chrome.notifications.create).toHaveBeenCalled());
     expect(chrome.notifications.create.mock.calls[0][0]).toBe("priceAlert:hades:50");
+  });
+
+  it("stays quiet about a game the user stopped watching, even if its alert came back through a sync", async () => {
+    await setSync({ desktopNotifications: true });
+    const alert = { threshold: 50, currency: "USD", createdAt: 0 };
+    const seen = [{ d: dayOffset(0), p: 45, c: "USD" }];
+    await setLocal({ priceAlerts: { hades: alert, celeste: alert }, watchMuted: { hades: dayOffset(1) }, priceHistory: { hades: seen, celeste: seen } });
+    fireAlarm("gog-plus-daily");
+    await vi.waitFor(() => expect(chrome.notifications.create).toHaveBeenCalled());
+    expect(chrome.notifications.create.mock.calls.map((c) => c[0]).filter((id) => id.includes("hades"))).toEqual([]);
   });
 
   it("converts currencies via the rates table before comparing", async () => {
@@ -344,7 +397,7 @@ describe("daily jobs — per-game price alerts", () => {
     await setLocal({
       priceAlerts: { hades: { threshold: 10, currency: "USD", createdAt: 0 } },
       // 36 ILS / 4 = 9 USD, below the 10 USD threshold
-      priceHistory: { hades: [{ d: "2026-01-01", p: 36, c: "ILS" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 36, c: "ILS" }] },
     });
     fireAlarm("gog-plus-daily");
     await vi.waitFor(() => expect(chrome.notifications.create).toHaveBeenCalled());
@@ -355,7 +408,7 @@ describe("daily jobs — per-game price alerts", () => {
     await setLocal({
       priceAlerts: { hades: { threshold: 10, currency: "USD", createdAt: 0 } },
       // a currency with no rate anywhere (not even a built-in one)
-      priceHistory: { hades: [{ d: "2026-01-01", p: 5, c: "XYZ" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 5, c: "XYZ" }] },
     });
     fireAlarm("gog-plus-daily");
     await new Promise((r) => setTimeout(r, 0));
@@ -366,7 +419,7 @@ describe("daily jobs — per-game price alerts", () => {
     await setSync({ desktopNotifications: true });
     await setLocal({
       priceAlerts: { hades: { threshold: 10, currency: "USD", createdAt: 0 } },
-      priceHistory: { hades: [{ d: "2026-01-01", p: 25, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 25, c: "USD" }] },
     });
     fireAlarm("gog-plus-daily");
     await new Promise((r) => setTimeout(r, 0));
@@ -381,8 +434,8 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 75, c: "USD" }, // 25% off peak — over the 20% bar
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 75, c: "USD" }, // 25% off peak — over the 20% bar
         ],
       },
     });
@@ -397,8 +450,8 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 85, c: "USD" }, // only 15% off
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 85, c: "USD" }, // only 15% off
         ],
       },
     });
@@ -411,7 +464,7 @@ describe("daily jobs — wishlist-wide price alerts", () => {
     await setSync({ desktopNotifications: true, wishlistPriceAlerts: true });
     await setLocal({
       wishlistSlugs: ["hades"],
-      priceHistory: { hades: [{ d: "2026-01-01", p: 100, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 100, c: "USD" }] },
     });
     fireAlarm("gog-plus-daily");
     await new Promise((r) => setTimeout(r, 0));
@@ -424,13 +477,24 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 50, c: "ILS" },
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 50, c: "ILS" },
         ],
       },
     });
     fireAlarm("gog-plus-daily");
     await new Promise((r) => setTimeout(r, 0));
+    expect(chrome.notifications.create).not.toHaveBeenCalled();
+  });
+
+  it("says nothing about a game the user stopped watching", async () => {
+    await setSync({ desktopNotifications: true, wishlistPriceAlerts: true, wishlistAlertPercent: 5 });
+    await setLocal({
+      wishlistSlugs: ["hades"], watchMuted: { hades: dayOffset(1) },
+      priceHistory: { hades: [{ d: dayOffset(9), p: 100, c: "USD" }, { d: dayOffset(0), p: 50, c: "USD" }] },
+    });
+    fireAlarm("gog-plus-daily");
+    await new Promise((r) => setTimeout(r, 30));
     expect(chrome.notifications.create).not.toHaveBeenCalled();
   });
 
@@ -440,8 +504,8 @@ describe("daily jobs — wishlist-wide price alerts", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 50, c: "USD" },
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 50, c: "USD" },
         ],
       },
     });
@@ -494,7 +558,7 @@ describe("weekly digest", () => {
   it("includes price-alert hits without touching notifLog (read-only, unlike checkPriceAlerts)", async () => {
     await setLocal({
       priceAlerts: { hades: { threshold: 15, currency: "USD", createdAt: 0 } },
-      priceHistory: { hades: [{ d: "2026-01-01", p: 10, c: "USD" }] },
+      priceHistory: { hades: [{ d: dayOffset(0), p: 10, c: "USD" }] },
       notifLog: {},
     });
     await fireMessage({ type: "force-digest-refresh" });
@@ -509,8 +573,8 @@ describe("weekly digest", () => {
       wishlistSlugs: ["hades"],
       priceHistory: {
         hades: [
-          { d: "2026-01-01", p: 100, c: "USD" },
-          { d: "2026-02-01", p: 50, c: "USD" },
+          { d: dayOffset(30), p: 100, c: "USD" },
+          { d: dayOffset(0), p: 50, c: "USD" },
         ],
       },
     });

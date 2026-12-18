@@ -1,9 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
-const html = readFileSync(resolve(__dirname, "../extension/tour/tour.html"), "utf8");
-const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>/g, "");
+const body = pageBody(resolve(__dirname, "../extension/tour/tour.html"));
 
 await import("../extension/options/tools-section.js");
 await import("../extension/tour/tour.js");

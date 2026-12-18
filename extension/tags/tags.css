@@ -183,7 +183,7 @@ a:hover { text-decoration: underline; }
   font-size: 13px;
 }
 .toolbar input[type="search"]:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px;
   border-color: var(--accent-cyan);
 }
 .counts {
@@ -570,7 +570,7 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
   color-scheme: dark;
 }
-.toolbar-select:focus { outline: none; border-color: var(--accent-cyan); }
+.toolbar-select:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 .game-card-slug {
   font-family: var(--mono);
   font-size: 11px;
@@ -814,7 +814,7 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
   color-scheme: dark;
 }
-.yr-year-select:focus { outline: none; border-color: var(--accent-cyan); }
+.yr-year-select:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 .yr-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -953,8 +953,9 @@ a:hover { text-decoration: underline; }
   position: relative;
   aspect-ratio: 1 / 1.1;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 80%), var(--bg-elevated));
-  border: 1px solid color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 50%), var(--border));
+  /* At most 35%: some themes have a bright accent, and the text on the fullest month must still read. */
+  background: color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 35%), var(--bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--accent-magenta) calc(var(--intensity) * 90%), var(--border));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -969,7 +970,7 @@ a:hover { text-decoration: underline; }
   font-size: 10px;
   font-family: var(--mono);
   letter-spacing: 0.06em;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   text-transform: uppercase;
 }
 .heatmap-count {
@@ -1219,10 +1220,12 @@ a:hover { text-decoration: underline; }
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
-  opacity: 0.4;
-  filter: grayscale(1);
   transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
 }
+/* A locked badge dims its icon and frame, not its words: they stay readable. */
+.achievement-badge:not(.unlocked) { border-style: dashed; }
+.achievement-badge:not(.unlocked) .achievement-icon { opacity: 0.4; filter: grayscale(1); }
+.achievement-badge:not(.unlocked) .achievement-title { color: var(--text-secondary); }
 .achievement-badge.unlocked {
   opacity: 1;
   filter: none;
@@ -1482,7 +1485,7 @@ html.gog-plus-theme--light .game-card-chip { color: var(--text-primary); }
 .achievement-badge.unlocked.tier-bronze { border-color: rgba(212, 154, 106, 0.6); }
 .achievement-badge.unlocked.tier-silver { border-color: rgba(200, 207, 220, 0.65); }
 .achievement-badge.unlocked.tier-gold { border-color: rgba(255, 209, 102, 0.8); box-shadow: 0 0 14px rgba(255, 209, 102, 0.18); }
-.achievement-badge.is-hidden { opacity: 0.3; border-style: dashed; }
+.achievement-badge.is-hidden .achievement-icon { opacity: 0.3; }
 .challenges { margin: 14px 0 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-surface); }
 .challenges-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .streak-chip { font-size: 12px; color: var(--text-secondary); }
@@ -1531,3 +1534,104 @@ html.gog-plus-theme--light .game-card-chip { color: var(--text-primary); }
   outline-offset: 2px;
 }
 .tag-pill[aria-current="true"] { box-shadow: inset 0 0 0 1px var(--accent-cyan); }
+
+/* ===== Watching view ===== */
+.view-tabs { display: flex; gap: 4px; max-width: 1200px; margin: 0 auto; padding: 14px 24px 0; }
+.view-tab {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.view-tab:hover { color: var(--text-primary); }
+.view-tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent-cyan); }
+.view-tab:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+body.view-watching .toolbar { display: none; }
+.watching { max-width: 1200px; margin: 0 auto; padding: 16px 24px 48px; }
+.watching[hidden], #libraryView[hidden] { display: none; }
+.watching-intro { margin: 0 0 12px; color: var(--text-secondary); }
+.watching-bar, .watching-all { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.watching-all { margin-inline-start: auto; color: var(--text-secondary); }
+.watching-bar input {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+#watchAllPrice, .watch-target { width: 90px; }
+.watching-totals { margin: 10px 0 0; padding: 0; list-style: none; color: var(--text-secondary); }
+.watching-totals li { margin: 2px 0; }
+.watching-totals[hidden], #watchAllCurrency[hidden] { display: none; }
+.watching-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.watching-import { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.watching-import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.watching-import:focus-within { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.watching-status { min-height: 34px; margin: 8px 0; color: var(--accent-green); }
+.watching-scroll { overflow-x: auto; }
+.watching-table { width: 100%; border-collapse: collapse; }
+.watching-table th, .watching-table td { padding: 8px 10px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--border); }
+.watching-table thead th { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.watching-table tbody th { font-weight: 600; min-width: 180px; }
+.watching-table a { color: var(--text-primary); }
+.watching-table tr.is-reached { background: var(--bg-elevated); }
+.watch-money { display: block; font-family: var(--mono); unicode-bidi: isolate; white-space: nowrap; }
+.watch-sub { display: block; font-size: 12px; color: var(--text-secondary); }
+.watch-flag { display: block; font-size: 12px; font-weight: 700; color: var(--accent-green); }
+.watch-code { margin-inline-start: 6px; font-size: 12px; color: var(--text-secondary); }
+.watch-target {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font: inherit;
+}
+.watch-source, .watch-tag {
+  display: inline-block;
+  margin: 0 4px 4px 0;
+  padding: 1px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.watch-tag { border-style: dashed; }
+.watching-table .ghost { white-space: nowrap; }
+/* The white gradient of the title disappears on a light page. */
+html.gog-plus-theme--light .hero h1 { background: none; color: var(--text-primary); -webkit-text-fill-color: currentColor; }
+.game-card-slug { overflow-wrap: anywhere; }
+
+/* Keyboard shortcuts dialog */
+.shortcuts-dialog {
+  max-width: 420px;
+  padding: 20px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.shortcuts-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.shortcuts-dialog h2 { margin: 0 0 12px; font-size: 17px; }
+.shortcuts-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+.shortcuts-list dt { text-align: end; }
+.shortcuts-list dd { margin: 0; }
+.shortcuts-list kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-base);
+  font-family: var(--mono);
+  text-align: center;
+}
+.shortcuts-note { margin: 14px 0; color: var(--text-secondary); font-size: 13px; }

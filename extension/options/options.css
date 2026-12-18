@@ -167,6 +167,8 @@ html, body {
   min-height: 100vh;
 }
 a { color: var(--accent-cyan); text-decoration: none; border-bottom: 1px dashed transparent; }
+/* A link inside running text is underlined, not told apart by colour alone. */
+p > a { text-decoration: underline; text-underline-offset: 2px; }
 a:hover { border-bottom-color: var(--accent-cyan); }
 
 /* Hero */
@@ -241,7 +243,7 @@ a:hover { border-bottom-color: var(--accent-cyan); }
 }
 .settings-search-input::placeholder { color: var(--text-tertiary); }
 .settings-search-input:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px;
   border-color: var(--accent-cyan);
   box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12);
 }
@@ -382,7 +384,7 @@ html.gog-plus-theme--light .card.subtle { background: var(--bg-elevated); }
   padding: 4px 0;
 }
 .rate-grid input:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px;
   border-bottom-color: var(--accent-cyan);
 }
 
@@ -408,7 +410,7 @@ html.gog-plus-theme--light .card.subtle { background: var(--bg-elevated); }
   font-family: var(--mono);
   font-size: 13px;
 }
-.grid-2 input:focus { outline: none; border-color: var(--accent-cyan); }
+.grid-2 input:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 
 /* Status grid */
 .status-grid { display: flex; flex-direction: column; gap: 6px; }
@@ -496,7 +498,7 @@ button.danger:hover {
 
 /* Bullet */
 .bullet { padding-inline-start: 18px; color: var(--text-secondary); font-size: 13px; }
-.bullet li { margin-bottom: 4px; }
+.bullet li { margin-bottom: 4px; overflow-wrap: anywhere; } /* the long currency list must wrap on a narrow window */
 .bullet strong { color: var(--text-primary); font-family: var(--mono); }
 
 /* Footer */
@@ -571,7 +573,9 @@ button.danger:hover {
   align-items: center;
   gap: 14px;
   padding: 10px 0 4px;
+  flex-wrap: wrap; /* on a narrow window the controls go under their text */
 }
+.dev-row > .dev-toggle-text { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
 .dev-num {
   width: 90px;
   background: rgba(244, 234, 255, 0.06);
@@ -585,7 +589,7 @@ button.danger:hover {
   text-align: center;
   color-scheme: dark;
 }
-.dev-num:focus { outline: none; border-color: var(--accent-cyan); }
+.dev-num:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 .dev-select {
   background: rgba(244, 234, 255, 0.06);
   border: 1px solid var(--border-strong);
@@ -597,8 +601,8 @@ button.danger:hover {
   color-scheme: dark;
   cursor: pointer;
 }
-.dev-select:focus { outline: none; border-color: var(--accent-cyan); }
-.dev-num-suffixed { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.dev-select:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
+.dev-num-suffixed { display: inline-flex; align-items: center; gap: 6px; flex: none; max-width: 100%; flex-wrap: wrap; }
 .weekday-boxes { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; justify-content: flex-end; }
 .weekday-box { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; cursor: pointer; }
 .dev-num-suffix { color: var(--text-tertiary); font-family: var(--mono); font-size: 13px; }
@@ -771,7 +775,7 @@ kbd {
   cursor: pointer;
   color-scheme: dark;
 }
-.ui-lang-select:focus { outline: none; border-color: var(--accent-cyan); }
+.ui-lang-select:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 .ui-lang-hint {
   font-size: 11.5px;
   color: var(--text-tertiary);
@@ -839,7 +843,7 @@ kbd {
   font-family: var(--mono);
   font-size: 12.5px;
 }
-.webhook-url:focus { outline: none; border-color: var(--accent-cyan); }
+.webhook-url:focus { outline: 2px solid transparent; /* shows in forced colours, where border colours are replaced */ outline-offset: 1px; border-color: var(--accent-cyan); }
 .sync-conflicts { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--accent-pink); border-radius: 10px; background: rgba(255, 107, 157, 0.06); }
 .sync-conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; border-top: 1px dashed var(--border); font-size: 13px; }
 .sync-conflict:first-of-type { border-top: 0; }
@@ -874,3 +878,8 @@ html.gog-plus-calm *::after { animation: none !important; transition: none !impo
 .priv-table .priv-total { font-weight: 700; }
 .priv-perm { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 0; font-family: var(--mono); font-size: 13px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.odd-points ul { margin: 0 0 12px; padding: 0; list-style: none; max-height: 260px; overflow-y: auto; }
+.odd-points li { padding: 4px 0; }
+/* The white gradient of the title disappears on a light page. */
+html.gog-plus-theme--light .hero-title { background: none; color: var(--text-primary); -webkit-text-fill-color: currentColor; }

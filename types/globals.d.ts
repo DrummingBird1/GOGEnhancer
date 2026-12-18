@@ -65,6 +65,8 @@ interface GogPlusGenresApi {
 
 interface GogPlusChangelogApi {
   CHANGELOG: Record<string, string[]>;
+  TITLES: Record<string, string>;
+  KINDS: Record<string, string>;
   compareVersions(a: string, b: string): -1 | 0 | 1;
   versionsSince(
     lastSeen: string,
@@ -165,6 +167,14 @@ declare global {
     GOGPlusIcs?: GogPlusLooseApi;
     GOGPlusMarkdownExport?: GogPlusLooseApi;
     GOGPlusSyncCore?: GogPlusLooseApi;
+    GOGPlusHistoryCore?: GogPlusLooseApi;
+    GOGPlusVerdict?: GogPlusLooseApi;
+    GOGPlusDomContract?: GogPlusLooseApi;
+    GOGPlusWatchView?: GogPlusLooseApi;
+    GOGPlusTagsWatching?: GogPlusLooseApi;
+    GOGPlusTagsShortcuts?: GogPlusLooseApi;
+    GOGPlusWatchTools?: GogPlusLooseApi;
+    GOGPlusNotifyText?: GogPlusLooseApi;
     GOGPlusLibrarySearch?: GogPlusLooseApi;
     GOGPlusDeals?: GogPlusLooseApi;
     GOGPlusLangNames?: GogPlusLooseApi;

@@ -23,7 +23,9 @@ import "../lib/deals.js";
 import "../lib/sync-core.js";
 import "../lib/backup-crypto.js";
 import "../lib/folder-sync-core.js";
+import "../lib/history-core.js";
 import "../lib/notify-policy.js";
+import "../lib/notify-text.js";
 import "../lib/note-history.js";
 import "../lib/library-search.js";
 
@@ -177,39 +179,34 @@ const THEME_BADGE_COLORS = {
 
 async function refreshWishlistBadge() {
   try {
-    const { wishlistAlerts, wishlistCache, wishlistCacheUpdatedAt, theme } =
+    const { wishlistAlerts, wishlistCache, wishlistCacheUpdatedAt, theme, updateDot } =
       await self.GOGPlusStorage.get({
         wishlistAlerts: true,
         wishlistCache: { discountedCount: 0 },
         wishlistCacheUpdatedAt: 0,
         theme: "neon",
+        updateDot: "",
       });
-
-    if (!wishlistAlerts) {
-      chrome.action.setBadgeText({ text: "" });
-      chrome.action.setTitle({ title: "GOG Enhancer Settings" });
-      return;
-    }
 
     const fresh = wishlistCacheUpdatedAt && Date.now() - wishlistCacheUpdatedAt < WL_TTL_MS;
-    const count = fresh ? wishlistCache?.discountedCount || 0 : 0;
-
-    if (count > 0) {
-      chrome.action.setBadgeText({ text: String(Math.min(count, 99)) });
-      chrome.action.setBadgeBackgroundColor({
-        color: THEME_BADGE_COLORS[theme] || THEME_BADGE_COLORS.neon,
-      });
-      chrome.action.setTitle({
-        title: `GOG Enhancer — ${count} wishlist item${count === 1 ? "" : "s"} on sale`,
-      });
-    } else {
-      chrome.action.setBadgeText({ text: "" });
-      chrome.action.setTitle({
-        title: fresh
-          ? "GOG Enhancer — no wishlist deals right now"
-          : "GOG Enhancer — visit your wishlist to refresh deal alerts",
-      });
+    const count = wishlistAlerts && fresh ? wishlistCache?.discountedCount || 0 : 0;
+    // The sale count wins over the "updated" dot: the popup says what's new either way.
+    chrome.action.setBadgeText({ text: count > 0 ? String(Math.min(count, 99)) : updateDot ? "•" : "" });
+    if (count > 0 || updateDot) {
+      chrome.action.setBadgeBackgroundColor({ color: THEME_BADGE_COLORS[theme] || THEME_BADGE_COLORS.neon });
     }
+    chrome.action.setTitle({
+      title:
+        count > 0
+          ? `GOG Enhancer — ${count} wishlist item${count === 1 ? "" : "s"} on sale`
+          : updateDot
+            ? `GOG Enhancer — updated to ${updateDot}`
+            : !wishlistAlerts
+              ? "GOG Enhancer Settings"
+              : fresh
+                ? "GOG Enhancer — no wishlist deals right now"
+                : "GOG Enhancer — visit your wishlist to refresh deal alerts",
+    });
   } catch (err) {
     console.warn("[GOG+ bg] wishlist check failed", err);
     chrome.action.setBadgeText({ text: "" });
@@ -256,6 +253,35 @@ async function fireNotification(id, title, message, contextMessage) {
     console.warn("[GOG+ bg] notification failed", err);
   }
 }
+
+/** A click opens what the notification is about (lib/notify-policy.js decides). */
+chrome.notifications.onClicked?.addListener(async (id) => {
+  const target = self.GOGPlusNotifyPolicy.clickTarget(id);
+  chrome.notifications.clear(id);
+  await chrome.tabs.create({ url: "url" in target ? target.url : chrome.runtime.getURL("tags/tags.html") });
+});
+
+/** Messages in the interface language: `const t = await notifyText(); t("alert", { … })`. */
+async function notifyText() {
+  const { uiLanguage } = await self.GOGPlusStorage.get({ uiLanguage: "en" });
+  return (/** @type {string} */ key, /** @type {Record<string, string | number>} */ vars) => self.GOGPlusNotifyText.text(uiLanguage, key, vars);
+}
+
+/** "1 …" and "N …" are separate messages. */
+const counted = (t, one, many, n) => (n === 1 ? t(one) : t(many, { n }));
+
+const money = (price, currency) => `${symOf(currency) || currency}${price.toFixed(2)}`;
+
+/**
+ * An alert says "now", so it may only speak about a price that was seen in the
+ * last 48 hours. Prices come from the user's own visits: without this check an
+ * alert could announce a sale that ended months ago.
+ */
+const seenLately = (entry) => self.GOGPlusHistoryCore.isFresh(entry, new Date());
+const seenThisWeek = (entry) => self.GOGPlusHistoryCore.isFresh(entry, new Date(), self.GOGPlusHistoryCore.DIGEST_MAX_DAYS);
+
+/** The only writer of `priceHistory` (see lib/history-core.js). */
+const writePrice = self.GOGPlusHistoryCore.createWriter(self.GOGPlusStorage);
 
 /* ---------------- notification rules ----------------
  * Every notification goes through emit(): thresholds first (a drop smaller
@@ -387,10 +413,11 @@ async function flushQueue({ force = false } = {}) {
     if (Date.now() - oldest < 20 * 3600 * 1000) return;
   }
   if (!Policy.shouldFlush(new Date(), s, queue.length)) return;
-  const sum = Policy.summarize(queue);
+  const t = await notifyText();
+  const sum = Policy.summarize(queue, { title: (n) => t("batchTitle", { n }), more: (n) => t("batchMore", { n }) });
   if (!sum) return;
   await self.GOGPlusStorage.set({ notifyQueue: [] });
-  await deliver(s, `batch:${Date.now()}`, sum.title, sum.message, sum.count > 1 ? `${sum.count} alerts held back` : undefined);
+  await deliver(s, `batch:${Date.now()}`, sum.title, sum.message, sum.count > 1 ? t("batchContext", { n: sum.count }) : undefined);
 }
 
 function slugToTitle(slug) {
@@ -410,6 +437,7 @@ async function checkRefundWindowExpirations() {
   });
   if (!wantsNotifications(channels)) return;
 
+  const t = await notifyText();
   const now = Date.now();
   let touched = false;
   for (const [slug, rawEntry] of Object.entries(purchaseLog)) {
@@ -424,13 +452,12 @@ async function checkRefundWindowExpirations() {
     if (daysLeft === 2 || daysLeft === 1) {
       const key = `refund:${slug}:${daysLeft}`;
       if (notifLog[key]) continue;
-      const word = daysLeft === 1 ? "day" : "days";
       const outcome = await emit({
         id: key,
         kind: "refund",
-        title: `Refund window closing — ${slugToTitle(slug)}`,
-        message: `${daysLeft} ${word} left on GOG's 30-day refund guarantee.`,
-        context: "Tracked via your manual purchase date",
+        title: t("refundTitle", { game: slugToTitle(slug) }),
+        message: t(daysLeft === 1 ? "refund1" : "refund2"),
+        context: t("refundContext"),
       });
       if (outcome) {
         notifLog[key] = now;
@@ -447,6 +474,7 @@ async function checkPriceAlerts() {
     priceHistory = {},
     notifLog = {},
     rates = {},
+    watchMuted = {},
     ...channels
   } = await self.GOGPlusStorage.get({
     desktopNotifications: false,
@@ -454,18 +482,21 @@ async function checkPriceAlerts() {
     webhookUrl: "",
     priceAlerts: {},
     priceHistory: {},
+    watchMuted: {},
     notifLog: {},
     rates: {},
   });
   if (!wantsNotifications(channels)) return;
   if (!Object.keys(priceAlerts).length) return;
 
+  const t = await notifyText();
   let touched = false;
   for (const [slug, alert] of Object.entries(priceAlerts)) {
-    if (!alert || !Number.isFinite(alert.threshold)) continue;
+    if (!alert || !Number.isFinite(alert.threshold) || watchMuted[slug]) continue;
     const hist = priceHistory[slug];
     if (!hist?.length) continue;
     const latest = hist[hist.length - 1];
+    if (!seenLately(latest)) continue;
 
     // Normalize the latest recorded price to the alert's currency via USD.
     let priceInAlertCur = latest.p;
@@ -481,17 +512,14 @@ async function checkPriceAlerts() {
     const key = `priceAlert:${slug}:${alert.threshold}`;
     if (notifLog[key]) continue;
 
-    const sym =
-      symOf(alert.currency) ||
-      alert.currency;
     const sameCur = hist.filter((e) => e.c === latest.c).map((e) => e.p);
     const peak = Math.max(...sameCur);
     const outcome = await emit({
       id: key,
       kind: "price-alert",
-      title: `Price alert — ${slugToTitle(slug)}`,
-      message: `Now ${sym}${priceInAlertCur.toFixed(2)} — below your ${sym}${alert.threshold.toFixed(2)} threshold.`,
-      context: "Visit the GOG page to confirm and buy",
+      title: t("alertTitle", { game: slugToTitle(slug) }),
+      message: t("alert", { price: money(priceInAlertCur, alert.currency), threshold: money(alert.threshold, alert.currency) }),
+      context: t("visit"),
       price: priceInAlertCur,
       currency: alert.currency,
       dropPct: peak > 0 ? Math.round(((peak - latest.p) / peak) * 100) : 0,
@@ -510,9 +538,9 @@ async function checkPriceAlerts() {
 // once: any wishlisted game whose latest recorded price has dropped by at
 // least `wishlistAlertPercent` off its own tracked peak fires a
 // notification — no per-game setup required. Only covers wishlist items
-// that already have price history (i.e. the user visited that game's page
-// at least once — see priceHistory.js); there's no price data for slugs
-// never visited, wishlisted or not.
+// that already have price history (the user opened that game's page, or
+// the wishlist page while it showed the price); there's no price data for
+// slugs whose price was never on screen.
 async function checkWishlistWideAlerts() {
   const {
     wishlistPriceAlerts,
@@ -520,6 +548,7 @@ async function checkWishlistWideAlerts() {
     wishlistSlugs = [],
     priceHistory = {},
     notifLog = {},
+    watchMuted = {},
     ...channels
   } = await self.GOGPlusStorage.get({
     desktopNotifications: false,
@@ -530,20 +559,24 @@ async function checkWishlistWideAlerts() {
     wishlistSlugs: [],
     priceHistory: {},
     notifLog: {},
+    watchMuted: {},
   });
   if (!wantsNotifications(channels) || !wishlistPriceAlerts) return;
   if (!wishlistSlugs.length) return;
 
   const pct = Math.min(90, Math.max(1, Number(wishlistAlertPercent) || 20));
+  const t = await notifyText();
   let touched = false;
 
   for (const slug of wishlistSlugs) {
+    if (watchMuted[slug]) continue;
     const hist = priceHistory[slug];
     if (!hist || hist.length < 2) continue; // nothing to compare a "drop" against
 
     let peak = hist[0];
     for (const e of hist) if (e.p > peak.p) peak = e;
     const latest = hist[hist.length - 1];
+    if (!seenLately(latest)) continue;
     if (peak.p <= 0 || latest.c !== peak.c) continue; // mixed-currency history — skip rather than misreport
 
     const dropPct = ((peak.p - latest.p) / peak.p) * 100;
@@ -554,15 +587,13 @@ async function checkWishlistWideAlerts() {
     const key = `wishlistPriceAlert:${slug}:${latest.p}`;
     if (notifLog[key]) continue;
 
-    const sym =
-      symOf(latest.c) || latest.c;
     const low = Math.min(...hist.filter((e) => e.c === latest.c).map((e) => e.p));
     const outcome = await emit({
       id: key,
       kind: "wishlist-drop",
-      title: `Wishlist price drop — ${slugToTitle(slug)}`,
-      message: `Now ${sym}${latest.p.toFixed(2)} — ${Math.round(dropPct)}% below its tracked peak of ${sym}${peak.p.toFixed(2)}.`,
-      context: "Visit the GOG page to confirm and buy",
+      title: t("dropTitle", { game: slugToTitle(slug) }),
+      message: t("drop", { price: money(latest.p, latest.c), pct: Math.round(dropPct), peak: money(peak.p, peak.c) }),
+      context: t("visit"),
       price: latest.p,
       currency: latest.c,
       dropPct: Math.round(dropPct),
@@ -584,6 +615,7 @@ async function checkWishlistWideAlerts() {
 async function checkTagAlerts() {
   const {
     tagAlerts = {},
+    watchMuted = {},
     tags = {},
     priceHistory = {},
     rates = {},
@@ -594,6 +626,7 @@ async function checkTagAlerts() {
     webhookEnabled: false,
     webhookUrl: "",
     tagAlerts: {},
+    watchMuted: {},
     tags: {},
     priceHistory: {},
     rates: {},
@@ -601,21 +634,21 @@ async function checkTagAlerts() {
   });
   if (!wantsNotifications(channels) || !Object.keys(tagAlerts).length) return;
 
+  const t = await notifyText();
   let touched = false;
-  for (const hit of self.GOGPlusNotifyPolicy.tagAlertHits(tagAlerts, tags, priceHistory, rates)) {
+  for (const hit of self.GOGPlusNotifyPolicy.tagAlertHits(tagAlerts, tags, priceHistory, rates, seenLately)) {
+    if (watchMuted[hit.slug]) continue;
     const key = `tagAlert:${hit.slug}:${hit.tag}:${hit.threshold}`;
     if (notifLog[key]) continue;
-    const sym =
-      symOf(hit.currency) || hit.currency;
     const hist = priceHistory[hit.slug] || [];
     const latest = hist[hist.length - 1];
     const low = Math.min(...hist.filter((e) => e.c === latest?.c).map((e) => e.p));
     const outcome = await emit({
       id: key,
       kind: "tag-alert",
-      title: `Tag alert — ${slugToTitle(hit.slug)}`,
-      message: `Now ${sym}${hit.price.toFixed(2)} — under your ${sym}${hit.threshold.toFixed(2)} for “${hit.tag}” games.`,
-      context: "Visit the GOG page to confirm and buy",
+      title: t("tagTitle", { game: slugToTitle(hit.slug) }),
+      message: t("tag", { price: money(hit.price, hit.currency), threshold: money(hit.threshold, hit.currency), tag: hit.tag }),
+      context: t("visit"),
       price: hit.price,
       currency: hit.currency,
       atLow: latest ? latest.p <= low : undefined,
@@ -639,12 +672,13 @@ async function handleSaleRadar(text) {
   const { seasonRadar, lastSaleSeen } = await self.GOGPlusStorage.get({ seasonRadar: false, lastSaleSeen: "" });
   if (!seasonRadar || clean === lastSaleSeen) return;
   await self.GOGPlusStorage.set({ lastSaleSeen: clean });
+  const t = await notifyText();
   await emit({
     id: `sale:${clean}`,
     kind: "sale",
-    title: "A GOG sale is on",
+    title: t("saleTitle"),
     message: clean,
-    context: "Spotted on gog.com's home page",
+    context: t("saleContext"),
   });
 }
 
@@ -679,6 +713,7 @@ async function buildWeeklyDigest() {
     rates = {},
     desktopNotifications,
     gameFacts = {},
+    watchMuted = {},
   } = await self.GOGPlusStorage.get({
     purchaseLog: {},
     priceAlerts: {},
@@ -689,6 +724,7 @@ async function buildWeeklyDigest() {
     rates: {},
     desktopNotifications: false,
     gameFacts: {},
+    watchMuted: {},
   });
 
   const now = Date.now();
@@ -710,10 +746,11 @@ async function buildWeeklyDigest() {
   // as checkPriceAlerts, but a read-only snapshot: doesn't touch notifLog.
   const priceAlertHits = [];
   for (const [slug, alert] of Object.entries(priceAlerts)) {
-    if (!alert || !Number.isFinite(alert.threshold)) continue;
+    if (!alert || !Number.isFinite(alert.threshold) || watchMuted[slug]) continue;
     const hist = priceHistory[slug];
     if (!hist?.length) continue;
     const latest = hist[hist.length - 1];
+    if (!seenThisWeek(latest)) continue;
     let priceInAlertCur = latest.p;
     if (latest.c !== alert.currency) {
       const srcRate = latest.c === "USD" ? 1 : rates[latest.c];
@@ -731,11 +768,13 @@ async function buildWeeklyDigest() {
   if (wishlistPriceAlerts && wishlistSlugs.length) {
     const pct = Math.min(90, Math.max(1, Number(wishlistAlertPercent) || 20));
     for (const slug of wishlistSlugs) {
+      if (watchMuted[slug]) continue;
       const hist = priceHistory[slug];
       if (!hist || hist.length < 2) continue;
       let peak = hist[0];
       for (const e of hist) if (e.p > peak.p) peak = e;
       const latest = hist[hist.length - 1];
+      if (!seenThisWeek(latest)) continue;
       if (peak.p <= 0 || latest.c !== peak.c) continue;
       const dropPct = ((peak.p - latest.p) / peak.p) * 100;
       if (dropPct < pct) continue;
@@ -759,6 +798,7 @@ async function buildWeeklyDigest() {
   // date was seen on the game's own page (the `timer` attribute), never guessed.
   const endingSoon = [];
   for (const slug of wishlistSlugs) {
+    if (watchMuted[slug]) continue;
     const endsAt = self.GOGPlusDeals.parsePromoDate(gameFacts[slug]?.pe);
     if (endsAt && endsAt > now && endsAt - now <= WEEK_MS) endingSoon.push({ slug, endsAt });
   }
@@ -776,25 +816,26 @@ async function buildWeeklyDigest() {
 
   const totalHighlights = refundClosing.length + priceAlertHits.length + wishlistDrops.length + endingSoon.length;
   if ((desktopNotifications || (await self.GOGPlusStorage.get(["webhookEnabled"])).webhookEnabled) && totalHighlights > 0) {
+    const t = await notifyText();
     const parts = [];
     if (refundClosing.length) {
-      parts.push(`${refundClosing.length} refund window${refundClosing.length === 1 ? "" : "s"} closing`);
+      parts.push(counted(t, "digestRefund1", "digestRefunds", refundClosing.length));
     }
     if (priceAlertHits.length) {
-      parts.push(`${priceAlertHits.length} price alert${priceAlertHits.length === 1 ? "" : "s"} hit`);
+      parts.push(counted(t, "digestAlert1", "digestAlerts", priceAlertHits.length));
     }
     if (wishlistDrops.length) {
-      parts.push(`${wishlistDrops.length} wishlist drop${wishlistDrops.length === 1 ? "" : "s"}`);
+      parts.push(counted(t, "digestDrop1", "digestDrops", wishlistDrops.length));
     }
     if (endingSoon.length) {
-      parts.push(`${endingSoon.length} wishlist offer${endingSoon.length === 1 ? "" : "s"} ending soon`);
+      parts.push(counted(t, "digestEnding1", "digestEndings", endingSoon.length));
     }
     await emit({
       id: "weekly-digest",
       kind: "digest",
-      title: "Your weekly GOG Enhancer digest",
+      title: t("digestTitle"),
       message: parts.join(" · "),
-      context: "Click the toolbar icon for details",
+      context: t("digestContext"),
     });
   }
 }
@@ -812,12 +853,13 @@ async function maybeNotifyWishlistJump(prevCount, newCount) {
   // Throttle: only one wishlist notification per hour.
   const last = notifLog.__wishlistJump || 0;
   if (Date.now() - last < 60 * 60 * 1000) return;
+  const t = await notifyText();
   const outcome = await emit({
     id: `wishlist-jump:${Date.now()}`,
     kind: "wishlist",
-    title: `Wishlist deals updated`,
-    message: added === 1 ? `1 new wishlist item is on sale.` : `${added} new wishlist items are on sale.`,
-    context: "Click the toolbar icon to visit your wishlist",
+    title: t("jumpTitle"),
+    message: counted(t, "jump1", "jumps", added),
+    context: t("jumpContext"),
   });
   if (outcome) {
     notifLog.__wishlistJump = Date.now();
@@ -855,26 +897,42 @@ async function ensureAlarms() {
 }
 
 chrome.runtime.onInstalled.addListener(async (details) => {
+  // Read before the migrations stamp it: no stored version means a new profile.
+  const { settingsVersion: storedVersion } = await new Promise((r) => chrome.storage.sync.get("settingsVersion", r));
   await self.GOGPlusMigrations.run();
   await ensureDefaults();
   await ensureAlarms();
 
   if (details.reason === "install") {
+    // Nothing is "new" to a new user: the popup's update summary starts with
+    // the next release, not with notes written for people upgrading. A browser
+    // can also say "install" for a profile that has data (an unpacked folder
+    // reloaded with changed files): that one keeps its summary.
+    if (storedVersion === undefined) await self.GOGPlusStorage.set({ lastSeenVersion: chrome.runtime.getManifest().version });
     chrome.tabs.create({
       url: chrome.runtime.getURL("onboarding/onboarding.html"),
     });
   } else if (details.reason === "update") {
-    // A short "what's new" tour, once, for people coming from before v4.
-    const major = parseInt(String(details.previousVersion || "0").split(".")[0], 10);
+    const version = chrome.runtime.getManifest().version;
+    const from = details.previousVersion;
+    // A reload (same version) or a rollback to an older build is not an update.
+    const newer = (/** @type {string} */ a, /** @type {string} */ b) => {
+      const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
+      const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+      return false;
+    };
+    if (!from || !newer(version, from)) return;
+    // Every update, a patch too, opens the page that says what changed.
+    const major = (/** @type {string} */ v) => parseInt(v.split(".")[0], 10) || 0;
     const { tourSeen } = await self.GOGPlusStorage.get({ tourSeen: "" });
-    if (major < 4 && tourSeen !== "4") {
+    let page = `tour/whatsnew.html?from=${encodeURIComponent(from)}`;
+    if (major(from) < 4 && tourSeen !== "4") {
+      // Coming from before v4: the page also offers the short tour, once.
       await self.GOGPlusStorage.set({ tourSeen: "4" });
-      chrome.tabs.create({ url: chrome.runtime.getURL("tour/tour.html") });
-    } else if (details.previousVersion && details.previousVersion !== chrome.runtime.getManifest().version) {
-      // Every other update: one tab that says what changed, so nobody wonders whether it happened.
-      const from = encodeURIComponent(details.previousVersion);
-      chrome.tabs.create({ url: chrome.runtime.getURL(`tour/whatsnew.html?from=${from}`) });
+      page += "&tour=1";
     }
+    chrome.tabs.create({ url: chrome.runtime.getURL(page) });
   }
 });
 
@@ -1055,7 +1113,22 @@ if (chrome.omnibox) {
   });
 }
 
+/**
+ * The wishlist page shows only part of a long list at a time, so what it shows
+ * is ADDED to what is known. A game is dropped only when the page could tell it
+ * was showing the whole list. What the page shows now comes first.
+ * @param {unknown} known @param {unknown} seen @param {boolean} complete
+ * @returns {string[]}
+ */
+function mergeWishlist(known, seen, complete) {
+  const valid = (list) => (Array.isArray(list) ? list.filter(self.GOGPlusValidate.isSlug) : []);
+  return [...new Set([...valid(seen), ...(complete ? [] : valid(known))])].slice(0, 500);
+}
+
 /* ---------------- messages ---------------- */
+
+/** @type {Promise<any>} */
+let wishlistReports = Promise.resolve();
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === "force-fx-refresh") {
@@ -1074,23 +1147,45 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     buildWeeklyDigest().then(() => sendResponse({ ok: true }));
     return true;
   }
+  if (msg?.type === "price-observed") {
+    writePrice(msg).then((ok) => sendResponse({ ok }));
+    return true;
+  }
+  if (msg?.type === "remove-price-points") {
+    writePrice.remove(msg.points).then((/** @type {boolean} */ ok) => sendResponse({ ok }));
+    return true;
+  }
+  if (msg?.type === "forget-price-history") {
+    // Only the extension's own pages clear history, never a content script.
+    if (_sender?.tab && !String(_sender.url || "").startsWith(chrome.runtime.getURL(""))) return false;
+    writePrice.forget(msg.slugs).then((/** @type {boolean} */ ok) => sendResponse({ ok }));
+    return true;
+  }
   if (msg?.type === "wishlist-report") {
     // Content script saw the user's wishlist and counted discounted items live.
     const count = Math.max(0, Math.min(99, msg.discountedCount | 0));
-    self.GOGPlusStorage.get({
-      wishlistCache: { discountedCount: 0 },
-    }).then((prev) => {
-      const prevCount = prev.wishlistCache?.discountedCount | 0;
-      self.GOGPlusStorage.set({
-        wishlistCache: { discountedCount: count, total: msg.total | 0 },
-        wishlistCacheUpdatedAt: Date.now(),
+    // One report at a time: two tabs showing different pages of the list would
+    // otherwise both read the old slugs and the later write would drop the other's.
+    const merged = (wishlistReports = wishlistReports.then(async () => {
+      const prev = await self.GOGPlusStorage.get({ wishlistCache: { discountedCount: 0 }, wishlistSlugs: [] });
+      await self.GOGPlusStorage.set({
+        ...(msg.partial === true ? {} : { wishlistCache: { discountedCount: count, total: msg.total | 0 }, wishlistCacheUpdatedAt: Date.now() }),
         // Powers checkWishlistWideAlerts() — background has no other way to
         // know which slugs are wishlisted (can't scrape the SPA route).
-        wishlistSlugs: Array.isArray(msg.slugs) ? msg.slugs.slice(0, 500) : [],
-      }).then(async () => {
+        wishlistSlugs: mergeWishlist(prev.wishlistSlugs, msg.slugs, msg.complete === true),
+      });
+      return prev;
+    }).catch((e) => {
+      console.warn("[GOG+ bg] wishlist report failed", e);
+      return { wishlistCache: { discountedCount: count } };
+    }));
+    merged.then((prev) => {
+      const prevCount = prev.wishlistCache?.discountedCount | 0;
+      Promise.resolve().then(async () => {
+        await writePrice(Array.isArray(msg.prices) ? msg.prices : []);
         // Awaited so the notification (and anything it queues) is settled
         // before the content script is told the report was handled.
-        await maybeNotifyWishlistJump(prevCount, count);
+        if (msg.partial !== true) await maybeNotifyWishlistJump(prevCount, count);
         await refreshWishlistBadge();
         sendResponse({ ok: true });
       });

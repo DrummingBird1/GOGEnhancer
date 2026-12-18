@@ -147,28 +147,8 @@
 
   async function maybeRecordPriceHistory(slug) {
     if (!state.settings.priceHistoryTracking) return;
-    // Find current price text on the page. Prefer the buy-box specific
-    // containers; if the site's class names changed and none match, fall back
-    // to any price-like element rather than silently recording nothing.
-    const { findFinalPrice, findPriceNodes, displayText } = window.GOGPlusGogDom;
-    // The final (discounted) price is exactly what's being asked right now.
-    // Game-page prices are bare numbers with a CSS-printed symbol, so every
-    // candidate is read through displayText(), never textContent.
-    const finalEl = findFinalPrice();
-    let priceContainers = finalEl
-      ? [finalEl]
-      : Array.from(
-          document.querySelectorAll(
-            '[class*="product-actions-price"], [class*="ProductActionsPrice"], [class*="price-text"], [class*="product-price"]'
-          )
-        );
-    if (!priceContainers.length) priceContainers = findPriceNodes().nodes;
-    let price = null;
-    for (const el of priceContainers) {
-      const txt = displayText(el);
-      const p = window.GOGPlusCurrency.parsePrice(txt, state.pageCurrency.code);
-      if (p && (price === null || p < price)) price = p;
-    }
+    // No price we are sure of, no record: a wrong price is worse than a gap.
+    const price = window.GOGPlusGogDom.askingPrice();
     if (price !== null) {
       // The struck-through list price (when the page shows one) is kept with
       // the snapshot — it is what lets the deal check tell a sale from a
@@ -234,6 +214,7 @@
     // throws is skipped — the rest of the panel still renders.
     /** @type {Array<[string, () => Promise<HTMLElement | null> | HTMLElement | null | undefined]>} */
     const sections = [
+      ["verdict", () => (s.priceHistoryTracking ? Extras?.renderVerdictSection(slug) : null)],
       ["deal", () => Extras?.renderDealSection(slug)],
       ["facts", () => Extras?.renderFactsSection(slug)],
       ["history", () => (s.priceHistoryTracking ? renderPriceHistorySection(slug) : null)],
@@ -275,12 +256,13 @@
   }
 
   // Convert one history entry to a target currency via the USD rate matrix.
-  // Returns the original entry if either rate is missing (best-effort).
+  // Returns null if either rate is missing: a number in another currency must
+  // not end up on the same scale.
   function normalizeEntryToCurrency(e, targetCur) {
     if (!e || !targetCur || e.c === targetCur) return e;
     const srcRate = e.c === "USD" ? 1 : state.settings.rates[e.c];
     const tgtRate = targetCur === "USD" ? 1 : state.settings.rates[targetCur];
-    if (!srcRate || !tgtRate) return e;
+    if (!srcRate || !tgtRate) return null;
     // Same VAT estimate as the converted price next to the buy button, so the
     // panel and the page show one figure for one price.
     const s = state.settings;
@@ -303,11 +285,14 @@
     // Normalize every snapshot to the user's target currency (falling back to
     // the latest snapshot's currency if no target is set). Stops mixed-currency
     // sparklines when the user has changed targetCurrency mid-tracking.
-    const displayCur =
+    const wantedCur =
       state.settings.targetCurrency && state.settings.targetCurrency !== "none"
         ? state.settings.targetCurrency
         : rawStats.currency;
-    const entries = rawEntries.map((e) => normalizeEntryToCurrency(e, displayCur));
+    const converted = rawEntries.map((e) => normalizeEntryToCurrency(e, wantedCur));
+    // Without a rate for the latest price, show its own currency instead.
+    const displayCur = converted[converted.length - 1] ? wantedCur : rawStats.currency;
+    const entries = (displayCur === wantedCur ? converted : window.GOGPlusHistoryCore.comparable(rawEntries)).filter(Boolean);
     const prices = entries.map((e) => e.p);
     const minP = Math.min(...prices);
     const maxP = Math.max(...prices);
@@ -328,21 +313,20 @@
     const cheer = isAtLow && stats.count >= 3
       ? `<div class="gog-plus-allmtl-cheer" role="status">
            <span class="gog-plus-allmtl-dot"></span>
-           At all-time low — best price since ${since}
+           Lowest price you have seen here since ${since}
          </div>`
       : "";
-    const worthWaiting = !isAtLow && stats.count >= 2 ? buildWorthWaitingVerdict(stats) : "";
     wrap.innerHTML = `
       <h3>Price history <span class="gog-plus-gp-since">since ${since}</span></h3>
+      ${stats.currency === rawStats.currency ? "" : `<p class="gog-plus-gp-muted">Shown in ${escapeHtml(stats.currency)}, converted from GOG's price at today's rate.</p>`}
       ${cheer}
-      ${worthWaiting}
       <div class="gog-plus-pricestat-grid">
         <div class="gog-plus-pricestat">
           <span class="gog-plus-pricestat-label">Current</span>
           <span class="gog-plus-pricestat-value ${isAtLow ? "is-low" : ""}">${current}</span>
         </div>
         <div class="gog-plus-pricestat">
-          <span class="gog-plus-pricestat-label">All-time low</span>
+          <span class="gog-plus-pricestat-label">Lowest seen by you</span>
           <span class="gog-plus-pricestat-value">${lowest}</span>
         </div>
         <div class="gog-plus-pricestat">
@@ -359,68 +343,16 @@
     return wrap;
   }
 
-  // "Worth waiting?" verdict — a plain-language read on where the current
-  // price sits between this game's tracked all-time low and its average,
-  // built entirely from the stats renderPriceHistorySection already
-  // computed (no new data, no new page scraping). Not shown when the game
-  // is already at its all-time low — the cheer banner covers that case.
-  function buildWorthWaitingVerdict(stats) {
-    const sym = escapeHtml(symbolFor(stats.currency));
-    const pctAboveLow =
-      stats.min.price > 0 ? ((stats.latest.p - stats.min.price) / stats.min.price) * 100 : 0;
-    let tier, text;
-    if (pctAboveLow <= 10) {
-      tier = "good";
-      text = `Close to its all-time low of ${sym}${stats.min.price.toFixed(2)} — a reasonable time to buy.`;
-    } else if (stats.latest.p <= stats.avg) {
-      tier = "ok";
-      text = `Below its average of ${sym}${stats.avg.toFixed(2)}, but it's dropped as low as ${sym}${stats.min.price.toFixed(2)} before.`;
-    } else {
-      tier = "wait";
-      text = `Above its average of ${sym}${stats.avg.toFixed(2)} — might be worth waiting for a sale.`;
-    }
-    const score = computeDealScore(stats);
-    return `
-      <div class="gog-plus-worth-waiting gog-plus-worth-waiting--${tier}" role="status">
-        <span class="gog-plus-worth-waiting-icon" aria-hidden="true">${
-          tier === "good" ? "🟢" : tier === "ok" ? "🟡" : "🔴"
-        }</span>
-        <span>${text}</span>
-        <span class="gog-plus-deal-score" title="Deal score — 100 means it's at its tracked all-time low">${score}/100</span>
-      </div>
-    `;
-  }
-
-  // Numeric 0-100 companion to the 3-tier verdict above. Penalizes distance
-  // above the tracked all-time low (up to 60 points) and, separately, being
-  // above the tracked average (up to another 40 points) — so two games both
-  // "above average" still separate by how far above. Guards div-by-zero the
-  // same way pctAboveLow above does: a 0 tracked low/avg contributes no
-  // penalty rather than producing Infinity/NaN.
-  /**
-   * @param {{ latest: { p: number }, min: { price: number }, avg: number }} stats
-   * @returns {number}
-   */
-  function computeDealScore(stats) {
-    const distFromLow =
-      stats.min.price > 0 ? (stats.latest.p - stats.min.price) / stats.min.price : 0;
-    const distFromAvg = stats.avg > 0 ? (stats.latest.p - stats.avg) / stats.avg : 0;
-    let score = 100;
-    score -= Math.min(60, Math.max(0, distFromLow * 100));
-    score -= Math.min(40, Math.max(0, distFromAvg * 100 * 0.4));
-    return Math.max(0, Math.min(100, Math.round(score)));
-  }
-
   // Cross-store comparison table (CheapShark) — renders synchronously with a
   // "checking…" placeholder, then fills in once the fetch resolves. Returns
   // null (nothing appended) only when there's no usable game title to search
   // for; a failed/empty fetch still renders the section with a friendly
   // no-results message rather than disappearing.
   /**
-   * @param {string} _slug reserved for parity with the other renderXSection(slug) functions
+   * @param {string} slug
    * @returns {HTMLElement | null}
    */
-  function renderPriceCompareSection(_slug) {
+  function renderPriceCompareSection(slug) {
     const title = gameTitleFromPage();
     if (!title) return null;
 
@@ -431,6 +363,17 @@
       <p class="gog-plus-gp-muted" id="gog-plus-compare-status">Checking other stores…</p>
       <div id="gog-plus-compare-list" class="gog-plus-compare-list"></div>
     `;
+
+    window.GOGPlusPriceCompare.fetchLowestEver(slug, title)
+      .then((/** @type {{ price: number, at: number } | null} */ low) => {
+        if (!low) return;
+        const p = document.createElement("p");
+        p.className = "gog-plus-gp-muted gog-plus-compare-low";
+        const when = new Date(low.at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+        p.textContent = `Lowest ever in the stores CheapShark tracks: $${low.price.toFixed(2)} (${when})`;
+        wrap.appendChild(p);
+      })
+      .catch(() => {});
 
     window.GOGPlusPriceCompare.fetchDeals(title)
       .then((deals) => {
@@ -550,13 +493,21 @@
     const rangeP = maxP - minP || 1;
     const innerW = W - PAD_X * 2;
     const innerH = H - PAD_Y * 2;
+    // The x axis is time: a price that held for months takes months of width.
+    // Dates come from storage, so fall back to even spacing if one isn't a day.
+    const t = entries.map((e) => Date.parse(`${e.d}T00:00:00Z`));
+    const lastSeen = Date.parse(`${entries[entries.length - 1].l || entries[entries.length - 1].d}T00:00:00Z`);
+    const span = lastSeen - t[0];
+    const dated = span > 0 && t.every((v, i) => Number.isFinite(v) && (i === 0 || v >= t[i - 1]) && v <= lastSeen);
     const points = entries.map((e, i) => {
-      const x = PAD_X + (i / (entries.length - 1)) * innerW;
+      const x = PAD_X + (dated ? (t[i] - t[0]) / span : i / (entries.length - 1)) * innerW;
       const y = PAD_Y + innerH - ((e.p - minP) / rangeP) * innerH;
       return [x, y];
     });
-    const linePath = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-    const areaPath = `${linePath} L${points[points.length - 1][0].toFixed(1)},${(H - PAD_Y).toFixed(1)} L${points[0][0].toFixed(1)},${(H - PAD_Y).toFixed(1)} Z`;
+    // Steps, not slopes: the price was one number until the day it was another.
+    const endX = (W - PAD_X).toFixed(1);
+    const linePath = `${points.map(([x, y], i) => (i === 0 ? `M${x.toFixed(1)},${y.toFixed(1)}` : `H${x.toFixed(1)} V${y.toFixed(1)}`)).join(" ")} H${endX}`;
+    const areaPath = `${linePath} V${(H - PAD_Y).toFixed(1)} H${points[0][0].toFixed(1)} Z`;
     const minIdx = prices.indexOf(minP);
     const lastIdx = points.length - 1;
     const sym = escapeHtml(symbolFor(stats.currency));
@@ -578,6 +529,17 @@
         });
       }
     }
+    // Sale periods are shaded; the usual sale price is a dashed line across.
+    const sales = window.GOGPlusHistoryCore.saleStats(entries);
+    const xAt = (/** @type {number} */ i) => (i < points.length ? points[i][0] : W - PAD_X);
+    const saleShades = sales.runs.map((r) => {
+      const x0 = xAt(r.from);
+      const x1 = Math.max(xAt(r.to + 1), x0 + 2);
+      const tip = `<strong>Sale period</strong><br>${dd(entries[r.from].d)} · ${sym}${r.low.toFixed(2)}`;
+      return `<rect class="gog-plus-spark-sale" x="${x0.toFixed(1)}" y="${PAD_Y}" width="${(x1 - x0).toFixed(1)}" height="${H - PAD_Y * 2}" data-gog-plus-tip="${tip}"/>`;
+    }).join("");
+    const usualY = sales.usual === null ? null : PAD_Y + innerH - ((sales.usual - minP) / rangeP) * innerH;
+    const usualLine = usualY === null ? "" : `<line class="gog-plus-spark-usual" x1="${PAD_X}" x2="${W - PAD_X}" y1="${usualY.toFixed(1)}" y2="${usualY.toFixed(1)}" stroke-dasharray="4,3"/>`;
     const saleLines = saleMarkers.map((m) => `
       <line x1="${m.x.toFixed(1)}" y1="${PAD_Y}" x2="${m.x.toFixed(1)}" y2="${H - PAD_Y}"
         stroke="#5cff9d" stroke-width="1" stroke-dasharray="2,2" opacity="0.55"/>
@@ -595,27 +557,43 @@
 
     return `
       <div class="gog-plus-spark">
-        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="Price history sparkline">
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Price history sparkline">
           <defs>
             <linearGradient id="${gradId}" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stop-color="#c64fff" stop-opacity="0.5"/>
               <stop offset="100%" stop-color="#c64fff" stop-opacity="0"/>
             </linearGradient>
           </defs>
+          ${saleShades}
           <path d="${areaPath}" fill="url(#${gradId})"/>
+          ${usualLine}
           <path d="${linePath}" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
           ${saleLines}
           ${hoverDots}
           <circle cx="${points[minIdx][0].toFixed(1)}" cy="${points[minIdx][1].toFixed(1)}" r="3.5" fill="#5cff9d" stroke="#0a0612" stroke-width="1.5"
-            data-gog-plus-tip="<strong>All-time low</strong><br>${sym}${minP.toFixed(2)} on ${dd(entries[minIdx].d)}" style="cursor: help;"/>
+            data-gog-plus-tip="<strong>Lowest seen by you</strong><br>${sym}${minP.toFixed(2)} on ${dd(entries[minIdx].d)}" style="cursor: help;"/>
           <circle cx="${points[lastIdx][0].toFixed(1)}" cy="${points[lastIdx][1].toFixed(1)}" r="3.5" fill="#c64fff" stroke="#0a0612" stroke-width="1.5"
             data-gog-plus-tip="<strong>Latest</strong><br>${sym}${entries[lastIdx].p.toFixed(2)} on ${dd(entries[lastIdx].d)}" style="cursor: help;"/>
         </svg>
         <div class="gog-plus-spark-legend">
-          <span><i class="dot dot-low"></i>All-time low</span>
+          <span><i class="dot dot-low"></i>Lowest seen by you</span>
           <span><i class="dot dot-now"></i>Latest</span>
           ${saleMarkers.length ? `<span><i class="dot dot-sale"></i>Sale (-30%+)</span>` : ""}
+          ${sales.runs.length ? `<span><i class="dot dot-period"></i>Sale period</span>` : ""}
+          ${sales.usual !== null ? `<span><i class="dot dot-usual"></i>Usual sale price</span>` : ""}
         </div>
+        ${sales.usual === null ? "" : `<p class="gog-plus-gp-muted gog-plus-spark-usual-note">${
+          sales.runs.length === 1
+            ? `Usual sale price: ${sym}${sales.usual.toFixed(2)}, the low of the one sale you saw.`
+            : `Usual sale price: ${sym}${sales.usual.toFixed(2)}, the typical low of the ${sales.runs.length} sales you saw.`
+        }</p>`}
+        <details class="gog-plus-currencies">
+          <summary>Show these prices as a table</summary>
+          <table class="gog-plus-currencies-table">
+            <thead><tr><th scope="col">First seen</th><th scope="col">Price</th></tr></thead>
+            <tbody>${entries.map((e) => `<tr><th scope="row">${dd(e.d)}</th><td>${sym}${e.p.toFixed(2)}</td></tr>`).reverse().join("")}</tbody>
+          </table>
+        </details>
       </div>
     `;
   }
@@ -775,22 +753,21 @@
         }
         const { priceAlerts: cur = {} } = await window.GOGPlusStorage.get({ priceAlerts: {} });
         cur[slug] = { threshold: v, currency: alertCur, createdAt: Date.now() };
-        await window.GOGPlusStorage.set({ priceAlerts: cur });
+        // Asking for an alert takes back an earlier "Stop watching".
+        const { watchMuted = {} } = await window.GOGPlusStorage.get({ watchMuted: {} });
+        delete watchMuted[slug];
+        await window.GOGPlusStorage.set({ priceAlerts: cur, watchMuted });
         refresh();
       });
       // One click: a threshold 25% under the lowest price seen so far (in the
       // alert's currency), instead of typing a number.
       wrap.querySelector("#gog-plus-alert-low")?.addEventListener("click", async () => {
-        const low = await window.GOGPlusPriceHistory.lowest(slug);
-        const rates = state.settings.rates || {};
-        const rateOf = (c) => (c === "USD" ? 1 : rates[c]);
-        const from = rateOf(low?.currency);
-        const to = rateOf(alertCur);
-        if (!low || !from || !to) {
+        const low = await window.GOGPlusPriceHistory.lowest(slug, alertCur, state.settings.rates || {});
+        if (!low) {
           window.GOGPlusToasts?.show("No recorded price to base an alert on yet", { variant: "muted" });
           return;
         }
-        input.value = ((low.price / from) * to * 0.75).toFixed(2);
+        input.value = (low.price * 0.75).toFixed(2);
         saveBtn.click();
       });
       input.addEventListener("keydown", (/** @type {KeyboardEvent} */ e) => {
@@ -1016,8 +993,7 @@
     maybeRecordPriceHistory,
     maybeRecordGameGenre,
     ensureGamePagePanel,
-    buildWorthWaitingVerdict,
-    computeDealScore,
     renderPriceCompareSection,
+    renderPriceHistorySection,
   };
 })();

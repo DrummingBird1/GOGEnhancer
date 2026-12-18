@@ -50,5 +50,12 @@
     ["Full changelog", "יומן שינויים מלא", "Полный список изменений", "Pełna lista zmian", "Vollständiges Änderungsprotokoll", "Journal complet des modifications", "Registro de cambios completo"],
     ["Releases on GitHub", "גרסאות ב-GitHub", "Релизы на GitHub", "Wydania na GitHubie", "Releases auf GitHub", "Versions sur GitHub", "Versiones en GitHub"],
     ["Got it", "הבנתי", "Понятно", "Rozumiem", "Verstanden", "Compris", "Entendido"],
+    ["Take the short tour of what came with version 4", "קחו את הסיור הקצר על מה שהגיע בגרסה 4", "Пройти короткий тур по новинкам версии 4", "Zobacz krótki przewodnik po nowościach wersji 4", "Den kurzen Rundgang zu Version 4 ansehen", "Faire la courte visite des nouveautés de la version 4", "Haz el breve recorrido por lo que trajo la versión 4"],
+    ["New", "חדש", "Новое", "Nowości", "Neu", "Nouveautés", "Novedades"],
+    ["Changed", "שונה", "Изменено", "Zmiany", "Geändert", "Modifié", "Cambios"],
+    ["Fixed", "תוקן", "Исправлено", "Poprawki", "Behoben", "Corrigé", "Correcciones"],
+    ["Support GOG Enhancer", "תמכו ב-GOG Enhancer", "Поддержать GOG Enhancer", "Wesprzyj GOG Enhancer", "GOG Enhancer unterstützen", "Soutenir GOG Enhancer", "Apoya GOG Enhancer"],
+    ["It is free and has no ads. If it saves you money, you can help keep it going:", "הוא חינמי ובלי פרסומות. אם הוא חוסך לכם כסף, אפשר לעזור לו להמשיך:", "Оно бесплатное и без рекламы. Если оно экономит вам деньги, вы можете поддержать его развитие:", "Jest darmowe i bez reklam. Jeśli oszczędza Ci pieniądze, możesz pomóc je rozwijać:", "Sie ist kostenlos und werbefrei. Wenn sie dir Geld spart, kannst du helfen, sie weiterzuführen:", "Elle est gratuite et sans publicité. Si elle vous fait économiser, vous pouvez aider à la faire vivre :", "Es gratis y sin anuncios. Si te ahorra dinero, puedes ayudar a mantenerla:"],
+    ["🧡 Buy Me a Coffee", "🧡 קנו לי קפה", "🧡 Угостить кофе", "🧡 Postaw mi kawę", "🧡 Spendiere mir einen Kaffee", "🧡 Offrez-moi un café", "🧡 Invítame a un café"],
   ]);
 })();

@@ -12,7 +12,8 @@
 // server-rendered state (key names only), and the keys of its JSON-LD. Public,
 // logged-out pages only.
 //
-// Exit code 1 when a hook that used to exist is gone.
+// Exit code 1 when a REQUIRED hook is gone (see REQUIRED below). Everything else
+// that disappeared — carousels, banners, labels — is listed as a hint only.
 
 import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -29,6 +30,14 @@ const PAGES = {
   catalog: { path: "/en/games", wait: "product-tile" },
   game: { path: "/en/game/gris", wait: '[selenium-id="ProductFinalPrice"]' },
   bundle: { path: "/en/game/prince_of_persia_bundle", wait: '[selenium-id="ProductFinalPrice"]' },
+};
+
+/** What the extension can't work without, per page. Keep it short: a hook belongs here only if losing it breaks a feature. */
+const REQUIRED = {
+  home: ["product-tile"],
+  catalog: ["product-tile", "product-price", "product-title", ".paginated-products-grid"],
+  game: ['[selenium-id="ProductFinalPrice"]', '[selenium-id="ProductActionsBody"]', "h1", 'script[type="application/ld+json"]'],
+  bundle: ['[selenium-id="ProductFinalPrice"]', '[selenium-id="BundleCoverItem"]', "h1"],
 };
 
 /** Every CSS selector string the adapter passes to querySelector / querySelectorAll / closest / matches. */
@@ -134,12 +143,15 @@ async function main() {
   const browser = await chromium.launch({ executablePath: findChromium(), headless: true });
   const context = await browser.newContext({ viewport: { width: 1300, height: 900 } });
   const now = { recordedAt: new Date().toISOString(), pages: {} };
+  /** @type {string[]} */
+  const lost = [];
   for (const [name, { path, wait }] of Object.entries(PAGES)) {
     const page = await context.newPage();
     await page.goto(`https://www.gog.com${path}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForSelector(wait, { timeout: 30000 }).catch(() => console.log(`  (${name}: "${wait}" never appeared)`));
     await page.waitForTimeout(2500);
     now.pages[name] = await record(page, selectors);
+    for (const sel of REQUIRED[name]) if (!(await page.locator(sel).count())) lost.push(`${name}: ${sel}`);
     console.log(`recorded ${name} (${path}): ${Object.keys(now.pages[name].seleniumIds).length} selenium-ids, ${Object.keys(now.pages[name].customElements).length} custom elements`);
     await page.close();
   }
@@ -154,18 +166,17 @@ async function main() {
 
   const base = JSON.parse(readFileSync(BASELINE, "utf8"));
   console.log(`\nComparing with the baseline recorded ${base.recordedAt}`);
-  let failed = false;
   for (const name of Object.keys(PAGES)) {
     const d = diff(base.pages[name] || {}, now.pages[name]);
     console.log(`\n${name}: ${d.missing.length} gone, ${d.changed.length} changed a lot, ${d.appeared.length} new`);
-    for (const m of d.missing) console.log(`  ✗ GONE     ${m}`);
+    for (const m of d.missing) console.log(`  - gone     ${m}`);
     for (const m of d.changed) console.log(`  ~ CHANGED  ${m}`);
     for (const m of d.appeared.slice(0, 12)) console.log(`  + new      ${m}`);
     if (d.appeared.length > 12) console.log(`  + …and ${d.appeared.length - 12} more new`);
-    if (d.missing.length) failed = true;
   }
-  if (failed) console.log("\nA hook the adapter relies on is gone — see ARCHITECTURE.md, \"When gog.com changes its markup\".");
-  return failed ? 1 : 0;
+  if (!lost.length) console.log("\nEvery required hook is there. What is listed as gone above is optional or promotional.");
+  else console.log(`\n✗ REQUIRED HOOKS GONE — see ARCHITECTURE.md, "When gog.com changes its markup":\n${lost.map((l) => `  ✗ ${l}`).join("\n")}`);
+  return lost.length ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

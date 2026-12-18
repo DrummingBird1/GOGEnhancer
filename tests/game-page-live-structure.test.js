@@ -11,7 +11,10 @@ await import("../extension/lib/currency-format.js");
 await import("../extension/lib/genres.js");
 await import("../extension/lib/game-status.js");
 await import("../extension/lib/sysreq.js");
+await import("../extension/lib/validate.js");
+await import("../extension/lib/history-core.js");
 await import("../extension/content/gog-dom.js");
+await import("../extension/content/gog-dom-facts.js");
 await import("../extension/content/translations.js");
 await import("../extension/content/currency-detection.js");
 await import("../extension/content/price-history.js");
@@ -25,12 +28,15 @@ await import("../extension/content/features/misc.js");
 await import("../extension/content/features/wishlist.js");
 await import("../extension/content/features/game-page.js");
 
+import { installHistoryWriter } from "./helpers/history-writer.js";
+
 const state = window.GOGPlusContentState;
 const { maybeRecordPriceHistory, maybeRecordGameGenre, ensureGamePagePanel } = window.GOGPlusGamePage;
 const getLocal = (keys) => new Promise((r) => chrome.storage.local.get(keys, r));
 
 beforeEach(() => {
   globalThis.__resetChromeStores();
+  installHistoryWriter();
   window.history.replaceState({}, "", "/en/game/gris");
   document.body.className = "productcard _prices-in-usd _price-currency-symbol-before";
   state.settings = {
@@ -73,7 +79,7 @@ describe("price-history recording from a bare-number price", () => {
 
   it("still works on a page whose price carries its symbol in the text (new design)", async () => {
     document.body.className = "";
-    document.body.innerHTML = `<price-value><span class="final-value">$24.99</span></price-value>`;
+    document.body.innerHTML = `<div class="product-actions"><price-value><span class="final-value">$24.99</span></price-value></div>`;
     await maybeRecordPriceHistory("gris");
     const { priceHistory } = await getLocal("priceHistory");
     expect(priceHistory.gris[0]).toMatchObject({ p: 24.99, c: "USD" });

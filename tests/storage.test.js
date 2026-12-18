@@ -40,13 +40,13 @@ describe("GOGPlusStorage", () => {
   });
 
   it("string form returns the GOG_PLUS_DEFAULTS default when key is unset", async () => {
-    const result = await Storage.get("vatPercent");
-    expect(result).toEqual({ vatPercent: 18 });
+    const result = await Storage.get("historyMaxEntries");
+    expect(result).toEqual({ historyMaxEntries: 100 });
   });
 
   it("array form returns defaults for each known key when unset", async () => {
     const result = await Storage.get(["vatPercent", "targetCurrency"]);
-    expect(result).toEqual({ vatPercent: 18, targetCurrency: "ILS" });
+    expect(result).toEqual({ vatPercent: 0, targetCurrency: "none" });
   });
 
   it("string form for an unknown key still returns {} when unset", async () => {
@@ -93,13 +93,13 @@ describe("GOGPlusStorage", () => {
 describe("GOG_PLUS_DEFAULTS", () => {
   it("exposes the canonical defaults and version", () => {
     expect(window.GOG_PLUS_DEFAULTS).toBeDefined();
-    expect(window.GOG_PLUS_SETTINGS_VERSION).toBe(3);
+    expect(window.GOG_PLUS_SETTINGS_VERSION).toBe(4);
   });
 
   it("defines enabled, targetCurrency, rates", () => {
     const d = window.GOG_PLUS_DEFAULTS;
     expect(d.enabled).toBe(true);
-    expect(d.targetCurrency).toBe("ILS");
+    expect(d.targetCurrency).toBe("none");
     expect(d.rates.ILS).toBeGreaterThan(0);
   });
 
