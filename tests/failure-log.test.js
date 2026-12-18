@@ -1,10 +1,18 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/i18n.js");
 await import("../extension/lib/storage.js");
 await import("../extension/lib/changelog.js");
 await import("../extension/lib/failure-log.js");
+await import("../extension/lib/validate.js");
+await import("../extension/lib/history-core.js");
+await import("../extension/lib/deals.js");
+await import("../extension/lib/purchases.js");
+await import("../extension/lib/verdict.js");
+await import("../extension/lib/watch-view.js");
 
 const L = () => window.GOGPlusFailureLog;
 const NOW = Date.parse("2026-10-03T12:00:00Z");
@@ -131,14 +139,7 @@ describe("persist", () => {
 });
 
 describe("the popup notice", () => {
-  const html = `
-    <input type="checkbox" id="masterEnabled">
-    <div id="whatsNew" hidden><span id="whatsNewVersion"></span><ul id="whatsNewList"></ul><button id="whatsNewDismiss"></button></div>
-    <div id="rateStrip"></div><div id="dealsSection" hidden><ul id="dealsList"></ul></div>
-    <div id="digestSection" hidden><ul id="digestList"></ul></div>
-    <div id="brokenBanner" hidden><p id="brokenText"></p><button id="brokenCopy"></button><button id="brokenIssue"></button><button id="brokenDismiss"></button></div>
-    <select id="targetCurrency"><option value="ILS">ILS</option></select><input type="number" id="vatPercent">
-    <button id="refreshRates"></button><button id="openTags"></button><button id="openOptions"></button><button id="reload"></button>`;
+  const html = pageBody(resolve(__dirname, "../extension/popup/popup.html"));
 
   async function boot() {
     document.body.innerHTML = html;

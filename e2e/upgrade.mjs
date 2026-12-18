@@ -72,6 +72,24 @@ const local = {
   gameFacts: { alpha_game: { t: 1790000000000, title: "Alpha Game", rd: "2015-05-19" } },
 };
 
+// UPGRADE_LARGE=1: a long-time user's amount of data on top — 1,500 games of
+// price history (25 points each, about 1.7 MB, under 4.5.x's 2 MB budget) and
+// 400 games on the watch list — to show the update keeps it all and the pages
+// stay quick with it.
+const LARGE = process.env.UPGRADE_LARGE === "1";
+if (LARGE) {
+  const cur = ["USD", "EUR", "ILS", "PLN"];
+  for (let g = 0; g < 1500; g++) {
+    const slug = `big_game_${g}`;
+    local.priceHistory[slug] = Array.from({ length: 25 }, (_, i) => {
+      const day = new Date(Date.UTC(2025, 0, 1 + i * 14)).toISOString().slice(0, 10);
+      const p = Math.round((10 + (g % 50) + (i % 5 === 0 ? -5 : 0)) * 100) / 100;
+      return i % 5 === 0 ? { d: day, p, c: cur[g % 4], b: p + 5 } : { d: day, p, c: cur[g % 4] };
+    });
+    if (g < 400) local.priceAlerts[slug] = { threshold: 8 + (g % 30), currency: cur[g % 4], createdAt: 1790000000000 + g };
+  }
+}
+
 // 3. Start the old release on a fresh profile and seed it.
 let h = await startHarness({ extPath: extDir, userDataDir: profile });
 const extId = h.extId;
@@ -82,11 +100,52 @@ const before = {
   sync: await h.sw.evaluate(() => new Promise((r) => chrome.storage.sync.get(null, r))),
   local: await h.sw.evaluate(() => new Promise((r) => chrome.storage.local.get(null, r))),
 };
-await h.cleanup();
 
-// 4. Swap in the current files and start again on the same profile.
+// 4a. Update in place, the way the browser updates an installed extension: the new
+// files replace the old ones and the extension reloads in the running browser, so
+// onInstalled fires with reason "update" and the old version. (A browser restarted
+// with --load-extension on changed files reports a fresh install instead.)
+// The update rule for every extension: a what's-new tab, a short summary in the
+// popup, and the site and the three donation pages on the popup, the settings
+// and the what's-new page.
+const LINKS = ["ko-fi.com/solvaris1", "buymeacoffee.com/solvaris", "patreon.com/c/Solvaris", "solvaris-website.pages.dev/"];
+const linksOn = (page) => page.evaluate((want) => want.filter((w) => ![...document.querySelectorAll("a[href]")].some((a) => a.href.includes(w))), LINKS);
+const updateLog = [];
+h.context.on("serviceworker", (w) => w.on("console", (m) => updateLog.push(m.text().slice(0, 160))));
 rmSync(extDir, { recursive: true, force: true });
 cpSync(join(ROOT, "extension"), extDir, { recursive: true });
+{
+  // What the Reload button on chrome://extensions does for an unpacked extension.
+  const ext = await h.context.newPage();
+  await ext.goto("chrome://extensions/");
+  // Developer mode on, as for anyone loading an unpacked extension by hand; off, a reload turns it off.
+  await ext.evaluate(() => new Promise((r) => chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }, r)));
+  updateLog.push(String(await ext.evaluate((id) => new Promise((r) => chrome.developerPrivate.reload(id, { failQuietly: true }, () => r(chrome.runtime.lastError?.message || "reloaded"))), extId).catch((e) => e.message.slice(0, 80))));
+  await new Promise((r) => setTimeout(r, 3000));
+  // If no tab opens, say what state the browser left the extension in.
+  updateLog.push(JSON.stringify(await ext.evaluate((id) => new Promise((r) => chrome.developerPrivate.getExtensionsInfo({ includeDisabled: true }, (all) => r(all.filter((e) => e.id === id).map((e) => ({ v: e.version, state: e.state, why: Object.keys(e.disableReasons || {}).filter((k) => e.disableReasons[k]) }))))), extId).catch((e) => e.message.slice(0, 80))));
+  await ext.close();
+}
+{
+  let tab = null;
+  for (let i = 0; i < 20 && !tab; i++) {
+    tab = h.context.pages().find((p) => p.url().includes(`${extId}/tour/whatsnew.html`));
+    if (!tab) await new Promise((r) => setTimeout(r, 250));
+  }
+  check("the update opened the what's-new page in a tab", !!tab, `${h.context.pages().map((p) => p.url()).join(" ")} | ${updateLog.join(" | ")}`);
+  if (tab) {
+    await tab.waitForSelector("#wnBody li");
+    const w = await tab.evaluate(() => ({ pill: document.getElementById("wnPill").textContent, intro: document.getElementById("wnIntro").textContent, lines: document.querySelectorAll("#wnBody li").length }));
+    check("it names the new version and the one before, and lists what changed", w.pill.includes(newVersion) && w.intro.includes(oldVersion) && w.lines > 3, JSON.stringify(w));
+    const missing = await linksOn(tab);
+    check("it links to the Solvaris site, Ko-fi, Buy Me a Coffee and Patreon", missing.length === 0, missing.join());
+    await tab.close();
+  }
+}
+
+await h.cleanup();
+
+// 4b. Start again on the same profile, as after a browser restart.
 // A store update replaces the extension's service worker script; a browser that
 // merely sees changed files under an unpacked folder keeps running the cached
 // old one, so drop that cache to get what an update really does.
@@ -126,6 +185,7 @@ for (const [area, seed] of [["sync", sync], ["local", local]]) {
 }
 // The FX job may legitimately refresh the rates on first start.
 check("every setting and every piece of data the user had is intact", lost.filter((k) => !k.startsWith("sync.rates")).length === 0, lost.join(" || "));
+check("the look the profile had stays, although new installs start quieter", after.sync.theme === "crt" && after.sync.drmFreeBanner === true && after.sync.designInjection === true, JSON.stringify([after.sync.theme, after.sync.drmFreeBanner, after.sync.designInjection]));
 check("nothing the old release stored was dropped", Object.keys(before.local).every((k) => k in after.local) && Object.keys(before.sync).every((k) => k in after.sync));
 
 // 5. Pages still work with that data.
@@ -146,6 +206,8 @@ async function pageErrors(url, wait = 1500) {
     vat: document.getElementById("vatPercent")?.value,
     quiet: document.getElementById("quietEnabled")?.checked,
   }));
+  const missing = await linksOn(page);
+  check("options page: links to the Solvaris site and the three donation pages", missing.length === 0, missing.join());
   check("options page: loads without errors and shows the old settings", errors.length === 0 && view.currency === "EUR" && view.vat === "17" && view.quiet === true, JSON.stringify({ view, errors }));
   await page.close();
 }
@@ -158,6 +220,15 @@ async function pageErrors(url, wait = 1500) {
 {
   const { page, errors } = await pageErrors(`chrome-extension://${extId}/popup/popup.html`);
   check("popup: loads without errors", errors.length === 0, errors.join(" | "));
+  const p = await page.evaluate(() => ({
+    shown: !document.getElementById("whatsNew").hidden,
+    lines: document.querySelectorAll("#whatsNewList li:not(.whatsnew-more)").length,
+    more: document.querySelector("#whatsNewList .whatsnew-more a")?.getAttribute("href") || "",
+    link: document.getElementById("whatsNewLink")?.getAttribute("href") || "",
+  }));
+  check("popup: a short summary of the update with a link to the what's-new page", p.shown && p.lines >= 3 && p.lines <= 5 && p.more.includes("whatsnew.html") && p.link.includes("whatsnew.html"), JSON.stringify(p));
+  const missing = await linksOn(page);
+  check("popup: links to the Solvaris site and the three donation pages", missing.length === 0, missing.join());
   await page.close();
 }
 {
@@ -177,6 +248,21 @@ async function pageErrors(url, wait = 1500) {
   const c = await page.evaluate(() => ({ bar: !!document.getElementById("gog-plus-catbar"), presets: document.getElementById("gog-plus-cat-presets")?.options.length }));
   check("catalog: the bar mounts and the old saved search is offered", c.bar && c.presets >= 2 && errors.length === 0, JSON.stringify({ c, errors }));
   await page.close();
+}
+
+if (LARGE) {
+  const t0 = Date.now();
+  const { page, errors } = await pageErrors(`chrome-extension://${extId}/tags/tags.html#watching`, 500);
+  await page.waitForFunction(() => document.querySelectorAll("#watchBody tr").length > 0, null, { timeout: 15000 }).catch(() => {});
+  const rows = await page.evaluate(() => document.querySelectorAll("#watchBody tr").length);
+  check("large data: the Watching view lists the 400 followed games without errors", rows >= 400 && errors.length === 0, JSON.stringify({ rows, ms: Date.now() - t0, errors }));
+  await page.close();
+  const t1 = Date.now();
+  const pop = await pageErrors(`chrome-extension://${extId}/popup/popup.html`, 0);
+  await pop.page.waitForSelector("#whatsNewList li", { timeout: 10000 }).catch(() => {});
+  const popMs = Date.now() - t1;
+  check("large data: the popup opens within 3 seconds, without errors", popMs < 3000 && pop.errors.length === 0, JSON.stringify({ popMs, errors: pop.errors }));
+  await pop.page.close();
 }
 
 const failed = results.filter((r) => !r).length;

@@ -331,7 +331,8 @@ function bind() {
   $("historyMaxEntries").addEventListener("change", async () => {
     let v = parseInt($("historyMaxEntries").value, 10);
     if (!Number.isFinite(v)) v = 100;
-    v = Math.min(500, Math.max(10, v));
+    const { min, max } = window.GOGPlusValidate.HISTORY_LIMITS;
+    v = Math.min(max, Math.max(min, v));
     $("historyMaxEntries").value = v;
     await window.GOGPlusStorage.set({ historyMaxEntries: v });
     flashSaved();
@@ -653,7 +654,9 @@ function bind() {
   // Dangerous resets
   $("clearHistory").addEventListener("click", async () => {
     if (!confirm(tx("Clear ALL price history? This cannot be undone."))) return;
-    await window.GOGPlusStorage.set({ priceHistory: {} });
+    // Through the service worker's history queue, so a write already under way
+    // cannot put the old history back.
+    await chrome.runtime.sendMessage({ type: "forget-price-history", slugs: "all" });
     flashSaved();
     load();
   });
@@ -671,10 +674,42 @@ function bind() {
       return;
     }
     if (!confirm(tx("Delete the price history of games not seen for a year? This cannot be undone.") + ` (${stale.length})`)) return;
-    for (const slug of stale) delete priceHistory[slug];
-    await window.GOGPlusStorage.set({ priceHistory });
+    await chrome.runtime.sendMessage({ type: "forget-price-history", slugs: stale });
     flashSaved();
     load();
+  });
+  $("findOddPoints").addEventListener("click", async () => {
+    const { priceHistory = {}, gameFacts = {}, syncFolderName = "" } = await window.GOGPlusStorage.get({ priceHistory: {}, gameFacts: {}, syncFolderName: "" });
+    const odd = window.GOGPlusHistoryCore.oddPoints(priceHistory);
+    const box = $("oddPoints");
+    box.hidden = false;
+    $("oddPointsNote").textContent = odd.length
+      ? "These are far below or far above the game's other prices. A deep sale can look the same, so nothing is ticked for you."
+      : "No price point stands out.";
+    $("oddPointsSync").hidden = !odd.length || !syncFolderName;
+    $("removeOddPoints").hidden = !odd.length;
+    $("oddPointsList").replaceChildren(...odd.slice(0, 200).map((o) => {
+      const li = document.createElement("li");
+      const label = document.createElement("label");
+      const tick = document.createElement("input");
+      tick.type = "checkbox";
+      tick.dataset.point = JSON.stringify([o.slug, o.d, o.p, o.c]);
+      const text = document.createElement("span");
+      text.setAttribute("translate", "no");
+      text.textContent = `${gameFacts[o.slug]?.title || o.slug.replace(/_/g, " ")} · ${o.d} · ${o.p.toFixed(2)} ${o.c} (${o.usual.toFixed(2)} ${o.c})`;
+      label.append(tick, " ", text);
+      li.appendChild(label);
+      return li;
+    }));
+  });
+  $("removeOddPoints").addEventListener("click", async () => {
+    const points = [...document.querySelectorAll("#oddPointsList input:checked")].map((i) => JSON.parse(/** @type {HTMLElement} */ (i).dataset.point || "null"));
+    if (!points.length) return;
+    // The worker writes the history, in the same queue as the prices pages report.
+    const done = await chrome.runtime.sendMessage({ type: "remove-price-points", points });
+    if (!done?.ok) return;
+    flashSaved();
+    $("findOddPoints").click();
   });
   $("clearTags").addEventListener("click", async () => {
     if (!confirm(tx("Clear ALL tags and notes? This cannot be undone."))) return;

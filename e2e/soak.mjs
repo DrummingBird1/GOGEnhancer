@@ -18,7 +18,7 @@ function check(name, ok, detail = "") {
 
 const h = await startHarness({ extPath: new URL("../extension", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), viewport: { width: 1300, height: 900 } });
 await h.setSettings({
-  sync: { targetCurrency: "ILS", rates: { ILS: 4 }, currencyConverter: true, catalogTools: true, wishlistFilters: true, wishlistSmart: true, keyboardNav: true, priceHistoryTracking: true, priceCompareTable: false },
+  sync: { targetCurrency: "ILS", rates: { ILS: 4 }, currencyConverter: true, catalogTools: true, wishlistFilters: true, wishlistSmart: true, keyboardNav: true, priceHistoryTracking: true, priceCompareTable: false, theme: "neon", designInjection: true, drmFreeBanner: true },
   local: { priceHistory: {}, notInterested: {} },
 });
 

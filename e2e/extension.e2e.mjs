@@ -44,8 +44,26 @@ void _storageGet;
 try {
   console.log(`Extension loaded (id ${extId.slice(0, 8)}…)\n`);
 
+  if (!LIVE) {
+    console.log("A new install, before any setting is touched");
+    const page = await context.newPage();
+    await page.goto("https://www.gog.com/en/games/v4");
+    await page.waitForSelector(".gog-plus-card-done", { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const s = await page.evaluate(() => ({
+      cards: document.querySelectorAll(".gog-plus-card-done").length,
+      banner: !!document.getElementById("gog-plus-banner"),
+      design: document.documentElement.classList.contains("gog-plus-design"),
+      theme: [...document.documentElement.classList].filter((c) => c.startsWith("gog-plus-theme--")).join(),
+      converted: document.querySelectorAll(".gog-plus-conv-note").length,
+    }));
+    check("the store keeps its own look: no banner, no cover effects, no converted prices", s.cards > 0 && !s.banner && !s.design && s.theme === "gog-plus-theme--native" && !s.converted, JSON.stringify(s));
+    await page.close();
+  }
+
+  // From here on, the louder look that existing users keep: every visual feature is under test.
   await setSettings({
-    sync: { targetCurrency: "ILS", rates: { ILS: 4, EUR: 0.9 }, currencyConverter: true, taxEstimator: false, keyboardNav: true },
+    sync: { theme: "neon", drmFreeBanner: true, designInjection: true, targetCurrency: "ILS", rates: { ILS: 4, EUR: 0.9 }, currencyConverter: true, taxEstimator: false, keyboardNav: true },
   });
 
   const shot = async (page, name) => {
@@ -186,7 +204,15 @@ try {
       };
     });
     check("adopts the site's own background colour", t.bg === t.siteBg, `${t.bg} vs ${t.siteBg}`);
-    check("adopts the call-to-action colour as the accent", t.accent === "rgb(120, 60, 230)", t.accent);
+    // The button is rgb(120, 60, 230). The accent is that colour, moved toward the page's
+    // text colour only until borders and fills stand out (3:1) from the page.
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const [bg, accent] = [rgb(t.bg), rgb(t.accent)];
+    const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const hue = ([r, g, b]) => (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+    const ratio = (Math.max(lum(bg), lum(accent)) + 0.05) / (Math.min(lum(bg), lum(accent)) + 0.05);
+    check("adopts the call-to-action colour as the accent", Math.abs(hue(accent) - hue([120, 60, 230])) < 5 && accent.every((v, i) => Math.abs(v - [120, 60, 230][i]) <= 40), t.accent);
+    check("the accent stands out from the page (3:1)", ratio >= 3, ratio.toFixed(2));
     check("a dark site gets the dark base (no light class)", t.cls.includes("gog-plus-theme--native") && !t.cls.includes("gog-plus-theme--light"), t.cls.join());
     await shot(page, "game-native-theme");
 
@@ -528,6 +554,107 @@ try {
     await page.close();
   }
 
+  console.log("v5 — the popup and the Watching view");
+  {
+    const day = (n) => { const d = new Date(Date.now() - n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    await setSettings({ sync: { targetCurrency: "ILS", priceHistoryTracking: true }, local: { priceHistory: {}, wishlistSlugs: [], priceAlerts: {}, watchMuted: {}, notInterested: {} } });
+    const wl = await open("/en/account/wishlist");
+    await new Promise((r) => setTimeout(r, 2500));
+    await wl.close();
+    const pop = await context.newPage();
+    const errors = [];
+    pop.on("pageerror", (e) => errors.push(e.message));
+    await pop.setViewportSize({ width: 380, height: 600 });
+    await pop.goto(`chrome-extension://${extId}/popup/popup.html`);
+    const seen = await pop.evaluate(async () => (await chrome.storage.local.get("priceHistory")).priceHistory);
+    check("opening the wishlist records the prices its rows show", Object.keys(seen || {}).length >= 2, JSON.stringify(seen));
+
+    const slugs = Array.from({ length: 500 }, (_, i) => `game_${i}`);
+    const history = Object.fromEntries(slugs.map((s, i) => [s, Array.from({ length: 60 }, (_, k) => ({ d: day(240 - k * 4), p: k === 59 ? (i % 5 ? 19 : 8) : k % 9 ? 20 : 10, c: "USD" }))]));
+    for (const h of Object.values(history)) h[59].l = day(0);
+    await setSettings({ local: { wishlistSlugs: slugs, priceHistory: history, priceAlerts: { game_1: { threshold: 19.5, currency: "USD", createdAt: 1 } }, purchaseLog: { bought_game: { date: day(28) } } } });
+    await pop.reload();
+    await pop.waitForSelector("#goodList .watch-item", { timeout: 5000 }).catch(() => {});
+    const view = await pop.evaluate(() => ({
+      good: document.querySelectorAll("#goodList .watch-item").length,
+      more: document.getElementById("goodMore").textContent,
+      ending: document.getElementById("endingList").textContent,
+      alerts: document.getElementById("alertsList").textContent,
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    }));
+    check("the popup lists good prices, what ends soon and reached alerts", view.good === 4 && view.more === "Show all 100" && /Bought Game/.test(view.ending) && /Game 1/.test(view.alerts), JSON.stringify(view));
+    check("the popup doesn't scroll sideways", !view.wide);
+    const ms = await pop.evaluate(async () => {
+      const s = await window.GOGPlusStorage.get(window.GOGPlusWatchView.KEYS);
+      const t = performance.now();
+      window.GOGPlusWatchView.sections(window.GOGPlusWatchView.rows(s), s);
+      return performance.now() - t;
+    });
+    console.log(`    500 watched games worked out in ${Math.round(ms)} ms`);
+    check("500 watched games are worked out within 150 ms", ms < 150, `${ms} ms`);
+    await shot(pop, "v5-popup");
+    await pop.close();
+
+    const dash = await context.newPage();
+    dash.on("pageerror", (e) => errors.push(e.message));
+    await dash.goto(`chrome-extension://${extId}/tags/tags.html#watching`);
+    await dash.waitForSelector("#watchBody tr", { timeout: 5000 }).catch(() => {});
+    check("the Watching view opens from the popup's link and lists them all", (await dash.textContent("#watchCount")) === "500 games" && !(await dash.isVisible("#libraryView")));
+    await dash.fill("#watchSearch", "game 42");
+    await dash.fill("#watchAllPrice", "9");
+    await dash.click("#watchAllForm button");
+    await dash.waitForFunction(() => /Target set/.test(document.getElementById("watchStatus").textContent), null, { timeout: 4000 }).catch(() => {});
+    const alerts = () => dash.evaluate(async () => Object.keys((await chrome.storage.local.get("priceAlerts")).priceAlerts).length);
+    check("one target goes to the games in the table only", (await alerts()) === 12, String(await alerts())); // game 42, 420-429 and the one above
+    await dash.click("#watchUndo");
+    await new Promise((r) => setTimeout(r, 400));
+    check("Undo puts the targets back", (await alerts()) === 1, String(await alerts()));
+    await dash.fill("#watchSearch", "");
+    await dash.waitForFunction(() => document.getElementById("watchCount").textContent === "500 games", null, { timeout: 3000 }).catch(() => {});
+    check("the Watching view adds up what the games cost now and at the lowest seen", /500 games with a price: \$\S+ now, \$\S+ at the lowest you saw\./.test(await dash.textContent("#watchTotals")), await dash.textContent("#watchTotals"));
+    await dash.selectOption("#watchSort", "deal");
+    const firstDeal = await dash.evaluate(() => document.querySelector("#watchBody tr .watch-money")?.textContent);
+    check("ordering by best deal puts the cheapest-now games first", firstDeal === "$8.00", firstDeal);
+    await dash.fill("#watchSearch", "game 1");
+    await dash.selectOption("#watchAllMode", "percent");
+    await dash.fill("#watchAllPrice", "10");
+    await dash.click("#watchAllForm button");
+    await dash.waitForFunction(async () => !!(await chrome.storage.local.get("priceAlerts")).priceAlerts.game_10, null, { timeout: 4000 }).catch(() => {});
+    const pct = await dash.evaluate(async () => (await chrome.storage.local.get("priceAlerts")).priceAlerts.game_10);
+    check("a bulk target can be a percentage under each game's own price", pct?.threshold === 7.2 && pct?.currency === "USD", JSON.stringify(pct) + " | " + (await dash.textContent("#watchStatus")) + " | " + (await dash.textContent("#watchCount")));
+    const [dl] = await Promise.all([dash.waitForEvent("download", { timeout: 4000 }).catch(() => null), dash.click("#watchExport")]);
+    const file = dl ? JSON.parse(await (await import("node:fs/promises")).readFile(await dl.path(), "utf8")) : null;
+    check("the watch list exports as a file with the targets", file?.format === "gog-enhancer-watchlist" && file.targets.game_10?.threshold === 7.2, JSON.stringify(file)?.slice(0, 200));
+    if (await dash.isVisible("#watchUndo")) await dash.click("#watchUndo");
+    await dash.fill("#watchSearch", "");
+    await dash.selectOption("#watchAllMode", "price");
+    await dash.keyboard.press("Escape");
+    await dash.click("body", { position: { x: 5, y: 5 } });
+    await dash.keyboard.press("?");
+    const dialog = await dash.evaluate(() => document.getElementById("shortcutsDialog").open);
+    await dash.keyboard.press("Escape");
+    const closed = await dash.evaluate(() => !document.getElementById("shortcutsDialog").open);
+    await dash.keyboard.press("1");
+    const lib = await dash.evaluate(() => !document.getElementById("libraryView").hidden);
+    await dash.keyboard.press("2");
+    check("dashboard keys: ? lists the shortcuts, Esc closes, 1 and 2 switch views", dialog && closed && lib && !(await dash.isVisible("#libraryView")), JSON.stringify({ dialog, closed, lib }));
+    await shot(dash, "v5-watching");
+    await setSettings({ sync: { uiLanguage: "he" } });
+    await dash.reload();
+    await new Promise((r) => setTimeout(r, 900));
+    check("the Watching view is in Hebrew and right to left", /במעקב/.test(await dash.textContent("#tabWatching")) && (await dash.evaluate(() => getComputedStyle(document.documentElement).direction)) === "rtl");
+    await shot(dash, "v5-watching-he");
+    await dash.close();
+    const he = await context.newPage();
+    await he.setViewportSize({ width: 380, height: 600 });
+    await he.goto(`chrome-extension://${extId}/popup/popup.html`);
+    await new Promise((r) => setTimeout(r, 900));
+    await shot(he, "v5-popup-he");
+    await he.close();
+    check("no uncaught page errors", errors.length === 0, errors.join(" | "));
+    await setSettings({ sync: { uiLanguage: "en" }, local: { priceHistory: {}, wishlistSlugs: [], priceAlerts: {}, purchaseLog: {} } });
+  }
+
   console.log("v4.5 — small extras (wishlist pick, copy buttons, note templates, one-click alert, image backup, old history, text size)");
   {
     const stored = (area, key) => sw.evaluate(([a, k]) => new Promise((r) => chrome.storage[a].get(k, (v) => r(v[k]))), [area, key]);
@@ -756,9 +883,13 @@ try {
         chips: [...document.querySelectorAll(".gog-plus-lang-chip")].map((c) => c.textContent),
         ids: [...document.querySelectorAll("#gog-plus-gp-body > [data-section-id]")].map((s) => s.dataset.sectionId),
         reviewBar: !!document.getElementById("gog-plus-reviewbar"),
+        glance: t('[data-section-id="facts"]'),
       };
     });
-    check("the deal check compares the advertised discount with GOG's own 30-day low", /−50% off the list price/.test(g.deal) && /not cheaper than it was recently/.test(g.deal), g.deal.slice(0, 260));
+    check("at a glance: the systems the page lists, with this one among them", /Works on Windows, macOS, Linux, including your (Windows|macOS|Linux)\./.test(g.glance), g.glance.slice(0, 400));
+    check("at a glance: the features in the page's order, the goodies and the DRM-free note", /Features: Achievements, Cloud saves/.test(g.glance) && /Comes with 2 goodies: soundtrack \(MP3\), artworks\./.test(g.glance) && /Sold DRM-free/.test(g.glance), g.glance.slice(0, 500));
+    check("at a glance: the other edition, what it costs next to this one and what it adds", /Other editions:\s*Deluxe Edition: \$11\.00 more than this edition · adds Alpha Game: The Expansion, artbook/.test(g.glance), g.glance.slice(0, 700));
+    check("the deal check compares the advertised discount with GOG's own 30-day low", /−50% off the list price/.test(g.deal) && /an earlier sale price, back again/.test(g.deal), g.deal.slice(0, 260));
     check("the offer countdown comes from the page's machine-readable timer", g.timer && /Offer ends in 1d|Offer ends in 2d|Offer ends in 4\dh/.test(g.deal), g.deal.slice(0, 120));
     check("the language check finds English (text + audio) and flags a missing Hebrew", g.chips[0] === "English: text + audio ✓" && g.chips[1] === "Hebrew: not supported", JSON.stringify(g.chips));
     check("price per hour uses GOG's time-to-beat figure", /\$0\.25 \(Main, 100 h\)/.test(g.deal), g.deal.slice(0, 300));
@@ -776,6 +907,20 @@ try {
     await page.click('#gog-plus-reviewbar button[data-stars="5"]');
     const hid = await page.evaluate(() => [...document.querySelectorAll("article.review__item")].map((a) => getComputedStyle(a).display !== "none"));
     check("the review filter shows only the chosen number of stars", hid[0] === true && hid[1] === false, JSON.stringify(hid));
+
+    // The chart shades sale periods and draws the usual sale price.
+    {
+      const d = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+      await setSettings({ sync: { targetCurrency: "none" }, local: { priceHistory: { alpha_game: [
+        { d: d(100), p: 49.99, c: "USD" }, { d: d(80), p: 24.99, c: "USD" }, { d: d(70), p: 49.99, c: "USD" }, { d: d(40), p: 19.99, c: "USD" }, { d: d(30), l: d(2), p: 49.99, c: "USD" },
+      ] } } });
+      const c = await open("/en/game/alpha_game");
+      await c.waitForSelector(".gog-plus-spark", { timeout: 6000 }).catch(() => {});
+      const chart = await c.evaluate(() => ({ shades: document.querySelectorAll(".gog-plus-spark-sale").length, usual: !!document.querySelector(".gog-plus-spark-usual"), note: document.querySelector(".gog-plus-spark-usual-note")?.textContent || "" }));
+      check("the price chart shades each sale period and marks the usual sale price", chart.shades === 3 && chart.usual && /Usual sale price: \$24\.99, the typical low of the 3 sales you saw\./.test(chart.note), JSON.stringify(chart));
+      await c.close();
+      await setSettings({ sync: { targetCurrency: "ILS" } });
+    }
 
     // Facts are cached for later: language, rating, offer end.
     const facts = (await storageGet("local", "gameFacts")).gameFacts?.alpha_game;
@@ -925,8 +1070,44 @@ try {
       const sections = await page.evaluate(() => [...document.querySelectorAll("#gog-plus-gp-body > [data-section-id]")].map((x) => x.dataset.sectionId));
       check("game page: the panel's sections are built and identified", sections.includes("history") && sections.includes("tags"), sections.join());
       check("no uncaught page errors", page.errors.length === 0, page.errors.slice(0, 3).join(" | "));
+      const twice = await page.evaluate(() => {
+        const shown = document.querySelector('[selenium-id="ProductFinalPrice"]')?.firstChild?.textContent?.trim();
+        const offers = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => JSON.parse(s.textContent)).map((x) => x.offers?.[0] || x.offers).find(Boolean);
+        return { shown, offer: offers?.price, currency: offers?.priceCurrency, body: document.body.className.match(/prices-in-([a-z]{3})/)?.[1] };
+      });
+      check("game page: the shown price and its currency agree with the page's structured data", Number(twice.shown) === Number(twice.offer) && twice.currency?.toLowerCase() === twice.body, JSON.stringify(twice));
       await shot(page, "live-game");
       await page.close();
+    }
+
+    {
+      // Pages that rightly have no price: the page contract must stay silent.
+      const pick = async (query, re) => {
+        const list = await open(`/en/games?${query}`);
+        await list.waitForSelector("product-tile", { timeout: 20000 }).catch(() => {});
+        await new Promise((r) => setTimeout(r, 2500));
+        const path = await list.evaluate((src) => {
+          const t = [...document.querySelectorAll("product-tile")].find((e) => new RegExp(src, "i").test(e.textContent));
+          const a = t?.querySelector("a[href*='/game/']");
+          return a ? new URL(a.href).pathname : null;
+        }, re);
+        await list.close();
+        return path;
+      };
+      for (const [label, query, re] of [["free", "priceRange=0,0", "free"], ["coming soon", "releaseStatuses=upcoming", "soon"]]) {
+        const path = await pick(query, re);
+        check(`a ${label} game was found in the catalog`, !!path, query);
+        if (!path) continue;
+        await setSettings({ local: { contractMisses: {}, failureLog: [], priceHistory: {} } });
+        const page = await open(path);
+        const panel = await page.waitForSelector("#gog-plus-gamepanel", { timeout: 20000 }).then(() => true, () => false);
+        await new Promise((r) => setTimeout(r, 7000));
+        const after = await storageGet("local", ["contractMisses", "failureLog", "priceHistory"]);
+        const quiet = !Object.keys(after.contractMisses || {}).length && !(after.failureLog || []).length;
+        check(`${label} game page: the panel mounts, nothing is reported broken and no price is recorded`, panel && quiet && !Object.keys(after.priceHistory || {}).length, JSON.stringify({ path, panel, ...after }).slice(0, 400));
+        check("no uncaught page errors", page.errors.length === 0, page.errors.slice(0, 3).join(" | "));
+        await page.close();
+      }
     }
 
     if (AUTH) {

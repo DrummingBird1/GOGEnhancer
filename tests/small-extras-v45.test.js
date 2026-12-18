@@ -57,6 +57,7 @@ describe("small extras on the game page", () => {
 
   it("'−25% of lowest' sets an alert from the recorded history", async () => {
     await boot();
+    window.GOGPlusContentState.settings.targetCurrency = "ILS"; // picked by the user; no longer a default
     await set("local", { priceHistory: { the_witcher_3: [{ d: "2026-01-01", p: 8, c: "USD" }] } });
     await vi.advanceTimersByTimeAsync(600);
     await vi.advanceTimersByTimeAsync(50);

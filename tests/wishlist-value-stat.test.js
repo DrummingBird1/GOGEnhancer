@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
+await import("../extension/lib/history-core.js");
 await import("../extension/lib/dom-safety.js");
 await import("../extension/lib/currency-format.js");
 await import("../extension/lib/genres.js");
@@ -69,7 +70,7 @@ describe("wishlist value stat card", () => {
     await renderStats();
     const card = findCard(document.getElementById("statsPanel"), "Wishlist value");
     expect(card.querySelector(".stat-sub").textContent).toContain("5.00");
-    expect(card.querySelector(".stat-sub").textContent).toContain("away from all-time lows");
+    expect(card.querySelector(".stat-sub").textContent).toContain("away from the lowest seen");
   });
 
   it("says 'already at tracked lows' when every wishlisted game is at its low", async () => {
@@ -100,7 +101,7 @@ describe("wishlist value stat card", () => {
     const card = findCard(document.getElementById("statsPanel"), "Wishlist value");
     const secondary = card.querySelector(".stat-sub-secondary");
     expect(secondary).toBeTruthy();
-    expect(secondary.textContent).toContain("At all-time lows");
+    expect(secondary.textContent).toContain("At the lowest seen");
     expect(secondary.textContent).toContain("45.00"); // 20 + 25, both already at their low here
   });
 

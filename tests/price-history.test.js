@@ -3,12 +3,18 @@ import { describe, it, expect, beforeEach } from "vitest";
 // Loads the storage stack first so price-history can use GOGPlusStorage.
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
+await import("../extension/lib/validate.js");
+await import("../extension/lib/history-core.js");
 await import("../extension/content/price-history.js");
+import { installHistoryWriter } from "./helpers/history-writer.js";
 
 const History = window.GOGPlusPriceHistory;
-const { evictLeastRecentlyUpdated, TOTAL_BUDGET_BYTES } = History._internals;
+const { evictLeastRecentlyUpdated, TOTAL_BUDGET_BYTES } = window.GOGPlusHistoryCore;
 
-beforeEach(() => globalThis.__resetChromeStores());
+beforeEach(() => {
+  globalThis.__resetChromeStores();
+  installHistoryWriter();
+});
 
 describe("GOGPlusPriceHistory.record", () => {
   it("creates the slug entry on first record", async () => {
@@ -108,8 +114,8 @@ describe("price-history total-size eviction (evictLeastRecentlyUpdated)", () => 
   });
 
   // ~19KB per fully-populated (500-entry) game, so ~111 games clears the
-  // 2MB budget — 140 gives headroom without the test getting too slow.
-  const GAMES_TO_EXCEED_BUDGET = 140;
+  // 4MB budget at about twice that — 240 gives headroom without the test getting too slow.
+  const GAMES_TO_EXCEED_BUDGET = 240;
   const bigEntries = (lastDate) =>
     Array.from({ length: 500 }, (_, i) => ({
       d: i === 499 ? lastDate : "2020-01-01",
@@ -131,6 +137,25 @@ describe("price-history total-size eviction (evictLeastRecentlyUpdated)", () => 
     expect(history.game_0).toBeUndefined();
     expect(history[`game_${GAMES_TO_EXCEED_BUDGET - 1}`]).toBeDefined();
     expect(JSON.stringify(history).length).toBeLessThanOrEqual(TOTAL_BUDGET_BYTES);
+  });
+
+  it("keeps watched and noted games while there is anything else to evict", () => {
+    const history = {};
+    for (let g = 0; g < GAMES_TO_EXCEED_BUDGET; g++) history[`game_${g}`] = bigEntries(`${1990 + g}-01-01`);
+    evictLeastRecentlyUpdated(history, new Set(["game_0"]));
+    expect(history.game_0).toBeDefined(); // the stalest of all, but watched
+    expect(history.game_1).toBeUndefined();
+    expect(JSON.stringify(history).length).toBeLessThanOrEqual(TOTAL_BUDGET_BYTES);
+  });
+
+  it("the writer keeps the games in the user's alerts, wishlist and notes", async () => {
+    const priceHistory = {};
+    for (let g = 0; g < GAMES_TO_EXCEED_BUDGET; g++) priceHistory[`game_${g}`] = bigEntries(`${1990 + g}-01-01`);
+    await new Promise((r) => chrome.storage.local.set({ priceHistory, wishlistSlugs: ["game_0"], priceAlerts: { game_1: { threshold: 5, currency: "USD" } }, notes: { game_2: "gift" } }, r));
+    await History.record("fresh_game", 9.99, "USD");
+    const after = (await new Promise((r) => chrome.storage.local.get(["priceHistory"], r))).priceHistory;
+    expect(Object.keys(after)).toEqual(expect.arrayContaining(["game_0", "game_1", "game_2", "fresh_game"]));
+    expect(after.game_3).toBeUndefined();
   });
 
   it("never evicts every game if evicting fewer already fits the budget", () => {
@@ -190,5 +215,17 @@ describe("list price (b)", () => {
     await new Promise((r) => chrome.storage.local.set({ priceHistory: hist }, r));
     await window.GOGPlusPriceHistory.record("a", 5, "USD", 12);
     expect((await get()).a[0].b).toBe(12); // a later visit refreshes it
+  });
+});
+
+describe("price points that don't fit", () => {
+  const H = () => window.GOGPlusHistoryCore;
+  const e = (d, p) => ({ d: `2026-01-0${d}`, p, c: "ILS" });
+  it("lists a point far below the usual price, and one read 100 times too high", () => {
+    const odd = H().oddPoints({ low: [e(1, 60), e(2, 2), e(3, 60)], high: [e(1, 55.8), e(2, 5580), e(3, 55.8)] });
+    expect(odd.map((o) => [o.slug, o.p])).toEqual([["low", 2], ["high", 5580]]);
+  });
+  it("leaves a normal sale and a normal price rise alone", () => {
+    expect(H().oddPoints({ sale: [e(1, 60), e(2, 15), e(3, 60)], rise: [e(1, 20), e(2, 40), e(3, 40)] })).toEqual([]);
   });
 });

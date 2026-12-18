@@ -18,8 +18,8 @@ describe("Deal check", () => {
     const s = X().renderDealSection(SLUG);
     const t = text(s);
     expect(t).toContain("Advertised: −50% off the list price of $49.99.");
-    expect(t).toContain("≈ The same as the lowest price of the last 30 days ($24.99) — not cheaper than it was recently.");
-    expect(t).toContain("the real saving is 0%");
+    expect(t).toContain("≈ The same as the lowest price of the last 30 days ($24.99) — an earlier sale price, back again.");
+    expect(t).not.toContain("real saving"); // it would argue with the verdict above it
     expect(s.querySelector(".is-ok")).not.toBeNull();
   });
 
@@ -42,12 +42,45 @@ describe("Deal check", () => {
     expect(X().renderDealSection(SLUG)).toBeNull();
   });
 
-  it("reports where the price sits against the user's own tracked history", () => {
+  it("reports where the price sits against the user's own tracked history only when the verdict doesn't", () => {
+    state.settings.priceHistory = { [SLUG]: [{ d: "2026-01-01", p: 30, c: "USD" }, { d: "2026-02-01", p: 20, c: "USD" }] };
+    expect(text(X().renderDealSection(SLUG))).not.toContain("tracked low");
+    state.settings.priceHistoryTracking = false;
     state.settings.priceHistory = { [SLUG]: [{ d: "2026-01-01", p: 30, c: "USD" }, { d: "2026-02-01", p: 20, c: "USD" }] };
     expect(text(X().renderDealSection(SLUG))).toContain("Your tracked low is $20.00 — this is 24.9% above it.");
     state.settings.priceHistory = { [SLUG]: [{ d: "2026-01-01", p: 30, c: "USD" }, { d: "2026-02-01", p: 25, c: "USD" }] };
     const s = X().renderDealSection(SLUG);
     expect(text(s)).toContain("✓ At your tracked low ($24.99, 2 snapshots).");
+  });
+
+  it("gives one verdict with its reasons, in the page's own currency", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
+    state.settings.priceHistory = { [SLUG]: [
+      { d: "2026-01-01", p: 49.99, c: "USD" }, { d: "2026-03-01", p: 10, c: "USD" }, { d: "2026-03-10", p: 49.99, c: "USD" }, { d: "2026-09-30", p: 1, c: "ILS" },
+    ] };
+    const s = X().renderVerdictSection(SLUG);
+    expect(text(s)).toContain("Better to wait");
+    expect(text(s)).toContain("150% above the lowest price you have seen ($10.00).");
+    expect(text(s)).toContain("It was cheaper once in the last year.");
+    expect(s.querySelector(".gog-plus-verdict--wait")).not.toBeNull();
+  });
+
+  it("says it doesn't know rather than guess from a short history", () => {
+    const s = X().renderVerdictSection(SLUG);
+    expect(text(s)).toContain("Not enough history yet");
+    expect(text(s)).toContain("Prices seen so far: 0, over 0 days.");
+    expect(text(s)).not.toContain("Confidence");
+  });
+
+  it("gives no buying advice for a game that is already owned", () => {
+    const real = window.GOGPlusGogDom.isGameOwned;
+    window.GOGPlusGogDom.isGameOwned = () => true;
+    try {
+      expect(X().renderVerdictSection(SLUG)).toBeNull();
+    } finally {
+      window.GOGPlusGogDom.isGameOwned = real;
+    }
   });
 
   it("shows the offer countdown, tiered by urgency, and keeps it ticking", () => {
@@ -180,6 +213,81 @@ describe("At a glance", () => {
     expect(s.querySelector(".gog-plus-changes li").textContent).toBe("Price dropped from 30.00 to 20.00 USD");
     state.settings.gameFacts = { [SLUG]: { price: { p: 20, b: null, l: null, c: "USD" }, prev: { t: 1, price: { p: 20, b: null, l: null, c: "USD" }, rating: null, criticsPct: null } } };
     expect(text(X().renderFactsSection(SLUG))).toContain("Nothing has changed since your visit");
+  });
+
+  it("says whether the game works on this system", () => {
+    document.body.innerHTML = gamePageHtml({ systems: ["windows", "osx", "linux"] });
+    const p = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+    try {
+      expect(text(X().renderFactsSection(SLUG))).toContain("Works on Windows, macOS, Linux, including your Linux.");
+      document.body.innerHTML = gamePageHtml({ systems: ["windows"] });
+      const row = [...X().renderFactsSection(SLUG).querySelectorAll("p")].find((e) => e.textContent.startsWith("Works on"));
+      expect(row.textContent).toBe("Works on Windows. GOG does not list Linux, the system you are using.");
+      expect(row.classList.contains("is-bad")).toBe(true);
+      p.mockReturnValue("CrOS");
+      expect(text(X().renderFactsSection(SLUG))).toContain("Works on Windows.");
+    } finally {
+      p.mockRestore();
+    }
+  });
+
+  it("lists the features and goodies, and the DRM-free note unless it is owned", () => {
+    document.body.innerHTML = gamePageHtml({ goodies: ["Artworks", "Avatars", "Soundtrack (MP3)", "Wallpapers"] });
+    const t = text(X().renderFactsSection(SLUG));
+    expect(t).toMatch(/Features: (Achievements, Cloud saves|Cloud saves, Achievements)/);
+    expect(t).toContain("Comes with 4 goodies, such as Artworks, Avatars, Soundtrack (MP3).");
+    expect(t).toContain("Sold DRM-free");
+    document.body.innerHTML = gamePageHtml({ goodies: ["Manual"], owned: true });
+    expect(text(X().renderFactsSection(SLUG))).toContain("Comes with 1 goodie: Manual.");
+    expect(text(X().renderFactsSection(SLUG))).not.toContain("Sold DRM-free");
+  });
+
+  it("points to the page's own notes instead of promising a fully offline game", () => {
+    document.body.innerHTML = gamePageHtml({ onlineOnly: true });
+    let t = text(X().renderFactsSection(SLUG));
+    expect(t).toContain("See the notes on this page before buying");
+    expect(t).not.toContain("Sold DRM-free");
+    document.body.innerHTML = gamePageHtml({ extraRequirements: "Please note: GOG GALAXY is required to access online features for No Man's Sky." });
+    expect(text(X().renderFactsSection(SLUG))).toContain("See the notes on this page before buying");
+    // A note that is not about going online (Cyberpunk 2077's seizure warning) changes nothing.
+    document.body.innerHTML = gamePageHtml({ extraRequirements: "<b>WARNING: RISK OF SEIZURE</b><br> In this game you will encounter a variety of visual effects (e.g. flashing lights during braindance sequences)." });
+    t = text(X().renderFactsSection(SLUG));
+    expect(t).toContain("Sold DRM-free");
+    expect(t).not.toContain("See the notes");
+  });
+
+  it("compares the other editions with this one: price difference and what they add", () => {
+    const base = ["Soundtrack (MP3)", "Wallpapers"];
+    document.body.innerHTML = gamePageHtml({
+      final: "55.80",
+      editions: [
+        { name: "Base Edition", slug: "cyberpunk_2077", selected: true, includes: base, price: "55.80" },
+        { name: "Ultimate Edition", slug: "cyberpunk_2077_ultimate_edition", selected: false, includes: ["Cyberpunk 2077: Phantom Liberty", ...base, "Cyberpunk 2077: Phantom Liberty"], price: "77.60" },
+        { name: "Lite Edition", slug: "cyberpunk_2077_lite", selected: false, includes: ["Wallpapers"], price: "40.00" },
+      ],
+    });
+    const box = /** @type {HTMLElement} */ (X().renderFactsSection(SLUG)).querySelector(".gog-plus-editions");
+    expect(box).toBeTruthy();
+    const items = [...box.querySelectorAll("li")].map((li) => li.textContent.replace(/\s+/g, " ").trim());
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatch(/^Ultimate Edition: \S*21\.80\S* more than this edition · adds Cyberpunk 2077: Phantom Liberty$/);
+    expect(items[1]).toMatch(/^Lite Edition: \S*15\.80\S* less than this edition$/);
+    // One edition only: no row.
+    document.body.innerHTML = gamePageHtml({ editions: [{ name: "Base Edition", slug: "x", selected: true, includes: [], price: "1" }] });
+    expect(X().renderFactsSection(SLUG)?.querySelector(".gog-plus-editions")).toBeFalsy();
+  });
+
+  it("does not list an item as added when the other edition only words it differently", () => {
+    const adds = X()._internals.editionAdds;
+    expect(
+      adds(
+        ["Cyberpunk 2077", "Original Soundtrack (MP3)", "Digital Artbook", "Wallpapers"],
+        ["Cyberpunk 2077", "OST", "artbook", "wallpaper", "Cyberpunk 2077: Phantom Liberty", "Making-of Video", "making of video"]
+      )
+    ).toEqual(["Cyberpunk 2077: Phantom Liberty", "Making-of Video"]);
+    // A real difference stays: an expansion is not its base game.
+    expect(adds(["The Witcher 3"], ["The Witcher 3", "The Witcher 3: Blood and Wine"])).toEqual(["The Witcher 3: Blood and Wine"]);
+    expect(adds([], [])).toEqual([]);
   });
 
   it("is hidden when both features are off or there is nothing to say", () => {

@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
   "name": "GOG Enhancer",
-  "version": "4.5.2",
+  "version": "5.0.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
+  "minimum_chrome_version": "111",
 
   "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": [
@@ -52,6 +53,7 @@
         "lib/purchases.js",
         "lib/sysreq.js",
         "lib/deals.js",
+        "lib/verdict.js",
         "lib/lang-names.js",
         "lib/links.js",
         "lib/wishlist-tools.js",
@@ -61,6 +63,7 @@
         "lib/share-card.js",
         "lib/pack.js",
         "lib/note-history.js",
+        "lib/history-core.js",
         "content/gog-dom.js",
         "content/gog-dom-facts.js",
         "content/translations.js",
@@ -91,6 +94,7 @@
         "content/features/site-signals.js",
         "content/features/command-palette.js",
         "content/features/keyboard-nav.js",
+        "content/dom-contract.js",
         "content/content.js"
       ],
       "css": [

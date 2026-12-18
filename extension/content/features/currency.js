@@ -15,7 +15,7 @@
     const sym = state.pageCurrency.symbol;
     if (!sym || !txt) return null;
     const group = window.GOGPlusCurrency.symbolGroup(state.pageCurrency.code);
-    const matches = txt.match(new RegExp(`${group}\\s?[\\d.,]+|\\d[\\d.,]*\\s?${group}`, "gu"));
+    const matches = window.GOGPlusCurrency.withoutMarks(txt).match(new RegExp(`${group}\\s?[\\d.,]+|\\d[\\d.,]*\\s?${group}`, "gu"));
     if (!matches?.length) return null;
     const native = window.GOGPlusCurrency.parsePrice(
       matches[matches.length - 1],
@@ -81,7 +81,7 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || node.nodeValue.length > 80) return NodeFilter.FILTER_REJECT;
-        if (!symRe.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        if (!symRe.test(window.GOGPlusCurrency.withoutMarks(node.nodeValue))) return NodeFilter.FILTER_REJECT;
         const parent = node.parentElement;
         if (!parent) return NodeFilter.FILTER_REJECT;
         if (parent.classList.contains("gog-plus-converted")) return NodeFilter.FILTER_REJECT;

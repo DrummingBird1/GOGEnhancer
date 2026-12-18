@@ -82,5 +82,9 @@
     ["RTL layout", "פריסת RTL", "Раскладка RTL", "Układ RTL", "RTL-Layout", "Disposition RTL", "Diseño RTL"],
     ["Price history", "היסטוריית מחירים", "История цен", "Historia cen", "Preisverlauf", "Historique des prix", "Historial de precios"],
     ["Close window", "סגור חלון", "Закрыть окно", "Zamknij okno", "Fenster schließen", "Fermer la fenêtre", "Cerrar ventana"],
+    ["seen today", "נראה היום", "замечено сегодня", "widziane dziś", "heute gesehen", "vu aujourd'hui", "visto hoy"],
+    ["seen yesterday", "נראה אתמול", "замечено вчера", "widziane wczoraj", "gestern gesehen", "vu hier", "visto ayer"],
+    ["seen {n} days ago", "נראה לפני {1} ימים", "замечено {1} {1#день|дня|дней} назад", "widziane {1} {1#dzień|dni|dni} temu", "vor {1} Tagen gesehen", "vu il y a {1} jours", "visto hace {1} días"],
+    ["Nothing is being watched yet. Open your GOG wishlist once, or set a price alert on a game's page.", "עדיין אין משחקים במעקב. פתחו פעם אחת את רשימת המשאלות ב-GOG, או הגדירו התראת מחיר בדף של משחק.", "Пока ничего не отслеживается. Откройте один раз список желаемого на GOG или задайте оповещение о цене на странице игры.", "Nic jeszcze nie jest obserwowane. Otwórz raz swoją listę życzeń na GOG albo ustaw alert cenowy na stronie gry.", "Noch wird nichts beobachtet. Öffne einmal deine GOG-Wunschliste oder richte auf einer Spielseite einen Preisalarm ein.", "Rien n'est encore suivi. Ouvrez une fois votre liste de souhaits GOG, ou créez une alerte de prix sur la page d'un jeu.", "Todavía no se sigue nada. Abre una vez tu lista de deseos de GOG o crea una alerta de precio en la página de un juego."],
   ]);
 })();

@@ -66,7 +66,8 @@ $version = $manifest.version
 
 # Version history: before overwriting the previous build, read the version
 # baked into its manifest.json and, if it differs from the one we're about to
-# build, tuck the old zip into dist/archive/ so a full history is preserved.
+# build, move the old zip into archive/<version>/ in the project root (git-ignored) so a
+# full history is preserved; an archived file is never overwritten.
 # Same-version rebuilds just overwrite (they aren't a new release).
 if (Test-Path $resolvedOut) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -83,12 +84,15 @@ if (Test-Path $resolvedOut) {
     } catch { }
 
     if ($prevVersion -and $prevVersion -ne $version) {
-        $archiveDir = Join-Path $outDir "archive"
+        $archiveDir = Join-Path (Join-Path $PSScriptRoot "archive") $prevVersion
         if (-not (Test-Path $archiveDir)) {
             New-Item -ItemType Directory -Path $archiveDir -Force | Out-Null
         }
         $archived = Join-Path $archiveDir "gog-enhancer-v$prevVersion.zip"
-        Move-Item $resolvedOut $archived -Force
+        if (Test-Path $archived) {
+            $archived = Join-Path $archiveDir ("gog-enhancer-v$prevVersion." + (Get-Date -Format "yyyyMMdd-HHmmss") + ".zip")
+        }
+        Move-Item $resolvedOut $archived
         Write-Output "Archived previous build (v$prevVersion) -> $archived"
     } else {
         Remove-Item $resolvedOut -Force

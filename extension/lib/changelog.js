@@ -104,7 +104,34 @@
     "4.5.2": [
       "🔗 A new \"More from Solvaris\" link in the popup and on the options page",
     ],
+    "5.0.0": [
+      "⚖️ \"Buy now or wait?\" — one answer per game, with its reasons and the prices it rests on",
+      "👀 The popup now opens on the games you follow: good prices, what ends soon, alerts reached. Its switches moved to the settings",
+      "📋 A Watching tab in the dashboard: every followed game, with a target for each or one for all",
+      "📊 The price chart shades sale periods and marks the usual sale price",
+      "🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import",
+      "🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, what other editions cost and add, and that it is DRM-free, or points to the page's notes when part of it needs a connection",
+      "⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them",
+      "🔔 Alerts use only prices you saw in the last two days, speak your language, and open the game when clicked",
+      "📈 Opening your wishlist now updates the price history of the games on it",
+      "🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded",
+      "🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were",
+      "🗞️ Every update now opens a page with what changed, and this popup shows a short summary",
+      "🌐 Game pages now show every language a game supports, not only the first one",
+      "💱 Prices on gog.com in German, French, Polish or Russian are read right in every currency (a dollar or shekel price was read 100 times too high)",
+      "♿ Screen readers name every setting, the keyboard focus stays visible in high-contrast mode, and the settings fit a narrow or zoomed window",
+    ],
   };
+
+  /** A version's name, shown on the what's-new page. @type {Record<string, string>} */
+  const TITLES = { "5.0.0": "Watchtower" };
+
+  /**
+   * What each line of a version is, in order: n = new, c = changed, f = fixed.
+   * The what's-new page groups by it; a version without one is a plain list.
+   * @type {Record<string, string>}
+   */
+  const KINDS = { "5.0.0": "nnnnnnnfnfccfff" };
 
   // Dotted-numeric version compare (3.9.0 < 3.10.0, unlike string sort).
   // Returns -1 / 0 / 1 like a standard sort comparator.
@@ -146,7 +173,7 @@
     );
   }
 
-  const api = { CHANGELOG, compareVersions, versionsSince };
+  const api = { CHANGELOG, TITLES, KINDS, compareVersions, versionsSince };
   if (typeof window !== "undefined") window.GOGPlusChangelog = api;
   if (typeof self !== "undefined") self.GOGPlusChangelog = api;
 })();

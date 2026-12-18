@@ -64,7 +64,7 @@ function renderSaleHeatmap() {
   for (const arr of Object.values(state.allHistory)) {
     if (!arr || arr.length < 2) continue;
     for (let i = 1; i < arr.length; i++) {
-      if (arr[i].p >= arr[i - 1].p) continue;
+      if (arr[i].c !== arr[i - 1].c || arr[i].p >= arr[i - 1].p) continue;
       const m = parseInt((arr[i].d || "").slice(5, 7), 10);
       if (m >= 1 && m <= 12) {
         monthCounts[m - 1]++;
@@ -256,7 +256,7 @@ function renderYearReview() {
       const prev = arr[i - 1];
       const curr = arr[i];
       if (!curr.d?.startsWith(yearPrefix)) continue;
-      if (prev.p <= 0) continue;
+      if (prev.p <= 0 || prev.c !== curr.c) continue;
       const pct = ((prev.p - curr.p) / prev.p) * 100;
       if (pct > (biggestDrop?.pct || 0)) {
         biggestDrop = {
@@ -272,7 +272,7 @@ function renderYearReview() {
 
     // Watch advantage in target currency — peak vs latest within the year
     const latest = thisYearEntries[thisYearEntries.length - 1];
-    const peak = thisYearEntries.reduce((a, e) => (e.p > a.p ? e : a), thisYearEntries[0]);
+    const peak = window.GOGPlusHistoryCore.comparable(thisYearEntries).reduce((a, e) => (e.p > a.p ? e : a));
     if (peak.p > latest.p) {
       const cur = latest.c || "USD";
       savingsByCur[cur] = (savingsByCur[cur] || 0) + (peak.p - latest.p);
@@ -414,7 +414,7 @@ async function renderStats() {
   for (const arr of Object.values(state.allHistory)) {
     if (!arr || arr.length < 2) continue;
     const latest = arr[arr.length - 1];
-    const peak = arr.reduce((a, e) => (e.p > a.p ? e : a), arr[0]);
+    const peak = window.GOGPlusHistoryCore.comparable(arr).reduce((a, e) => (e.p > a.p ? e : a));
     if (peak.p <= latest.p) continue;
     const cur = latest.c || "USD";
     savingsByCur[cur] = (savingsByCur[cur] || 0) + (peak.p - latest.p);
@@ -426,13 +426,13 @@ async function renderStats() {
 
   // Wishlist value + potential savings: current total price of every
   // wishlisted game that has price history, plus how much more it'd cost
-  // to close the gap to each game's own tracked all-time low. Scoped to
+  // to close the gap to each game's own lowest seen price. Scoped to
   // allWishlistSlugs (not the whole tracked library) — a wishlist item
   // never visited on its own page has no price data to sum.
   const wishlistValueByCur = {};
   const wishlistSavingsByCur = {};
   // Cost to buy the whole tracked wishlist if every game happened to be at
-  // its own historical all-time low simultaneously — not a real achievable
+  // its own lowest seen price simultaneously — not a real achievable
   // total (games rarely all bottom out at once), but a useful "best case"
   // anchor next to the "buy it all today" figure above it.
   const wishlistLowByCur = {};
@@ -442,7 +442,7 @@ async function renderStats() {
     if (!arr || !arr.length) continue;
     wishlistPricedCount++;
     const latest = arr[arr.length - 1];
-    const low = arr.reduce((a, e) => (e.p < a.p ? e : a), arr[0]);
+    const low = window.GOGPlusHistoryCore.comparable(arr).reduce((a, e) => (e.p < a.p ? e : a));
     const cur = latest.c || "USD";
     wishlistValueByCur[cur] = (wishlistValueByCur[cur] || 0) + latest.p;
     wishlistLowByCur[low.c || "USD"] = (wishlistLowByCur[low.c || "USD"] || 0) + low.p;
@@ -463,7 +463,7 @@ async function renderStats() {
   const wishlistSub = !wishlistPricedCount
     ? "visit wishlisted games to track"
     : wishlistSavingsParts
-      ? `${wishlistSavingsParts} away from all-time lows · ${wishlistPricedCount} priced`
+      ? `${wishlistSavingsParts} away from the lowest seen · ${wishlistPricedCount} priced`
       : `already at tracked lows · ${wishlistPricedCount} priced`;
 
   // Active refund timers
@@ -515,8 +515,8 @@ async function renderStats() {
   // storage.local (not a hand-picked subset that drifts as keys get added;
   // this used to be a JSON.stringify-of-six-keys estimate that had already
   // fallen behind modsList/wishlistCache/notifLog/priceAlerts/gameGenres/
-  // lastSeenVersion). chrome.storage.local quota is 5 MB so we render usage
-  // as a percentage of that.
+  // lastSeenVersion). The quota is the browser's own figure (10 MB in current
+  // Chrome); 5 MB, the old limit, is the careful guess where it isn't given.
   const localBytes = await new Promise((resolve) => {
     chrome.storage.local.getBytesInUse(null, (bytes) => {
       if (chrome.runtime.lastError) {
@@ -528,8 +528,9 @@ async function renderStats() {
     });
   });
   const localKb = (localBytes / 1024).toFixed(1);
-  const quotaPct = Math.min(100, (localBytes / (5 * 1024 * 1024)) * 100);
-  const storageSub = `${quotaPct < 1 ? "<1" : quotaPct.toFixed(1)}% of 5 MB local quota`;
+  const quotaBytes = chrome.storage.local.QUOTA_BYTES || 5 * 1024 * 1024;
+  const quotaPct = Math.min(100, (localBytes / quotaBytes) * 100);
+  const storageSub = quotaPct >= 80 ? `${quotaPct.toFixed(0)}% full — delete old price history in Advanced Options` : `${quotaPct < 1 ? "<1" : quotaPct.toFixed(1)}% of ${Math.round(quotaBytes / 1048576)} MB local quota`;
 
   const cards = [
     { label: "Tagged games", value: taggedGames, sub: `${uniqueTags.size} unique tag${uniqueTags.size === 1 ? "" : "s"} · ${totalTagsSpent} total` },
@@ -579,7 +580,7 @@ async function renderStats() {
     if (wishlistLowParts) {
       const lowLine = document.createElement("div");
       lowLine.className = "stat-sub stat-sub-secondary";
-      lowLine.textContent = `At all-time lows: ${wishlistLowParts}`;
+      lowLine.textContent = `At the lowest seen: ${wishlistLowParts}`;
       wlCard?.appendChild(lowLine);
     }
     const btn = document.createElement("button");

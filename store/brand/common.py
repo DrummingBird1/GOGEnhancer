@@ -127,7 +127,7 @@ def bottom_line(img, thickness=5):
         d.rectangle([x, h - thickness, x + 4, h], fill=tuple(int(CYAN[c] + (MAGENTA[c] - CYAN[c]) * t) for c in range(3)))
 
 
-def price_card(img, x, y, w, h, he_mode=False):
+def price_card(img, x, y, w, h, he_mode=False, label="Lowest price", conv="≈ ₪36.4", label_font=None):
     """A stylised price panel: converted price, a small sparkline and a 'lowest' badge."""
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
@@ -137,7 +137,7 @@ def price_card(img, x, y, w, h, he_mode=False):
     pad = 28
     d.text((x + pad, y + pad), "The Witcher 3", font=font(SEMIBOLD, 22), fill=MUTED)
     d.text((x + pad, y + pad + 34), "$9.99", font=font(BOLD, 56), fill=TEXT)
-    cur = "≈ ₪36.4" if True else ""
+    cur = conv
     d.text((x + pad, y + pad + 104), cur, font=font(SEMIBOLD, 28), fill=CYAN)
     # sparkline
     pts = [0.62, 0.62, 0.45, 0.62, 0.5, 0.5, 0.2, 0.5, 0.35, 0.9]
@@ -147,7 +147,7 @@ def price_card(img, x, y, w, h, he_mode=False):
     lx, ly = line[-1]
     d.ellipse([lx - 9, ly - 9, lx + 9, ly + 9], fill=GOLD)
     d.rounded_rectangle([x + pad, y + h - 48, x + pad + 215, y + h - 14], radius=17, fill=(255, 236, 140, 235))
-    d.text((x + pad + 107, y + h - 31), "💎 Lowest price" if False else "Lowest price", font=font(BOLD, 19), fill=(40, 20, 0), anchor="mm")
+    d.text((x + pad + 107, y + h - 31), label, font=font(label_font or BOLD, 19), fill=(40, 20, 0), anchor="mm")
 
 
 def fit_text(draw, text, font_path, max_size, min_size, max_width):

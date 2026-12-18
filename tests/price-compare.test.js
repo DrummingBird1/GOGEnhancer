@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 
+await import("../extension/lib/defaults.js");
+await import("../extension/lib/storage.js");
 await import("../extension/lib/net.js");
 await import("../extension/lib/price-compare.js");
 
-const { fetchDeals, normalizeTitle, titlesMatch, STORE_NAMES, _clearCache } = window.GOGPlusPriceCompare;
+const { fetchDeals, fetchLowestEver, normalizeTitle, titlesMatch, STORE_NAMES, _clearCache } = window.GOGPlusPriceCompare;
 
 function mockFetch(payload, ok = true) {
   globalThis.fetch = vi.fn(async () => ({
@@ -127,5 +129,56 @@ describe("fetchDeals cache", () => {
     await fetchDeals("hades");
     await fetchDeals("Hades");
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fetchLowestEver", () => {
+  const DEALS = [{ storeID: "1", gameID: "612", title: "Hades", dealID: "d1", salePrice: "12.50", normalPrice: "25.00", isOnSale: "1", savings: "50" }];
+  const DATE = Date.parse("2025-06-26T00:00:00Z") / 1000;
+  /** @param {any} game what the games endpoint answers */
+  function mockApi(game, deals = DEALS) {
+    globalThis.fetch = vi.fn(async (url) => ({ ok: true, status: 200, json: async () => (String(url).includes("/games?") ? game : deals) }));
+  }
+  const calls = (part) => globalThis.fetch.mock.calls.filter((c) => String(c[0]).includes(part)).length;
+  beforeEach(async () => {
+    _clearCache();
+    await window.GOGPlusStorage.set({ storeLows: {} });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("gives the price and its date, and shares the deals request with the table", async () => {
+    mockApi({ cheapestPriceEver: { price: "4.99", date: DATE } });
+    const [, low] = await Promise.all([fetchDeals("Hades"), fetchLowestEver("hades", "Hades")]);
+    expect(low).toEqual({ price: 4.99, at: DATE * 1000 });
+    expect(calls("/deals?")).toBe(1);
+    expect(globalThis.fetch.mock.calls.some((c) => c[0] === "https://www.cheapshark.com/api/1.0/games?id=612")).toBe(true);
+  });
+
+  it("asks again only after a week", async () => {
+    mockApi({ cheapestPriceEver: { price: "4.99", date: DATE } });
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    await fetchLowestEver("hades", "Hades");
+    _clearCache();
+    clock.mockReturnValue(now + 6 * 86400000);
+    expect((await fetchLowestEver("hades", "Hades")).price).toBe(4.99);
+    expect(calls("/games?")).toBe(1);
+    clock.mockReturnValue(now + 8 * 86400000);
+    await fetchLowestEver("hades", "Hades");
+    expect(calls("/games?")).toBe(2);
+  });
+
+  it("does not use another edition's low", async () => {
+    mockApi({ cheapestPriceEver: { price: "4.99", date: DATE } }, [{ ...DEALS[0], title: "Hades Deluxe Edition" }]);
+    expect(await fetchLowestEver("hades", "Hades")).toBeNull();
+    expect(calls("/games?")).toBe(0);
+  });
+
+  it("is null, and remembers nothing, when the answer makes no sense", async () => {
+    for (const game of [{}, null, { cheapestPriceEver: { price: "0", date: DATE } }, { cheapestPriceEver: { price: "5" } }]) {
+      mockApi(game);
+      expect(await fetchLowestEver("hades", "Hades")).toBeNull();
+    }
+    expect((await window.GOGPlusStorage.get({ storeLows: {} })).storeLows).toEqual({});
   });
 });

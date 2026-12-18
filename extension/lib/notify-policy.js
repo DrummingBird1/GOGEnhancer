@@ -104,14 +104,16 @@
    * Folds a queue into ONE notification. A single item is delivered as itself;
    * several become "N alerts" with the first few headlines.
    * @param {NotifyItem[]} queue
+   * @param {{ title?: (n: number) => string, more?: (n: number) => string }} [words] the two phrases, in the user's language
    * @returns {{ title: string, message: string, count: number } | null}
    */
-  function summarize(queue) {
+  function summarize(queue, words = {}) {
     if (!queue.length) return null;
     if (queue.length === 1) return { title: queue[0].title, message: queue[0].message, count: 1 };
     const shown = queue.slice(0, 4).map((q) => q.title.replace(/^[^—]*—\s*/, "").trim() || q.title);
-    const more = queue.length > shown.length ? ` +${queue.length - shown.length} more` : "";
-    return { title: `${queue.length} GOG alerts`, message: `${shown.join(" · ")}${more}`, count: queue.length };
+    const left = queue.length - shown.length;
+    const more = left > 0 ? ` ${words.more ? words.more(left) : `+${left} more`}` : "";
+    return { title: words.title ? words.title(queue.length) : `${queue.length} GOG alerts`, message: `${shown.join(" · ")}${more}`, count: queue.length };
   }
 
   /**
@@ -135,15 +137,17 @@
    * @param {Record<string, string[]>} tags slug -> tags
    * @param {Record<string, Array<{ d: string, p: number, c: string }>>} history
    * @param {Record<string, number>} rates units per USD
+   * @param {(entry: any) => boolean} [usable] is the latest entry recent enough to speak about?
    * @returns {Array<{ slug: string, tag: string, price: number, threshold: number, currency: string }>}
    */
-  function tagAlertHits(tagAlerts, tags, history, rates) {
+  function tagAlertHits(tagAlerts, tags, history, rates, usable = () => true) {
     /** @type {Array<{ slug: string, tag: string, price: number, threshold: number, currency: string }>} */
     const hits = [];
     for (const [slug, list] of Object.entries(tags || {})) {
       const hist = history?.[slug];
       if (!hist?.length) continue;
       const latest = hist[hist.length - 1];
+      if (!usable(latest)) continue;
       for (const tag of list || []) {
         const alert = tagAlerts?.[tag];
         if (!alert || !(alert.threshold > 0)) continue;
@@ -161,6 +165,25 @@
       }
     }
     return hits;
+  }
+
+  /* ---------------- clicking ---------------- */
+
+  const GAME_KINDS = new Set(["priceAlert", "wishlistPriceAlert", "tagAlert", "refund"]);
+
+  /**
+   * Where a click on a notification leads, from its id (`kind:slug:…`). A slug
+   * is checked before it becomes part of an address; `dashboard` stands for the
+   * extension's own page, for summaries about more than one game.
+   * @param {string} id @returns {{ url: string } | { dashboard: true }}
+   */
+  function clickTarget(id) {
+    const [kind, slug] = String(id).split(":");
+    const V = /** @type {any} */ (globalThis).GOGPlusValidate;
+    if (GAME_KINDS.has(kind) && V?.isSlug(slug)) return { url: `https://www.gog.com/en/game/${slug}` };
+    if (kind === "wishlist-jump") return { url: "https://www.gog.com/en/account/wishlist" };
+    if (kind === "sale") return { url: "https://www.gog.com/en" };
+    return { dashboard: true };
   }
 
   /* ---------------- webhook ---------------- */
@@ -210,6 +233,7 @@
     summarize,
     shouldFlush,
     tagAlertHits,
+    clickTarget,
     sanitizeWebhookUrl,
     webhookOrigin,
     webhookPayload,

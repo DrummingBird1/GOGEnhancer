@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 // The other options tests use a hand-written page that already contains the rate boxes, so
 // they could not notice the real page never building them. This one boots the real markup.
@@ -13,8 +13,7 @@ await import("../extension/lib/backup-crypto.js");
 
 describe("the real options page", () => {
   it("builds one rate box per currency and fills the budget currency list on load", async () => {
-    const html = readFileSync(resolve(__dirname, "../extension/options/options.html"), "utf8");
-    document.body.innerHTML = html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>/g, "");
+    document.body.innerHTML = pageBody(resolve(__dirname, "../extension/options/options.html"));
     vi.resetModules();
     await import("../extension/options/options.js");
     document.dispatchEvent(new Event("DOMContentLoaded"));

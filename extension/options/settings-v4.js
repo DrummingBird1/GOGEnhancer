@@ -50,15 +50,33 @@
     const input = /** @type {HTMLInputElement} */ (el("input"));
     input.type = "checkbox";
     input.id = id;
-    label.append(input, textBlock(title, sub));
+    const text = textBlock(title, sub);
+    /** @type {HTMLElement} */ (text.firstElementChild).id = `${id}-title`;
+    label.append(input, text);
     return label;
   }
 
-  /** @param {string} title @param {string} sub @param {...HTMLElement} controls */
+  let rowCount = 0;
+  /**
+   * A setting with its own controls. The row's title names its fields and the
+   * line under it describes them, for screen readers too.
+   * @param {string} title @param {string} sub @param {...HTMLElement} controls
+   */
   function row(title, sub, ...controls) {
     const r = el("div", "dev-row");
     const text = el("div", "dev-toggle-text");
-    text.append(el("span", "dev-toggle-title", title), el("span", "dev-toggle-sub", sub));
+    const titleEl = el("span", "dev-toggle-title", title);
+    const subEl = el("span", "dev-toggle-sub", sub);
+    titleEl.id = `dev-row-title-${++rowCount}`;
+    subEl.id = `dev-row-sub-${rowCount}`;
+    text.append(titleEl, subEl);
+    for (const c of controls) {
+      for (const f of [c, ...c.querySelectorAll("input, select, textarea")]) {
+        if (!f.matches("input, select, textarea") || f.closest("label") || f.hasAttribute("aria-label") || f.hasAttribute("aria-labelledby")) continue;
+        f.setAttribute("aria-labelledby", titleEl.id);
+        f.setAttribute("aria-describedby", subEl.id);
+      }
+    }
     const box = el("div", "dev-num-suffixed");
     box.append(...controls);
     r.append(text, box);
@@ -150,6 +168,26 @@
     ["panelSticky", "Dock the game panel", "On wide screens (1700 px and up) keeps the insights panel beside the page instead of in the flow."],
   ]);
 
+  /** Switches that were in the popup until 5.0: [key, its text in lib/i18n.js]. */
+  const PAGE_TOGGLES = /** @type {Array<[string, string]>} */ ([
+    ["refundBadge", "refundBadge"], ["modIndicator", "modIndicator"], ["lowestPriceBadge", "lowestBadge"], ["drmFreeBanner", "drmBanner"],
+    ["hideExpiredSales", "hideExpired"], ["cleanLayout", "cleanLayout"], ["skeletonLoaders", "skeleton"], ["designInjection", "design"],
+    ["richTooltips", "richTooltips"], ["hebrewTranslations", "hebrew"], ["rtlLayout", "rtl"],
+  ]);
+  const TRACKING_TOGGLES = /** @type {Array<[string, string]>} */ ([
+    ["customTags", "tags"], ["wishlistFilters", "wlFilters"], ["wishlistAlerts", "wlAlerts"], ["priceHistoryTracking", "priceHistory"],
+    ["refundTimer", "refundTimer"], ["priceCompareTable", "priceCompare"], ["itadCompare", "itad"],
+  ]);
+
+  /** A switch whose texts are keyed (lib/i18n.js) rather than translated by rows. @param {[string, string]} pair */
+  function keyedToggle([id, key]) {
+    const t = (/** @type {string} */ k) => window.GOGPlusI18n?.t(k, "en") ?? k;
+    const label = toggle(id, t(`popup.row.${key}`), t(`popup.row.${key}.sub`));
+    label.querySelector(".dev-toggle-title")?.setAttribute("data-i18n", `popup.row.${key}`);
+    label.querySelector(".dev-toggle-sub")?.setAttribute("data-i18n", `popup.row.${key}.sub`);
+    return label;
+  }
+
   const PALETTES = /** @type {Array<[string, string]>} */ ([
     ["default", "Default (green / amber / pink)"],
     ["deuteranopia", "Red-green friendly (deuteranopia)"],
@@ -191,8 +229,11 @@
     const tag = input("tagAlertTag", { type: "text", placeholder: "tag name", list: "tagAlertTagOptions", maxlength: "40" });
     const list = el("datalist");
     list.id = "tagAlertTagOptions";
+    tag.setAttribute("aria-label", "tag name");
     const amount = input("tagAlertAmount", { type: "number", min: "0", step: "0.01", placeholder: "10.00" });
+    amount.setAttribute("aria-label", "Target price");
     const cur = select("tagAlertCurrency", window.GOG_PLUS_CURRENCIES.TABLE.map((c) => [c.code, c.code]));
+    cur.setAttribute("aria-label", "Currency");
     const btn = /** @type {HTMLButtonElement} */ (el("button", "ghost", "Add tag alert"));
     btn.type = "button";
     btn.id = "tagAlertAdd";
@@ -215,6 +256,7 @@
     const url = input("webhookUrl", { type: "url", placeholder: "https://discord.com/api/webhooks/…", autocomplete: "off", spellcheck: "false" });
     url.classList.remove("dev-num");
     url.classList.add("webhook-url");
+    url.setAttribute("aria-labelledby", "webhookEnabled-title");
     const save = /** @type {HTMLButtonElement} */ (el("button", "primary", "Save & allow access"));
     save.type = "button";
     save.id = "webhookSave";
@@ -238,7 +280,10 @@
     btn.id = "settingsProfileApply";
     const hint = el("span", "card-sub");
     hint.id = "settingsProfileHint";
-    box.append(el("span", "dev-toggle-title", "Settings profile"), sel, btn, hint);
+    const title = el("span", "dev-toggle-title", "Settings profile");
+    title.id = "settingsProfileTitle";
+    sel.setAttribute("aria-labelledby", "settingsProfileTitle");
+    box.append(title, sel, btn, hint);
     return box;
   }
 
@@ -270,6 +315,9 @@
     ]);
     game.id = "v4GameCard";
 
+    const pages = card("On gog.com", "What GOG Enhancer adds to or hides from the store's pages.", PAGE_TOGGLES.map(keyedToggle));
+    const tracking = card("Prices, tags & wishlist", "What it records and shows for the games you look at. Everything stays on this device.", TRACKING_TOGGLES.map(keyedToggle));
+
     const mypc = card("My PC", "Optional. Describe your machine and the system check compares memory and disk space exactly; the processor, graphics card and OS are shown next to each game's requirements but never judged. Browsers can't read your hardware, so nothing here is detected — it is only what you type, stored on this device.", [buildMyPc()]);
 
     const library = card("Catalog, wishlist & library", "Tools for the pages that list many games, and what the extension learns about your library.", [
@@ -297,13 +345,13 @@
 
     const anchor = $("syncCard");
     const before = anchor || main.lastElementChild;
-    for (const c of [game, mypc, library, notif]) main.insertBefore(c, before);
+    for (const c of [pages, tracking, game, mypc, library, notif]) main.insertBefore(c, before);
     return true;
   }
 
   /* ---------- load / bind ---------- */
 
-  const SIMPLE_CHECKS = [...GAME_TOGGLES, ...LIBRARY_TOGGLES, ...APPEARANCE_TOGGLES].map(([k]) => k).concat(["notifyOnlyAtLow", "seasonRadar", "webhookEnabled"]);
+  const SIMPLE_CHECKS = [...GAME_TOGGLES, ...LIBRARY_TOGGLES, ...APPEARANCE_TOGGLES, ...PAGE_TOGGLES, ...TRACKING_TOGGLES].map(([k]) => k).concat(["taxEstimator", "notifyOnlyAtLow", "seasonRadar", "webhookEnabled"]);
   const SIMPLE_SELECTS = ["palette", "ownedDisplay", "catalogDensity", "notifyMode"];
   const SIMPLE_NUMBERS = /** @type {Array<[string, number, number, boolean]>} */ ([
     // key, min, max, integer

@@ -62,7 +62,7 @@ async function tabWalk(page, label, maxStops = 500) {
   return { stops, interactive, unique };
 }
 
-for (const [name, path] of [["options", "options/options.html"], ["dashboard", "tags/tags.html"], ["popup", "popup/popup.html"], ["onboarding", "onboarding/onboarding.html"]]) {
+for (const [name, path] of [["options", "options/options.html"], ["dashboard", "tags/tags.html"], ["watching", "tags/tags.html#watching"], ["popup", "popup/popup.html"], ["onboarding", "onboarding/onboarding.html"]]) {
   const p = await h.context.newPage();
   await p.goto(`chrome-extension://${h.extId}/${path}`);
   await new Promise((r) => setTimeout(r, 900));
@@ -145,7 +145,12 @@ for (const [name, path] of [["options", "options/options.html"], ["dashboard", "
 
 /** Contrast audit run inside the page. */
 const contrast = () => {
-  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r, g, b, a }; };
+  const parse = (c) => {
+    // color-mix() is reported as "color(srgb 0.5 0.2 0.9 / 0.8)", with channels from 0 to 1.
+    const mixed = c.match(/^color\(srgb ([^)]+)\)/);
+    if (mixed) { const [r, g, b, a = 1] = mixed[1].split(/[ /]+/).filter(Boolean).map(Number); return { r: r * 255, g: g * 255, b: b * 255, a }; }
+    const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r, g, b, a };
+  };
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const over = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
   const bgOf = (el) => {

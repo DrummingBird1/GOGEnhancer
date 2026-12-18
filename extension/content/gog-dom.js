@@ -295,10 +295,11 @@
    * @param {Element} el
    */
   function textWithoutOurNotes(el) {
-    if (!el.querySelector(".gog-plus-conv-note")) return el.textContent || "";
+    const bare = (/** @type {string | null} */ t) => window.GOGPlusCurrency?.withoutMarks(t) ?? (t || "");
+    if (!el.querySelector(".gog-plus-conv-note")) return bare(el.textContent);
     const clone = /** @type {Element} */ (el.cloneNode(true));
     clone.querySelectorAll(".gog-plus-conv-note").forEach((n) => n.remove());
-    return clone.textContent || "";
+    return bare(clone.textContent);
   }
 
   /**

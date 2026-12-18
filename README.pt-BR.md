@@ -18,6 +18,8 @@
 Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em tempo real, histórico de preços, comparação com outras lojas, tags pessoais, uma melhoria visual completa, hebraico + RTL — sem Google Fonts e sem análises.
 
 > **Aviso legal:** esta é uma extensão de terceiros não oficial. Ela não tem ligação com a GOG sp. z o.o. nem com a CD Projekt S.A., e não é endossada nem patrocinada por elas. O nome "GOG" é usado apenas para designar a loja com a qual a extensão funciona.
+>
+> **Uso de IA:** Esta extensão foi criada com a ajuda de IA e revisada por quem a desenvolve.
 
 ---
 
@@ -55,10 +57,10 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 
 ### Recursos
 - 💱 **Taxas em tempo real para 24 moedas** — o xéquel, o euro, a libra, o zloty, o rublo, o real, o iene, o yuan e outras, buscadas automaticamente em `api.frankfurter.dev` a cada 12 horas. Editáveis manualmente.
-- 📈 **Acompanhamento de preços** — cada visita à página de um jogo registra uma amostra. Um painel de estatísticas na página do jogo mostra o preço atual, a mínima histórica e a média, além de um veredicto "Vale a pena esperar?".
+- 📈 **Acompanhamento de preços** — cada visita à página de um jogo registra uma amostra. Um painel de estatísticas na página do jogo mostra o preço atual, o menor que você já viu e a média, além de uma resposta para "Comprar agora ou esperar?" com os motivos, ou "Ainda não há histórico suficiente".
 - 🔍 **Comparar no IsThereAnyDeal** — um botão na página do jogo busca o mesmo título na Steam / Epic / Humble / Fanatical.
 - 🏷️ **Painel de tags completo** — uma página separada com busca, filtros, contagem por tag e exportação em CSV. Autocompletar para tags existentes.
-- 🔔 **Alertas e ofertas da lista de desejos** — um selo no ícone da barra conta os itens em promoção da lista; o popup mostra as três maiores quedas de preço que você acompanha.
+- 🔔 **Alertas e ofertas da lista de desejos** — um selo no ícone da barra conta os itens em promoção da lista; o popup mostra quais jogos acompanhados estão com bom preço agora, o que termina em breve e quais alertas foram atingidos; a aba **Acompanhando** do painel lista todos.
 - 🛡️ **Banner DRM-free** — um banner sólido com ícone de escudo e uma pílula "GOG+" em degradê.
 - 🎨 **Melhoria visual dos cards** — conforme o jogo: "Good Old Game" ganha um sutil efeito CRT e um halo dourado; títulos de Cyberpunk/Witcher ganham um brilho neon ciano/magenta.
 - 🪟 **Dicas estilizadas** — substituem as dicas padrão do navegador, com títulos, conteúdo rico e posicionamento automático.
@@ -66,7 +68,7 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 - 🌍 **Detecção automática da moeda da página** — se a GOG já mostra EUR (usuários da UE), a extensão não converte de novo.
 - 🎯 **RTL correto** — `inline-start`/`end` em vez de `left`/`right` e `unicode-bidi: isolate` para os preços.
 - ⌨️ **Atalhos de teclado** — `Alt+G` abre o popup, `Alt+Shift+G` liga/desliga a extensão, `Alt+Shift+H` alterna o hebraico; `Ctrl/Cmd+K` abre uma paleta de comandos para todo o resto.
-- 🧙 **Assistente de primeiro uso** — 4 etapas (moeda, região, recursos, tema), abre sozinho na primeira instalação.
+- 🧙 **Assistente de primeiro uso** — 2 etapas curtas (moeda, notificações), abre sozinho na primeira instalação.
 - ☁️ **Sincronização entre dispositivos por uma pasta que você escolhe** (Dropbox, OneDrive, Google Drive, Syncthing…) — mescla tags, notas, status, compras, alertas e histórico de preços por registro, com criptografia opcional. Nada nosso no meio. Chrome / Edge / Brave.
 - 🔎 **Busca na biblioteca pela barra de endereço** — digite `gog` + Tab e depois o nome de um jogo, `tag:rpg` ou `status:backlog`.
 - 🎨 **Tema "Native"** — usa as cores e a fonte do próprio gog.com, para que a interface adicionada se misture com a aparência que o site tiver.
@@ -98,8 +100,16 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 - 🔔 **Horários e dias da semana silenciosos**, um modo de **um resumo por dia**, limites, **alertas por tag**, um **radar de temporadas** opcional, um resumo semanal mais completo que você pode salvar como página da web, um cartão da lista de desejos que pode salvar como PNG — e um **webhook opcional para um endereço seu** (veja a tabela de permissões).
 - 🎨 **Recolher / acoplar / reordenar** o painel do jogo, **modo calmo**, uma **aparência simples** com um clique, paletas para daltonismo, escala do texto, perfis de configurações e um breve **tour** após a atualização.
 
+#### Watchtower (v5)
+- ⚖️ **"Comprar agora ou esperar?"** — uma resposta por jogo, com os motivos, o grau de certeza e os preços em que se baseia. A verificação da oferta logo abaixo diz o mesmo.
+- 👀 **Uma janela sobre seus jogos** e uma aba **Acompanhados** no painel: quanto custam agora e pelos menores preços que você viu, ordenados pela melhor oferta, uma meta para muitos jogos (um preço ou uma porcentagem abaixo do preço de cada jogo) e a lista acompanhada como arquivo para exportar e importar, ou como CSV.
+- 📈 **Períodos de promoção no gráfico de preços**, com o preço habitual em promoção das promoções que você viu. Abrir sua lista de desejos também registra os preços dela.
+- 🖥️ **Num relance**: todos os idiomas do jogo, os sistemas em que ele roda e se o seu está entre eles, seus recursos, seus brindes, quanto custam e o que adicionam as outras edições e uma nota de que ele é sem DRM (ou um aviso para ler as notas da página quando parte do jogo precisa de conexão).
+- 🗞️ **Novidades depois de cada atualização**: uma página com as mudanças da nova versão, um breve resumo na janela do ícone e links para o site da Solvaris e para as páginas de doação.
+- ⌨️ **Teclas do painel**: `/` pesquisa, `1` / `2` trocam a visualização, `c` densidade, `?` a lista de teclas.
+
 ### Módulo de melhoria visual
-Ativado pela chave "Design injection" no popup. Quando está ligada:
+Ativado pela chave "Design injection" nas opções avançadas. Quando está ligada:
 - Os preços usam em todo lugar uma fonte monoespaçada (`ui-monospace` / Cascadia / JetBrains) com algarismos tabulares.
 - Cards conforme a época: linhas de varredura para clássicos, brilho neon para títulos da era cyberpunk.
 - Profundidade e sombras sutis, um fundo em degradê, microinterações ao passar o mouse.
@@ -112,7 +122,7 @@ Ativado pela chave "Design injection" no popup. Quando está ligada:
 - **Apenas cinco domínios** (mais o único endereço de webhook que você mesmo pode digitar, só se ativar isso) recebem requisições de rede — e cada requisição aparece nas configurações avançadas (Privacidade e transparência):
   1. `www.gog.com` — para ler o conteúdo das páginas e inserir a interface, e a lista pública de mods uma vez por dia.
   2. `api.frankfurter.dev` — para as taxas de câmbio (sem chave de API, sem rastreamento).
-  3. `www.cheapshark.com` — a tabela opcional de comparação de preços nas páginas de jogos (gratuita, sem chave; desative no popup).
+  3. `www.cheapshark.com` — a tabela opcional de comparação de preços nas páginas de jogos (gratuita, sem chave; desative nas opções avançadas).
   4. `api.gog.com` — a API de produtos da própria GOG, consultada uma vez por página de jogo para saber quais jogos um pacote contém (só o id numérico é enviado; ativada por padrão, desative em *Catálogo, lista de desejos e biblioteca*).
   5. `catalog.gog.com` — a API de catálogo da própria GOG, usada apenas se você ativar a rolagem infinita (desativada por padrão).
 
@@ -126,6 +136,8 @@ Ativado pela chave "Design injection" no popup. Quando está ligada:
 ---
 
 ## 🚀 Instalação
+
+O jeito fácil: instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm). Para carregar uma versão manualmente:
 
 1. Baixe `gog-enhancer-webstore.zip` na página de [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) e extraia em qualquer lugar (ou, se você clonou o repositório, use diretamente a pasta `extension/`).
 2. Abra o Chrome e vá para `chrome://extensions/`.
@@ -157,6 +169,7 @@ Ativado pela chave "Design injection" no popup. Quando está ligada:
 | `J` / `K` / `T` (em listas de jogos, opcional) | Jogo anterior/próximo, marcar o jogo em foco com uma tag |
 | `W` / `N` / `A` (na página de um jogo, opcional) | `W` aperta o botão de lista de desejos do site (alterna), `N` vai para a caixa de notas, `A` para a de alerta de preço; `?` lista as teclas |
 | `gog` + `Tab` (barra de endereço) | Buscar na sua própria biblioteca |
+| `/` `1` `2` `c` `?` (painel) | Pesquisa, biblioteca, jogos acompanhados, densidade, lista de teclas |
 
 Os atalhos podem ser alterados em `chrome://extensions/shortcuts`.
 
@@ -191,7 +204,7 @@ Nenhuma permissão é necessária para a sincronização de pasta (você concede
 - **O cronômetro de reembolso depende de uma data digitada à mão** — a GOG não expõe a data da compra em nenhum DOM público, então a contagem de 30 dias depende de uma data que você digita no painel. Sem data, sem contagem.
 - **A detecção de gêneros é parcialmente automática (desde a v2.6.0)** — Horror/Role-playing/Strategy são lidos do campo real "Genre:" da página do jogo e guardados em cache por slug (`gameGenres`) na primeira visita. Sci-fi e Indie ainda dependem de casar títulos conhecidos por expressão regular — na GOG eles parecem ficar na nuvem mais ampla de "Tags" e não em "Genre:", e essa estrutura não foi totalmente verificada. Até que um jogo específico seja visitado, os cinco grupos de gênero recorrem à expressão regular.
 - **A conversão entre moedas sempre passa pelo USD** — se faltar em `rates` a taxa de qualquer um dos dois pares, a conversão não acontece. Todas as taxas são buscadas automaticamente a cada 12 horas em frankfurter.dev.
-- **Alertas de preço de toda a lista de desejos, ofertas da lista e valor da lista só cobrem jogos que você visitou** — os três dependem de `priceHistory`, que só é construído visitando a página do próprio jogo. Um jogo da lista que você nunca visitou não tem dados para comparar, então não aparecerá nos alertas, nas "Ofertas da lista de desejos" do popup nem na estatística "Valor da lista de desejos", mesmo que o preço tenha caído.
+- **Alertas de preço de toda a lista de desejos, ofertas da lista e valor da lista só cobrem preços que você viu** — os três dependem de `priceHistory`, que é construído quando você abre a página de um jogo ou a sua lista de desejos. Um jogo da lista cujo preço nunca esteve na sua tela não tem dados para comparar, então não aparecerá nos alertas, nas listas do popup nem na estatística "Valor da lista de desejos", mesmo que o preço tenha caído.
 
 ---
 

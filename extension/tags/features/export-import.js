@@ -176,7 +176,7 @@ function exportWishlistCsv() {
   for (const slug of slugs) {
     const hist = state.allHistory[slug];
     const latest = hist[hist.length - 1];
-    const low = hist.reduce((a, e) => (e.p < a.p ? e : a), hist[0]);
+    const low = window.GOGPlusHistoryCore.comparable(hist).reduce((a, e) => (e.p < a.p ? e : a));
     const abovePct = low.p > 0 ? Math.round(((latest.p - low.p) / low.p) * 100) : 0;
     rows.push([
       slug,

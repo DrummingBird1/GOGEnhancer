@@ -24,7 +24,7 @@
   // Shows price-history stats + a mini sparkline + the user's tags. Returns "" for
   // cards with no data so we don't clutter every fresh card with an empty tooltip.
   function buildQuickLookHtml(slug) {
-    const ph = state.settings.priceHistory?.[slug];
+    const ph = window.GOGPlusHistoryCore.comparable(state.settings.priceHistory?.[slug]);
     const tags = state.settings.tags?.[slug] || [];
     if ((!ph || !ph.length) && !tags.length) return "";
     const title = slug.split("_").map((w) => w[0]?.toUpperCase() + w.slice(1)).join(" ");
@@ -37,7 +37,7 @@
       const minIdx = prices.indexOf(minP);
       const isAtLow = latest.p === minP;
       body += `<br><span class="gog-plus-ql-row"><em>Current:</em> ${sym}${latest.p.toFixed(2)}${isAtLow ? " ⭐" : ""}</span>`;
-      body += `<span class="gog-plus-ql-row"><em>All-time low:</em> ${sym}${minP.toFixed(2)} <span class="gog-plus-ql-dim">(${ph[minIdx].d})</span></span>`;
+      body += `<span class="gog-plus-ql-row"><em>Lowest seen by you:</em> ${sym}${minP.toFixed(2)} <span class="gog-plus-ql-dim">(${ph[minIdx].d})</span></span>`;
       body += `<span class="gog-plus-ql-row"><em>Snapshots:</em> ${ph.length}</span>`;
       body += `<span class="gog-plus-ql-row"><em>Last visit:</em> ${latest.d}</span>`;
       if (ph.length >= 2) body += buildMiniSparkline(ph);
@@ -153,7 +153,9 @@
         // regex fallback (matchGenrePattern), which only recognizes titles
         // hand-listed in GENRE_PATTERNS.
         const genre = (state.settings.gameGenres && state.settings.gameGenres[slug]) || matchGenrePattern(slug);
-        if (genre) {
+        // Stored data from an older import can hold any string; a space in
+        // it would make classList.add throw and drop the whole badge strip.
+        if (genre && /^[a-z][a-z0-9-]*$/.test(genre)) {
           ensureFx(host);
           host.classList.add(`gog-plus-cover--genre-${genre}`);
         }
@@ -202,7 +204,7 @@
       // the hover quick-look: the game is flagged when its latest recorded
       // snapshot equals the lowest we've ever recorded, over >=2 snapshots.
       if (state.settings.lowestPriceBadge && state.settings.priceHistory) {
-        const ph = state.settings.priceHistory[slug];
+        const ph = window.GOGPlusHistoryCore.comparable(state.settings.priceHistory[slug]);
         if (Array.isArray(ph) && ph.length >= 2) {
           const prices = ph.map((e) => e.p);
           const minP = Math.min(...prices);
@@ -212,11 +214,11 @@
             lo.className = "gog-plus-badge gog-plus-badge-low";
             lo.textContent = "💎 Low";
             if (state.settings.richTooltips) {
-              lo.dataset.gogPlusTip = `<strong>💎 Tracked all-time low</strong><br>This is the lowest price recorded here (${symbolFor(
+              lo.dataset.gogPlusTip = `<strong>💎 Lowest seen by you</strong><br>This is the lowest price recorded here (${symbolFor(
                 latest.c || "USD"
               )}${minP.toFixed(2)}), across ${ph.length} snapshots.`;
             } else {
-              lo.title = "At its tracked all-time low";
+              lo.title = "At the lowest price you have seen";
             }
             strip.appendChild(lo);
           }

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { pageBody } from "./helpers/page-body.js";
 
 // The shipped translation rows (lib/i18n-pages-*.js): that they are whole, that
 // their placeholders agree with the English, and that nothing static in the four
@@ -37,11 +38,7 @@ async function loadPage(name) {
   return window.GOGPlusPageI18n;
 }
 
-const body = (htmlPath) => {
-  const html = readFileSync(resolve(EXT, htmlPath), "utf8");
-  const inner = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html)[1];
-  return inner.replace(/<script[\s\S]*?<\/script>/gi, "");
-};
+const body = (htmlPath) => pageBody(resolve(EXT, htmlPath));
 
 describe("the shipped rows", () => {
   /** @type {string[][]} */

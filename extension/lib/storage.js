@@ -6,7 +6,7 @@
  *     ratesUpdatedAt, lastFxError, VAT, region preset, theme,
  *     settingsVersion, onboardingComplete, debugLogging
  *
- * local (~5MB, per-device)
+ * local (10 MB in current Chrome, 5 MB in older versions; per-device)
  *   → user data + caches: tags, tagColors, tagOrder, notes, priceHistory,
  *     purchaseLog, notifLog, modsList, modsUpdatedAt, wishlistCache,
  *     wishlistCacheUpdatedAt
@@ -146,6 +146,10 @@
     "challengesDone",
     "failureSeenAt",
     "packInfo",
+    "storeLows",
+    "contractMisses",
+    "watchMuted",
+    "updateDot",
   ]);
 
   /**

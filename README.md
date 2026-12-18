@@ -18,6 +18,8 @@
 An unofficial third-party extension for GOG.com — live currency conversion, price-history tracking, cross-store price comparison, personal tags, a full visual upgrade, Hebrew + RTL — all without Google Fonts and without analytics.
 
 > **Disclaimer:** This is an unofficial third-party extension. It is not affiliated with, endorsed by, or sponsored by GOG sp. z o.o. or CD Projekt S.A. The "GOG" name is used nominatively to describe the storefront the extension works with.
+>
+> **AI disclosure:** This extension was built with the help of AI and reviewed by the developer.
 
 ---
 
@@ -55,10 +57,10 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 
 ### Features
 - 💱 **Live currency rates for 24 currencies** — the shekel, euro, pound, złoty, ruble, real, yen, yuan and more, fetched automatically from `api.frankfurter.dev` every 12 hours. Editable manually.
-- 📈 **Price tracking** — every visit to a game page records a snapshot. A stats panel on the game page shows current / all-time low / average, plus a "Worth waiting?" verdict.
+- 📈 **Price tracking** — every visit to a game page records a snapshot. A stats panel on the game page shows the current price, the lowest you have seen and the average, plus one answer to "Buy now or wait?" with its reasons — or "Not enough history yet".
 - 🔍 **Compare on IsThereAnyDeal** — a button on the game page searches for the same title on Steam / Epic / Humble / Fanatical.
 - 🏷️ **Full tag dashboard** — a separate page with search, filtering, a count per tag, and CSV export. Autocomplete for existing tags.
-- 🔔 **Wishlist sale alerts + deals** — a badge on the toolbar icon counts discounted wishlist items; the popup shows your top 3 tracked price drops.
+- 🔔 **Wishlist sale alerts + deals** — a badge on the toolbar icon counts discounted wishlist items; the popup shows which watched games are at a good price now, what ends soon and which alerts were reached; the dashboard's **Watching** tab lists them all.
 - 🛡️ **DRM-free banner** — a solid banner with a shield icon and a gradient "GOG+" pill.
 - 🎨 **Card visual upgrade** — card-aware: "Good Old Game" gets a subtle CRT effect + gold halo; Cyberpunk/Witcher titles get a cyan/magenta neon underglow.
 - 🪟 **Styled tooltips** — replaces the browser's default tooltip, with headings, rich content, automatic positioning.
@@ -66,7 +68,7 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 - 🌍 **Automatic on-page currency detection** — if GOG already shows EUR (EU users), the extension doesn't convert again.
 - 🎯 **Proper RTL** — using `inline-start`/`end` instead of `left`/`right`, and `unicode-bidi: isolate` for prices.
 - ⌨️ **Keyboard shortcuts** — `Alt+G` opens the popup, `Alt+Shift+G` toggles on/off, `Alt+Shift+H` toggles Hebrew; `Ctrl/Cmd+K` opens a command palette for everything else.
-- 🧙 **Onboarding wizard** — 4 steps (currency, region, features, theme), opens automatically on first install.
+- 🧙 **Onboarding wizard** — 2 short steps (currency, notifications), opens automatically on first install.
 - ☁️ **Sync across devices through a folder you choose** (Dropbox, OneDrive, Google Drive, Syncthing…) — merges tags, notes, status, purchases, alerts and price history per record, optionally encrypted. Nothing of ours is in the middle. Chrome / Edge / Brave.
 - 🔎 **Address-bar library search** — type `gog` + Tab, then a game name, `tag:rpg` or `status:backlog`.
 - 🎨 **Native theme** — samples gog.com's own colors and font so injected UI blends in with whatever the site looks like.
@@ -98,8 +100,16 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 - 🔔 **Quiet hours and quiet weekdays**, a **one-summary-a-day** mode, thresholds, **alerts by tag**, an optional **season radar**, a richer weekly digest you can save as a web page, a wishlist card you can save as a PNG — and an optional **webhook to an address you own** (see the permissions table).
 - 🎨 **Fold / dock / reorder** the game panel, **calm mode**, a one-click **plain look**, colour-vision palettes, text-size scaling, settings profiles, and a short **tour** after the update.
 
+#### Watchtower (v5)
+- ⚖️ **"Buy now or wait?"** — one answer per game, with its reasons, how sure it is and the prices it rests on. The deal check below it says the same thing.
+- 👀 **A popup about your games** and a **Watching** tab in the dashboard: what they cost now and at the lowest prices you saw, ordered by best deal, one target for many games (a price, or a percentage under each game's own price), and the watch list as a file to export and import, or as CSV.
+- 📈 **Sale periods on the price chart**, with the usual sale price of the sales you saw. Opening your wishlist records its prices too.
+- 🖥️ **At a glance**: every language the game supports, the systems it runs on and whether yours is one of them, its features, its goodies, what other editions cost and add, and a DRM-free note (or a pointer to the page's own notes when part of the game needs a connection).
+- 🗞️ **What's new after every update**: a page with the new version's changes, a short summary in the popup, and links to the Solvaris site and the donation pages.
+- ⌨️ **Dashboard keys**: `/` search, `1` / `2` switch views, `c` density, `?` the list of keys.
+
 ### Visual upgrade module
-Enabled via the "Design injection" toggle in the popup. When on:
+Enabled via the "Design injection" toggle in Advanced Options. When on:
 - Prices everywhere use a mono font (`ui-monospace` / Cascadia / JetBrains) with tabular numerals.
 - Era-aware cards: scan-lines for classics, neon glow for cyberpunk-era titles.
 - Subtle depth/shadows, an ambient gradient background, micro-interactions on hover.
@@ -112,7 +122,7 @@ Enabled via the "Design injection" toggle in the popup. When on:
 - **Only five domains** (plus the one webhook address you may type yourself, only if you turn that on) ever receive network requests — and every request is listed in Advanced Options (Privacy & transparency):
   1. `www.gog.com` — to read page content and inject UI, and the public mods list once a day.
   2. `api.frankfurter.dev` — for currency rates (no API key, no tracking).
-  3. `www.cheapshark.com` — the optional price-comparison table on game pages (free, keyless; turn it off in the popup).
+  3. `www.cheapshark.com` — the optional price-comparison table on game pages (free, keyless; turn it off in Advanced Options).
   4. `api.gog.com` — GOG's own product API, asked once per game page which games a pack contains (only its numeric id is sent; on by default, switch it off under *Catalog, wishlist & library*).
   5. `catalog.gog.com` — GOG's own catalog API, used only if you turn on endless scrolling (off by default).
 
@@ -126,6 +136,8 @@ Enabled via the "Design injection" toggle in the popup. When on:
 ---
 
 ## 🚀 Installation
+
+The easy way: install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm). To run a release by hand instead:
 
 1. Download `gog-enhancer-webstore.zip` from the [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) page and extract it anywhere (or, if you cloned the repo, use the `extension/` folder directly).
 2. Open Chrome and go to `chrome://extensions/`.
@@ -157,6 +169,7 @@ Enabled via the "Design injection" toggle in the popup. When on:
 | `J` / `K` / `T` (on game grids, opt-in) | Previous/next game, tag the focused game |
 | `W` / `N` / `A` (on a game page, opt-in) | `W` presses the site's wishlist button (it toggles), `N` jumps to the note box, `A` to the price-alert box; `?` lists the keys |
 | `gog` + `Tab` (address bar) | Search your own library |
+| `/` `1` `2` `c` `?` (dashboard) | Search, the library, the watched games, density, the list of keys |
 
 Shortcuts can be changed at `chrome://extensions/shortcuts`.
 
@@ -191,7 +204,7 @@ No permission is needed for folder sync (you grant one folder at a time, from a 
 - **Refund timer relies on a manually entered date** — GOG doesn't expose a purchase date through any public DOM, so the 30-day countdown depends on a date you type into the panel. No date typed, no countdown.
 - **Genre detection is partially automatic (since v2.6.0)** — Horror/Role-playing/Strategy are read from the real "Genre:" field on a game's own page and cached by slug (`gameGenres`) on first visit. Sci-fi and Indie still rely on matching known game titles by regex — on GOG these appear to sit under the broader "Tags" cloud rather than "Genre:", and that structure hasn't been fully verified. Until a specific game has been visited, all five genre buckets fall back to the regex.
 - **Cross-currency conversion always pivots through USD** — if either pair's rate is missing from `rates`, the conversion won't happen. All rates are fetched automatically every 12 hours from frankfurter.dev.
-- **Wishlist-wide price alerts, Wishlist deals, and Wishlist value only cover games you've visited** — all three rely on `priceHistory`, which is only built by visiting a game's own page. A wishlisted game you've never visited has no data to compare against, so it won't show up in alerts, in the popup's "Wishlist deals," or in the "Wishlist value" stat, even if its price has dropped.
+- **Wishlist-wide price alerts, Wishlist deals, and Wishlist value only cover prices you've seen** — all three rely on `priceHistory`, which is built when you open a game's page or your wishlist page. A wishlisted game whose price was never on your screen has no data to compare against, so it won't show up in alerts, in the popup's lists, or in the "Wishlist value" stat, even if its price has dropped.
 
 ---
 

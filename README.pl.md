@@ -18,6 +18,8 @@
 Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, historia cen, porównywanie cen w innych sklepach, własne tagi, pełne odświeżenie wyglądu, hebrajski i RTL — bez Google Fonts i bez analityki.
 
 > **Zastrzeżenie:** to nieoficjalne rozszerzenie. Nie jest powiązane z GOG sp. z o.o. ani CD Projekt S.A., ani przez nie wspierane czy sponsorowane. Nazwa „GOG” służy wyłącznie do opisania sklepu, z którym współpracuje rozszerzenie.
+>
+> **Informacja o AI:** To rozszerzenie powstało z pomocą AI i zostało przejrzane przez autora.
 
 ---
 
@@ -55,10 +57,10 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 
 ### Funkcje
 - 💱 **Bieżące kursy dla 24 walut** — szekel, euro, funt, złoty, rubel, real, jen, juan i inne, pobierane automatycznie z `api.frankfurter.dev` co 12 godzin. Można je edytować ręcznie.
-- 📈 **Śledzenie cen** — każda wizyta na stronie gry zapisuje próbkę. Panel statystyk na stronie gry pokazuje cenę aktualną, historyczne minimum i średnią oraz werdykt „Warto poczekać?”.
+- 📈 **Śledzenie cen** — każda wizyta na stronie gry zapisuje próbkę. Panel statystyk na stronie gry pokazuje cenę aktualną, najniższą, jaką widziałeś, i średnią oraz odpowiedź na „Kupić teraz czy poczekać?” z uzasadnieniem — albo „Za mało historii”.
 - 🔍 **Porównanie w IsThereAnyDeal** — przycisk na stronie gry szuka tego samego tytułu w Steam / Epic / Humble / Fanatical.
 - 🏷️ **Pełny panel tagów** — osobna strona z wyszukiwaniem, filtrowaniem, licznikiem przy każdym tagu i eksportem do CSV. Podpowiedzi istniejących tagów.
-- 🔔 **Alerty o promocjach z listy życzeń** — znaczek na ikonie paska liczy przecenione pozycje listy życzeń; okno pokazuje trzy największe obniżki śledzonych cen.
+- 🔔 **Alerty o promocjach z listy życzeń** — znaczek na ikonie paska liczy przecenione pozycje listy życzeń; okno pokazuje, które obserwowane gry mają teraz dobrą cenę, co wkrótce się kończy i które alerty zadziałały; pełna lista jest na karcie panelu **Obserwowane**.
 - 🛡️ **Baner DRM-free** — pełny baner z ikoną tarczy i gradientową plakietką „GOG+”.
 - 🎨 **Odświeżone karty** — z uwzględnieniem gry: „Good Old Game” dostaje subtelny efekt CRT i złotą poświatę; tytuły Cyberpunk/Witcher — turkusowo-magentowy neonowy blask.
 - 🪟 **Stylizowane podpowiedzi** — zastępują domyślne podpowiedzi przeglądarki: z nagłówkami, bogatą treścią i automatycznym pozycjonowaniem.
@@ -66,7 +68,7 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 - 🌍 **Automatyczne rozpoznawanie waluty na stronie** — jeśli GOG już pokazuje EUR (użytkownicy z UE), rozszerzenie nie przelicza ponownie.
 - 🎯 **Poprawny RTL** — `inline-start`/`end` zamiast `left`/`right` oraz `unicode-bidi: isolate` dla cen.
 - ⌨️ **Skróty klawiszowe** — `Alt+G` otwiera okno, `Alt+Shift+G` włącza i wyłącza rozszerzenie, `Alt+Shift+H` przełącza hebrajski; `Ctrl/Cmd+K` otwiera paletę poleceń do całej reszty.
-- 🧙 **Kreator pierwszego uruchomienia** — 4 kroki (waluta, region, funkcje, motyw), otwiera się automatycznie po pierwszej instalacji.
+- 🧙 **Kreator pierwszego uruchomienia** — 2 krótkie kroki (waluta, powiadomienia), otwiera się automatycznie po pierwszej instalacji.
 - ☁️ **Synchronizacja między urządzeniami przez wybrany folder** (Dropbox, OneDrive, Google Drive, Syncthing…) — scala tagi, notatki, statusy, zakupy, alerty i historię cen rekord po rekordzie, opcjonalnie szyfrowane. Żaden nasz pośrednik nie bierze w tym udziału. Chrome / Edge / Brave.
 - 🔎 **Wyszukiwanie biblioteki z paska adresu** — wpisz `gog` + Tab, a potem nazwę gry, `tag:rpg` lub `status:backlog`.
 - 🎨 **Motyw „Native”** — pobiera kolory i czcionkę samego gog.com, więc dodane elementy zlewają się ze stroną, jakkolwiek będzie wyglądać.
@@ -98,8 +100,16 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 - 🔔 **Godziny ciszy i cichy dni tygodnia**, tryb **„jedno podsumowanie dziennie”**, progi, **alerty według tagów**, opcjonalny **radar sezonów**, bogatszy cotygodniowy przegląd do zapisania jako strona WWW, karta listy życzeń do zapisania jako PNG oraz opcjonalny **webhook na adres, którym dysponujesz** (zob. tabelę uprawnień).
 - 🎨 **Zwijanie / dokowanie / zmiana kolejności** panelu gry, **tryb spokojny**, **prosty wygląd** jednym kliknięciem, palety dla osób z zaburzeniami widzenia barw, skalowanie tekstu, profile ustawień i krótka **wycieczka** po aktualizacji.
 
+#### Watchtower (v5)
+- ⚖️ **„Kupić teraz czy poczekać?”** — jedna odpowiedź dla każdej gry, z powodami, poziomem pewności i cenami, na których się opiera. Sprawdzenie promocji pod nią mówi to samo.
+- 👀 **Okno o Twoich grach** i karta **Obserwowane** w panelu: ile kosztują teraz i po najniższych widzianych cenach, kolejność według najlepszej okazji, jeden cel dla wielu gier (cena albo procent poniżej ceny każdej gry) oraz lista obserwowanych jako plik do eksportu i importu albo jako CSV.
+- 📈 **Okresy promocji na wykresie cen** z typową ceną promocyjną z promocji, które widziałeś(-aś). Otwarcie listy życzeń też zapisuje jej ceny.
+- 🖥️ **W skrócie**: wszystkie języki gry, systemy, na których działa, i czy jest wśród nich Twój, jej funkcje, dodatki, ile kosztują i co dodają inne edycje oraz informacja, że jest bez DRM (albo odesłanie do uwag na stronie, gdy część gry wymaga połączenia).
+- 🗞️ **Co nowego po każdej aktualizacji**: strona ze zmianami nowej wersji, krótkie podsumowanie w okienku oraz linki do strony Solvaris i stron wsparcia.
+- ⌨️ **Klawisze w panelu**: `/` wyszukiwanie, `1` / `2` przełączanie widoków, `c` gęstość, `?` lista klawiszy.
+
 ### Moduł odświeżenia wyglądu
-Włączany przełącznikiem „Design injection” w oknie. Gdy jest włączony:
+Włączany przełącznikiem „Design injection” w opcjach zaawansowanych. Gdy jest włączony:
 - Ceny wszędzie używają czcionki o stałej szerokości (`ui-monospace` / Cascadia / JetBrains) z cyframi tabelarycznymi.
 - Karty zależne od epoki: linie skanowania dla klasyków, neonowy blask dla tytułów z epoki cyberpunku.
 - Subtelna głębia i cienie, gradientowe tło, mikrointerakcje po najechaniu.
@@ -112,7 +122,7 @@ Włączany przełącznikiem „Design injection” w oknie. Gdy jest włączony:
 - **Tylko pięć domen** (oraz jeden adres webhooka, który możesz wpisać sam, tylko jeśli włączysz tę funkcję) otrzymuje zapytania sieciowe — a każde zapytanie jest widoczne w ustawieniach zaawansowanych (Prywatność i przejrzystość):
   1. `www.gog.com` — odczyt zawartości stron i wstawianie interfejsu oraz publiczna lista modów raz dziennie.
   2. `api.frankfurter.dev` — kursy walut (bez klucza API, bez śledzenia).
-  3. `www.cheapshark.com` — opcjonalna tabela porównania cen na stronach gier (bezpłatna, bez klucza; wyłączana w oknie).
+  3. `www.cheapshark.com` — opcjonalna tabela porównania cen na stronach gier (bezpłatna, bez klucza; wyłączana w opcjach zaawansowanych).
   4. `api.gog.com` — własne API produktów GOG: raz na stronę gry pyta, jakie gry zawiera pakiet (wysyłany jest tylko numeryczny identyfikator; domyślnie włączone, wyłączane w sekcji *Katalog, lista życzeń i biblioteka*).
   5. `catalog.gog.com` — własne API katalogu GOG, używane tylko po włączeniu nieskończonego przewijania (domyślnie wyłączone).
 
@@ -126,6 +136,8 @@ Włączany przełącznikiem „Design injection” w oknie. Gdy jest włączony:
 ---
 
 ## 🚀 Instalacja
+
+Najprościej: zainstaluj z [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm). Aby załadować wydanie ręcznie:
 
 1. Pobierz `gog-enhancer-webstore.zip` ze strony [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) i rozpakuj gdziekolwiek (albo, jeśli sklonowałeś repozytorium, użyj bezpośrednio folderu `extension/`).
 2. Otwórz Chrome i przejdź do `chrome://extensions/`.
@@ -157,6 +169,7 @@ Włączany przełącznikiem „Design injection” w oknie. Gdy jest włączony:
 | `J` / `K` / `T` (na listach gier, opcjonalnie) | Poprzednia/następna gra, tagowanie wybranej |
 | `W` / `N` / `A` (na stronie gry, opcjonalnie) | `W` naciska przycisk listy życzeń na stronie (przełącza), `N` przechodzi do pola notatki, `A` do pola alertu cenowego; `?` pokazuje listę klawiszy |
 | `gog` + `Tab` (pasek adresu) | Wyszukiwanie w Twojej bibliotece |
+| `/` `1` `2` `c` `?` (panel) | Wyszukiwanie, biblioteka, obserwowane gry, gęstość, lista klawiszy |
 
 Skróty można zmienić pod adresem `chrome://extensions/shortcuts`.
 
@@ -191,7 +204,7 @@ Uprawnienia nie są potrzebne do synchronizacji folderu (dostęp do jednego fold
 - **Licznik zwrotu opiera się na ręcznie wpisanej dacie** — GOG nie udostępnia daty zakupu w żadnym publicznym DOM, więc 30-dniowe odliczanie zależy od daty wpisanej w panelu. Brak daty — brak odliczania.
 - **Wykrywanie gatunków jest częściowo automatyczne (od v2.6.0)** — Horror/Role-playing/Strategy są odczytywane z prawdziwego pola „Genre:” na stronie gry i zapisywane w pamięci według slugu (`gameGenres`) przy pierwszej wizycie. Sci-fi i Indie nadal opierają się na dopasowaniu znanych tytułów wyrażeniami regularnymi — na GOG wydają się leżeć w szerszej chmurze „Tags”, a nie w „Genre:”, i ta struktura nie została w pełni zweryfikowana. Dopóki dana gra nie zostanie odwiedzona, wszystkie pięć grup gatunków korzysta z wyrażeń regularnych.
 - **Przeliczanie między walutami zawsze idzie przez USD** — jeśli brakuje w `rates` kursu którejś z pary, przeliczenie nie nastąpi. Wszystkie kursy są pobierane automatycznie co 12 godzin z frankfurter.dev.
-- **Alerty cenowe całej listy życzeń, promocje z listy i wartość listy obejmują tylko gry, które odwiedziłeś** — wszystkie opierają się na `priceHistory`, budowanej tylko przez odwiedzenie strony samej gry. Dla gry z listy, której nigdy nie otworzyłeś, nie ma z czym porównywać, więc nie pojawi się w alertach, w „Promocjach z listy życzeń” w oknie ani w statystyce „Wartość listy życzeń”, nawet jeśli jej cena spadła.
+- **Alerty cenowe całej listy życzeń, promocje z listy i wartość listy obejmują tylko ceny, które widziałeś** — wszystkie opierają się na `priceHistory`, budowanej, gdy otwierasz stronę gry lub swoją listę życzeń. Dla gry z listy, której ceny nigdy nie było na twoim ekranie, nie ma z czym porównywać, więc nie pojawi się w alertach, na listach w oknie ani w statystyce „Wartość listy życzeń”, nawet jeśli jej cena spadła.
 
 ---
 

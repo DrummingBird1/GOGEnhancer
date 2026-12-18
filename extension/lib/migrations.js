@@ -20,6 +20,9 @@
 (() => {
   "use strict";
 
+  /** What versions up to 4.5 assumed when a key was not stored: a region, and the louder look. */
+  const V3_DEFAULTS = { theme: "neon", drmFreeBanner: true, designInjection: true, targetCurrency: "ILS", taxEstimator: true, vatPercent: 18, vatLabel: "כולל מע״מ", regionPreset: "il" };
+
   /** @returns {Promise<void>} */
   async function run() {
     const CURRENT_SETTINGS_VERSION = globalThis.GOG_PLUS_SETTINGS_VERSION;
@@ -70,7 +73,9 @@
       }
     }
 
-    if (settingsVersion < 3) {
+    // Runs whatever the stored version says: that number syncs between devices,
+    // while this data does not, so another device may have raised it already.
+    {
       // purchaseLog values widen from a bare "YYYY-MM-DD" string to
       // { date, price?, currency? }, adding the optional price paid for the
       // spending-tracker stat. Wrap every existing string entry;
@@ -103,6 +108,36 @@
           console.error("[GOG+] migration v2→v3 purchaseLog upgrade failed, aborting:", err);
           return;
         }
+      }
+    }
+
+    if (settingsVersion < 4) {
+      // The built-in defaults stopped assuming Israel (ILS, 18% VAT) and became quieter. A profile
+      // that already exists keeps what it had: any of these keys it never stored
+      // was being filled in from the old defaults, so write those values down
+      // before the new ones take over. A fresh install has no stored version.
+      const stored = await new Promise((r) => chrome.storage.sync.get(null, r));
+      if (stored.settingsVersion !== undefined) {
+        const missing = Object.fromEntries(Object.entries(V3_DEFAULTS).filter(([k]) => stored[k] === undefined));
+        if (Object.keys(missing).length) await Storage.set(missing);
+      }
+    }
+
+    // Until 5.0 only the first language of a game page was read, so a record with one
+    // language says nothing about the others. Forget it once: the next visit reads them all.
+    // gameFacts is local, so the "done" mark is local too. The synced settingsVersion
+    // can be raised by another device, or lowered again by one still on 4.5.x.
+    {
+      const { gameFacts = {}, langsRereadV5 = false } = await new Promise((r) =>
+        chrome.storage.local.get({ gameFacts: {}, langsRereadV5: false }, r)
+      );
+      if (!langsRereadV5) {
+        const partial = Object.values(gameFacts).filter((f) => f?.langs && Object.keys(f.langs).length === 1);
+        for (const f of partial) delete f.langs;
+        /** @type {Record<string, any>} */
+        const done = { langsRereadV5: true };
+        if (partial.length) done.gameFacts = gameFacts;
+        await new Promise((r) => chrome.storage.local.set(done, () => r(undefined)));
       }
     }
 

@@ -18,6 +18,8 @@
 Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu aktuellen Kursen, Preisverlauf, Preisvergleich mit anderen Shops, eigene Tags, eine umfassende optische Aufwertung, Hebräisch + RTL — ganz ohne Google Fonts und ohne Analytics.
 
 > **Haftungsausschluss:** Dies ist eine inoffizielle Erweiterung von Dritten. Sie steht in keiner Verbindung zu GOG sp. z o.o. oder CD Projekt S.A. und wird von diesen weder unterstützt noch gesponsert. Der Name „GOG“ wird nur verwendet, um den Shop zu bezeichnen, mit dem die Erweiterung arbeitet.
+>
+> **Hinweis zu KI:** Diese Erweiterung wurde mit Unterstützung von KI entwickelt und vom Entwickler durchgesehen.
 
 ---
 
@@ -55,10 +57,10 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 
 ### Funktionen
 - 💱 **Aktuelle Wechselkurse für 24 Währungen** — Schekel, Euro, Pfund, Złoty, Rubel, Real, Yen, Yuan und mehr, automatisch alle 12 Stunden von `api.frankfurter.dev` abgerufen. Manuell bearbeitbar.
-- 📈 **Preisverfolgung** — jeder Besuch einer Spieleseite speichert einen Messpunkt. Ein Statistikpanel auf der Spieleseite zeigt aktuellen Preis, historischen Tiefstpreis und Durchschnitt sowie ein „Lohnt sich das Warten?“-Urteil.
+- 📈 **Preisverfolgung** — jeder Besuch einer Spieleseite speichert einen Messpunkt. Ein Statistikpanel auf der Spieleseite zeigt aktuellen Preis, niedrigsten von dir gesehenen Preis und Durchschnitt sowie eine Antwort auf „Jetzt kaufen oder warten?“ mit Begründung — oder „Noch nicht genug Verlauf“.
 - 🔍 **Vergleich bei IsThereAnyDeal** — ein Button auf der Spieleseite sucht denselben Titel bei Steam / Epic / Humble / Fanatical.
 - 🏷️ **Vollständiges Tag-Dashboard** — eine eigene Seite mit Suche, Filtern, Zähler je Tag und CSV-Export. Autovervollständigung für vorhandene Tags.
-- 🔔 **Wunschlisten-Angebote und -Alarme** — ein Badge auf dem Symbol der Symbolleiste zählt reduzierte Wunschlisten-Titel; das Popup zeigt deine drei größten Preissenkungen unter den verfolgten Spielen.
+- 🔔 **Wunschlisten-Angebote und -Alarme** — ein Badge auf dem Symbol der Symbolleiste zählt reduzierte Wunschlisten-Titel; das Popup zeigt, welche beobachteten Spiele gerade günstig sind, was bald endet und welche Alarme erreicht wurden; alle stehen im Dashboard-Tab **Beobachtet**.
 - 🛡️ **DRM-free-Banner** — ein durchgehendes Banner mit Schildsymbol und einer „GOG+“-Pille mit Farbverlauf.
 - 🎨 **Optische Aufwertung der Karten** — spielabhängig: „Good Old Game“ bekommt einen dezenten CRT-Effekt und einen goldenen Schein; Cyberpunk-/Witcher-Titel ein Cyan/Magenta-Neonleuchten.
 - 🪟 **Gestaltete Tooltips** — ersetzen die Standard-Tooltips des Browsers, mit Überschriften, reichem Inhalt und automatischer Positionierung.
@@ -66,7 +68,7 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 - 🌍 **Automatische Währungserkennung auf der Seite** — zeigt GOG bereits EUR an (Nutzer in der EU), rechnet die Erweiterung nicht noch einmal um.
 - 🎯 **Echtes RTL** — `inline-start`/`end` statt `left`/`right` und `unicode-bidi: isolate` für Preise.
 - ⌨️ **Tastenkürzel** — `Alt+G` öffnet das Popup, `Alt+Shift+G` schaltet die Erweiterung ein/aus, `Alt+Shift+H` schaltet Hebräisch um; `Strg/Cmd+K` öffnet eine Befehlspalette für alles andere.
-- 🧙 **Einrichtungsassistent** — 4 Schritte (Währung, Region, Funktionen, Design), öffnet sich bei der Erstinstallation automatisch.
+- 🧙 **Einrichtungsassistent** — 2 kurze Schritte (Währung, Benachrichtigungen), öffnet sich bei der Erstinstallation automatisch.
 - ☁️ **Sync zwischen Geräten über einen Ordner deiner Wahl** (Dropbox, OneDrive, Google Drive, Syncthing …) — führt Tags, Notizen, Status, Käufe, Alarme und Preisverlauf Datensatz für Datensatz zusammen, auf Wunsch verschlüsselt. Es steht nichts von uns dazwischen. Chrome / Edge / Brave.
 - 🔎 **Bibliothekssuche in der Adressleiste** — `gog` + Tab eingeben, dann einen Spielnamen, `tag:rpg` oder `status:backlog`.
 - 🎨 **Native-Design** — übernimmt die Farben und die Schrift von gog.com selbst, sodass sich die eingefügten Elemente in jedes künftige Aussehen der Seite einfügen.
@@ -98,8 +100,16 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 - 🔔 **Ruhezeiten und ruhige Wochentage**, ein **Eine-Zusammenfassung-pro-Tag**-Modus, Schwellenwerte, **Alarme nach Tag**, ein optionales **Saison-Radar**, ein reicherer wöchentlicher Digest, den du als Webseite speichern kannst, eine Wunschlistenkarte als PNG — und ein optionaler **Webhook an eine Adresse, die dir gehört** (siehe Berechtigungstabelle).
 - 🎨 **Falten / Andocken / Umsortieren** des Spielepanels, **ruhiger Modus**, ein **schlichtes Aussehen** mit einem Klick, Farbpaletten für Farbsehschwäche, Textgrößenanpassung, Einstellungsprofile und eine kurze **Tour** nach dem Update.
 
+#### Watchtower (v5)
+- ⚖️ **„Jetzt kaufen oder warten?“** — eine Antwort pro Spiel, mit Gründen, wie sicher sie ist und den Preisen, auf denen sie beruht. Der Angebotscheck darunter sagt dasselbe.
+- 👀 **Ein Popup über deine Spiele** und ein Tab **Beobachtet** im Dashboard: was sie jetzt und zu den niedrigsten gesehenen Preisen kosten, sortiert nach bestem Angebot, ein Ziel für viele Spiele (ein Preis oder ein Prozentsatz unter dem Preis jedes Spiels) und die Beobachtungsliste als Datei zum Exportieren und Importieren oder als CSV.
+- 📈 **Angebotszeiträume im Preisdiagramm**, mit dem üblichen Angebotspreis aus den Angeboten, die du gesehen hast. Auch das Öffnen der Wunschliste speichert ihre Preise.
+- 🖥️ **Auf einen Blick**: alle unterstützten Sprachen, die Systeme, auf denen das Spiel läuft, und ob deines dabei ist, seine Funktionen, seine Extras, was andere Editionen kosten und mitbringen, und ein Hinweis auf DRM-Freiheit (oder auf die Hinweise der Seite, wenn ein Teil des Spiels eine Verbindung braucht).
+- 🗞️ **Was ist neu nach jedem Update**: eine Seite mit den Änderungen der neuen Version, eine kurze Zusammenfassung im Popup und Links zur Solvaris-Website und zu den Spendenseiten.
+- ⌨️ **Tasten im Dashboard**: `/` Suche, `1` / `2` Ansicht wechseln, `c` Dichte, `?` die Liste der Tasten.
+
 ### Modul für die optische Aufwertung
-Wird über den Schalter „Design injection“ im Popup aktiviert. Wenn er an ist:
+Wird über den Schalter „Design injection“ in den erweiterten Optionen aktiviert. Wenn er an ist:
 - Preise verwenden überall eine Festbreitenschrift (`ui-monospace` / Cascadia / JetBrains) mit tabellarischen Ziffern.
 - Epochenabhängige Karten: Scanlines für Klassiker, Neonleuchten für Titel aus der Cyberpunk-Ära.
 - Dezente Tiefe und Schatten, ein Hintergrund-Farbverlauf, Mikrointeraktionen beim Darüberfahren.
@@ -112,7 +122,7 @@ Wird über den Schalter „Design injection“ im Popup aktiviert. Wenn er an is
 - **Nur fünf Domains** (plus die eine Webhook-Adresse, die du selbst eintragen kannst, nur wenn du das einschaltest) erhalten Netzwerkanfragen — und jede Anfrage ist in den erweiterten Einstellungen aufgelistet (Datenschutz & Transparenz):
   1. `www.gog.com` — zum Lesen der Seiteninhalte und Einfügen der Oberfläche sowie für die öffentliche Mod-Liste einmal am Tag.
   2. `api.frankfurter.dev` — für Wechselkurse (kein API-Schlüssel, kein Tracking).
-  3. `www.cheapshark.com` — die optionale Preisvergleichstabelle auf Spieleseiten (kostenlos, ohne Schlüssel; im Popup abschaltbar).
+  3. `www.cheapshark.com` — die optionale Preisvergleichstabelle auf Spieleseiten (kostenlos, ohne Schlüssel; in den erweiterten Optionen abschaltbar).
   4. `api.gog.com` — GOGs eigene Produkt-API, einmal pro Spieleseite gefragt, welche Spiele ein Paket enthält (gesendet wird nur die numerische ID; standardmäßig an, abschaltbar unter *Katalog, Wunschliste & Bibliothek*).
   5. `catalog.gog.com` — GOGs eigene Katalog-API, nur genutzt, wenn du endloses Scrollen einschaltest (standardmäßig aus).
 
@@ -126,6 +136,8 @@ Wird über den Schalter „Design injection“ im Popup aktiviert. Wenn er an is
 ---
 
 ## 🚀 Installation
+
+Der einfache Weg: aus dem [Chrome Web Store](https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm) installieren. Um eine Version von Hand zu laden:
 
 1. Lade `gog-enhancer-webstore.zip` von der Seite [Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) herunter und entpacke sie irgendwohin (oder nutze, wenn du das Repository geklont hast, direkt den Ordner `extension/`).
 2. Öffne Chrome und gehe zu `chrome://extensions/`.
@@ -157,6 +169,7 @@ Wird über den Schalter „Design injection“ im Popup aktiviert. Wenn er an is
 | `J` / `K` / `T` (in Spielelisten, optional) | Vorheriges/nächstes Spiel, fokussiertes Spiel taggen |
 | `W` / `N` / `A` (auf einer Spieleseite, optional) | `W` drückt den Wunschlisten-Button der Seite (schaltet um), `N` springt zum Notizfeld, `A` zum Preisalarm-Feld; `?` listet die Tasten auf |
 | `gog` + `Tab` (Adressleiste) | Eigene Bibliothek durchsuchen |
+| `/` `1` `2` `c` `?` (Dashboard) | Suche, Bibliothek, beobachtete Spiele, Dichte, Liste der Tasten |
 
 Die Kürzel lassen sich unter `chrome://extensions/shortcuts` ändern.
 
@@ -191,7 +204,7 @@ Für den Ordner-Sync (du gewährst jeweils einen Ordner, per Klick) und das Adre
 - **Der Rückgabe-Timer beruht auf einem von Hand eingegebenen Datum** — GOG stellt das Kaufdatum in keinem öffentlichen DOM bereit, daher hängt der 30-Tage-Countdown von einem Datum ab, das du im Panel eingibst. Kein Datum, kein Countdown.
 - **Die Genre-Erkennung ist teilweise automatisch (seit v2.6.0)** — Horror/Role-playing/Strategy werden aus dem echten Feld „Genre:“ auf der Spieleseite gelesen und beim ersten Besuch pro Slug zwischengespeichert (`gameGenres`). Sci-fi und Indie beruhen weiterhin auf dem Abgleich bekannter Spieltitel per Regex — bei GOG scheinen sie in der breiteren „Tags“-Wolke statt unter „Genre:“ zu liegen, und diese Struktur ist nicht vollständig geprüft. Solange ein bestimmtes Spiel nicht besucht wurde, greifen alle fünf Genre-Gruppen auf den Regex zurück.
 - **Die Umrechnung zwischen Währungen läuft immer über USD** — fehlt der Kurs eines der beiden Paare in `rates`, findet keine Umrechnung statt. Alle Kurse werden automatisch alle 12 Stunden von frankfurter.dev abgerufen.
-- **Wunschlistenweite Preisalarme, Wunschlisten-Angebote und der Wunschlistenwert erfassen nur Spiele, die du besucht hast** — alle drei stützen sich auf `priceHistory`, das nur durch den Besuch der Seite eines Spiels aufgebaut wird. Für ein Wunschlisten-Spiel, das du nie besucht hast, gibt es nichts zum Vergleichen, also taucht es weder in Alarmen, noch in den „Wunschlisten-Angeboten“ des Popups, noch in der Kennzahl „Wunschlistenwert“ auf, selbst wenn sein Preis gefallen ist.
+- **Wunschlistenweite Preisalarme, Wunschlisten-Angebote und der Wunschlistenwert erfassen nur Preise, die du gesehen hast** — alle drei stützen sich auf `priceHistory`, das entsteht, wenn du die Seite eines Spiels oder deine Wunschliste öffnest. Für ein Wunschlisten-Spiel, dessen Preis nie auf deinem Bildschirm war, gibt es nichts zum Vergleichen, also taucht es weder in Alarmen, noch in den Listen des Popups, noch in der Kennzahl „Wunschlistenwert“ auf, selbst wenn sein Preis gefallen ist.
 
 ---
 

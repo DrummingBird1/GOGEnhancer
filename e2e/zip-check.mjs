@@ -22,6 +22,17 @@ function check(name, ok, detail = "") {
 }
 const walk = (dir, base = dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name), base) : [relative(base, join(dir, e.name)).replace(/\\/g, "/")]));
 const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+/** The entry names exactly as stored, from the zip's central directory (unpacking repairs wrong ones). */
+const entryNames = (zip) => {
+  const b = readFileSync(zip);
+  const names = [];
+  for (let at = b.readUInt32LE(b.lastIndexOf(Buffer.from("PK\x05\x06", "latin1")) + 16); b.readUInt32LE(at) === 0x02014b50; ) {
+    const n = b.readUInt16LE(at + 28);
+    names.push(b.toString("utf8", at + 46, at + 46 + n));
+    at += 46 + n + b.readUInt16LE(at + 30) + b.readUInt16LE(at + 32);
+  }
+  return names;
+};
 const unzip = (zip, out) => execFileSync("powershell", ["-NoProfile", "-Command", `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${out}' -Force`]);
 
 const work = mkdtempSync(join(tmpdir(), "gog-enhancer-zip-"));
@@ -30,11 +41,14 @@ const ffDir = join(work, "ff");
 unzip(join(ROOT, "dist", "gog-enhancer-webstore.zip"), webDir);
 unzip(join(ROOT, "dist", "gog-enhancer-firefox.zip"), ffDir);
 
-for (const [label, dir, firefox] of [["Chrome zip", webDir, false], ["Firefox zip", ffDir, true]]) {
+for (const [label, dir, firefox, zip] of [["Chrome zip", webDir, false, "webstore"], ["Firefox zip", ffDir, true, "firefox"]]) {
   console.log(`\n${label}`);
+  const names = entryNames(join(ROOT, "dist", `gog-enhancer-${zip}.zip`)).filter((n) => !/[\\/]$/.test(n));
+  const onDisk = walk(dir).sort();
+  check(`the ${names.length} entry names use forward slashes and match the files`, names.length > 0 && JSON.stringify(names.sort()) === JSON.stringify(onDisk), names.filter((n) => !onDisk.includes(n)).slice(0, 3).join(", "));
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
   const files = new Set(walk(dir));
-  check("manifest.json is at the root and says 4.5.1", manifest.version === JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8")).version, manifest.version);
+  check("manifest.json is at the root and has the source version", manifest.version === JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8")).version, manifest.version);
 
   // Everything the manifest points at.
   const refs = new Set();

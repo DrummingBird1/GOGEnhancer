@@ -43,11 +43,13 @@ async function loadData() {
     ownedSlugs: {},
     statusDates: {},
     rates: {},
-    targetCurrency: "ILS",
+    targetCurrency: "none",
     monthlyGoal: 0,
     preferredLanguages: [],
     syncFolderName: "",
     priceAlerts: {},
+    tagAlerts: {},
+    watchMuted: {},
     streak: { last: "", current: 0, best: 0 },
     challengesDone: {},
     notInterested: {},
@@ -71,12 +73,14 @@ async function loadData() {
   state.allOwned = data.ownedSlugs || {};
   state.statusDates = data.statusDates || {};
   state.rates = data.rates || {};
-  state.targetCurrency = data.targetCurrency || "ILS";
+  state.targetCurrency = data.targetCurrency || "none";
   state.monthlyGoal = Number(data.monthlyGoal) || 0;
   state.preferredLanguages = Array.isArray(data.preferredLanguages) ? data.preferredLanguages : [];
   state.uiLanguage = data.uiLanguage || "en";
   state.syncFolderName = data.syncFolderName || "";
   state.alerts = data.priceAlerts || {};
+  state.tagAlerts = data.tagAlerts || {};
+  state.watchMuted = data.watchMuted || {};
   state.streak = data.streak || { last: "", current: 0, best: 0 };
   state.challengesDone = data.challengesDone || {};
   state.notInterested = data.notInterested || {};
@@ -103,6 +107,7 @@ async function renderAll() {
   await evaluateAndPersist();
   renderAchievements();
   window.GOGPlusTagsLibraryHub?.renderHub();
+  window.GOGPlusTagsWatching?.render();
 }
 
 /**
@@ -116,6 +121,7 @@ async function renderAll() {
 const WATCHED = {
   tags: "allTags", notes: "allNotes", gameStatus: "allStatus", purchaseLog: "allPurchases",
   tagColors: "tagColors", tagOrder: "tagOrder", priceAlerts: "alerts", priceHistory: "allHistory",
+  tagAlerts: "tagAlerts", watchMuted: "watchMuted", wishlistSlugs: "allWishlistSlugs",
   ownedSlugs: "allOwned", gameFacts: "allFacts", gameGenres: "allGenres", statusDates: "statusDates",
 };
 /** @type {ReturnType<typeof setTimeout> | null} */
@@ -159,6 +165,8 @@ async function init() {
   await loadData();
   await renderAll();
   bind();
+  window.GOGPlusTagsWatching?.bind();
+  window.GOGPlusTagsShortcuts?.bind();
   followStorage();
   // Syncs / backs up by itself when the browser allows it without asking
   // (see lib/folder-sync-core.js); redraws the hub with what happened.

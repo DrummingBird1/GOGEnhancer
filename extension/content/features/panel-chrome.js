@@ -147,6 +147,9 @@
     const sections = sectionsOf(body);
     const rank = (/** @type {HTMLElement} */ s, /** @type {number} */ i) => {
       const k = order.indexOf(/** @type {string} */ (s.dataset.sectionId));
+      // The verdict arrived after people had arranged their panel: it goes first
+      // until they move it, like in the default order.
+      if (k < 0 && s.dataset.sectionId === "verdict") return -1;
       return k >= 0 ? k : order.length + i;
     };
     sections

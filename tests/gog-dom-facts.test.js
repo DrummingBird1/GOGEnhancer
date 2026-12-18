@@ -17,6 +17,40 @@ describe("numbers and prices", () => {
     expect(G().numberFromText("")).toBeNull();
   });
 
+  it("reads a bare number in every grouping the site uses (edition prices carry no symbol)", () => {
+    const n = (s) => G().numberFromText(s);
+    expect(n("1 299,00")).toBe(1299);
+    expect(n("1 299,00")).toBe(1299);
+    expect(n("1.299,00")).toBe(1299);
+    expect(n("1,299.00")).toBe(1299);
+    expect(n("26 069")).toBe(26069);
+    expect(n("4 499")).toBe(4499);
+    expect(n("1.299")).toBe(1299);
+    expect(n("12.99")).toBe(12.99);
+    expect(n("129,9")).toBe(129.9);
+    expect(n("4'499.50")).toBe(4499.5);
+    expect(n("0")).toBe(0);
+    expect(n("Price: 24.99 USD")).toBe(24.99);
+  });
+
+  it("finds online, account and GOG GALAXY notes in every site language, but not a 'not required' note", () => {
+    const yes = G().notesSayOnline;
+    // Live wording, 2026-12-18.
+    expect(yes("Please note: GOG GALAXY is required to access online features for No Man's Sky.")).toBe(true);
+    expect(yes("Hinweis: Um die Onlinefunktionen von No Man's Sky zu nutzen, wird GOG GALAXY benötigt.")).toBe(true);
+    expect(yes("Information Multijoueur : Veuillez noter que GOG GALAXY est obligatoire pour jouer en multijoueur. Il n’est pas nécessaire d’utiliser GOG GALAXY pour accéder au mode Local Area Network (LAN).")).toBe(true);
+    expect(yes("Uwaga: W celu uzyskania dostępu do funkcji sieciowych gry Mount & Blade II: Bannerlord wymagany jest GOG GALAXY.")).toBe(true);
+    expect(yes("Пожалуйста, обратите внимание: GOG GALAXY необходим для доступа к онлайн-фичам No Man's Sky.")).toBe(true);
+    expect(yes("注意事项：需要GOG GALAXY 客户端才能接入 Grim Dawn 的在线模式。 局域网(LAN)无需通过GOG GALAXY 客户端接入。")).toBe(true);
+    expect(yes("This game requires a Ubisoft account.")).toBe(true);
+    // Not caveats.
+    expect(yes("Local Area Network (LAN) does not require GOG GALAXY.")).toBe(false);
+    expect(yes("局域网(LAN)无需通过GOG GALAXY 客户端接入。")).toBe(false);
+    expect(yes("WARNING: RISK OF SEIZURE In this game you will encounter a variety of visual effects.")).toBe(false);
+    expect(yes("NOTE Cross-platform multiplayer with Steam is supported. If you've played the Early Access version of the game before the release, please check out our article on potential launch issues here.")).toBe(false);
+    expect(yes("")).toBe(false);
+  });
+
   it("reads a price element as displayed, taking the currency from its symbol", () => {
     document.body.innerHTML = '<span id="p">€4.99</span><span id="q">2.99</span><span id="r">R$ 20,00</span>';
     expect(G().priceOf(document.getElementById("p"), "USD")).toEqual({ value: 4.99, currency: "EUR" });

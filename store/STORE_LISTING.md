@@ -24,229 +24,24 @@ updating this statement first.)
 
 ## Short description (under 132 chars)
 
-The manifest's `description` field comes from `extension/_locales/<lang>/messages.json` (`extDescription`). The English text is the dashboard default:
-
-> Unofficial GOG.com helper: live currency conversion, price-history tracking, personal tags, Hebrew + RTL.
-
-The short descriptions in other languages are in [`listings/`](./listings/).
+The short description is the manifest's `description`, which comes from `extension/_locales/<lang>/messages.json` (`extDescription`), so each store language gets its own automatically. `tests/store-listings.test.js` keeps every one within 132 characters.
 
 ---
 
-## Detailed description (English)
+## Detailed description
 
-```
-GOG Enhancer is an unofficial third-party browser extension that adds the
-features GOG.com does not ship with — without any analytics, ads, or remote
-code.
+Every store language has one plain-text file in [`listings/`](./listings/), named by its `_locales` code: `en.txt`, `he.txt`, `de.txt`, `es.txt`, `fr.txt`, `pl.txt`, `pt_BR.txt`, `ru.txt`, `zh_CN.txt`. Paste a file as it is: it has no Markdown, so the Chrome Web Store, Edge Add-ons and addons.mozilla.org all show it the same way. The English text is the dashboard default ("all languages"); each other file goes under its own language. `tests/store-listings.test.js` fails when a language has no file, a link is missing, Markdown appears, or a text is over Edge's 10,000-character limit.
 
-▸ Live currency conversion
-  Converts prices to 24 currencies (ILS, EUR, GBP, PLN, USD, RUB, BRL, AUD, CAD, CHF, SEK, NOK, DKK, CZK, HUF, RON, TRY, CNY, JPY, MXN, ZAR, NZD, SGD, THB, IDR) using exchange rates
-  fetched from frankfurter.dev (a free, public, ECB-backed rate service).
-  Works whether GOG shows you USD, EUR, or any other locale — full
-  cross-currency conversion via the rate matrix.
+Each description ends with the same links: the extension's page on the Solvaris site, the Solvaris site, the privacy policy, support (GitHub issues), the source code, and Ko-fi, Buy Me a Coffee and Patreon.
 
-▸ Price-history tracking + sale-event markers
-  Records a price snapshot every time you visit a game page. The game
-  panel shows current vs. all-time-low vs. average on a sparkline with
-  hover tooltips for each data point and dashed markers at every 30%+
-  price drop. A celebratory banner highlights when the current price
-  matches the all-time low. Fully local — no server.
+### Store form fields
 
-▸ Refund window timer
-  Mark when you bought a game and the panel counts down GOG's 30-day
-  money-back window for you. Optional desktop notification when 1–2 days
-  remain (opt-in).
-
-▸ IsThereAnyDeal compare button
-  One click on a game page opens an IsThereAnyDeal search for the same
-  title across Steam, Epic, Humble, and other stores.
-
-▸ Cross-store price comparison table
-  A small table right on the game page shows what Steam, Epic, Humble
-  Store, Fanatical, and GreenManGaming currently charge for the same
-  title, via the free CheapShark API — no need to open a new tab.
-  Also adds a 0-100 "deal score" next to the existing worth-waiting
-  verdict, and a sale-calendar prediction for GOG's next likely
-  discount window in the tag dashboard.
-
-▸ Personal tags & notes (with rename, merge, colors, drag-to-reorder)
-  Add private tags and notes to any game. The dashboard lets you search,
-  filter, assign per-tag colors, rename or merge tags, drag pills to
-  reorder, and export or import via CSV. Notes support inline markdown
-  (bold, italic, links, lists, code).
-
-▸ Library year-in-review
-  Annual stats: games tracked, biggest price drop, most-watched title,
-  watch advantage (current vs. peak across the library), refund windows
-  logged. All computed from your local data.
-
-▸ "What to play tonight" + genre recommendations
-  A one-click random pick from your Backlog, optionally narrowed to a
-  genre. The dashboard also surfaces backlog games sharing a genre with
-  titles you've already tagged or marked Finished/Playing — no ML, no
-  network call, just your own local data.
-
-▸ Encrypted backup, CSV round-trips, and a shareable read-only export
-  "Export everything" in Advanced Options now offers a password-protected
-  (AES-256-GCM, on-device only) backup alongside the plain JSON one. The
-  Tags CSV export/import now round-trips play status too, not just tags
-  and notes. The dashboard can also export the currently-filtered games
-  as a single self-contained, script-free HTML page for sharing outside
-  the extension.
-
-▸ Real charts, genre distribution, and a spending tracker
-  Expand any tracked game's card in the dashboard to see its full price
-  chart. A genre-distribution chart shows which genres your library
-  actually leans toward. Log a price alongside a purchase date on the
-  game page's Refund window section and the dashboard totals your
-  spending, with an optional monthly budget comparison. Year-in-review
-  now also surfaces your "most patient purchase" and a multi-year trend.
-
-▸ Weekly digest + auto-tag suggestions
-  A new "This week" panel in the popup summarizes refund windows closing
-  soon, price-alert hits, and wishlist drops — computed regardless of the
-  desktop-notifications toggle, so it's useful even with notifications
-  off. Untagged games in the tag dashboard also show a one-click suggested
-  tag based on GOG's own genre metadata, never applied without a click.
-
-▸ Accessibility, custom themes, and smarter filtering
-  A high-contrast theme and an optional dyslexia-friendly font stack (no
-  remote font downloads — just reordering locally-installed fonts).
-  Pick your own accent colors with the new custom theme editor. Tag a game
-  straight from its card on a listing page via a hover "+" button — no need
-  to open it. The tag dashboard's search box gained a discoverable filter
-  picker plus a genre: operator, and games can now carry an attached photo
-  alongside their note.
-
-▸ Built to keep working when the site changes
-  Every lookup of GOG's page markup goes through one adapter that tries
-  several strategies, so a redesign degrades gracefully instead of
-  silently switching features off. A "Native" theme reads GOG's own colors
-  and font so the extension's panels blend in, and "Check this page" in
-  Advanced Options reports which lookups still work on the page you have
-  open.
-
-▸ Sync across devices — through a folder you choose
-  Point the extension at a folder your own Dropbox / OneDrive / Google
-  Drive / Syncthing already syncs. It reads and writes one file there and
-  merges tags, notes, play status, purchases, alerts and price history from
-  every browser, optionally encrypted with a passphrase. It can run by
-  itself (when you open the dashboard and every 30 minutes, while the
-  browser still remembers the folder permission) and keep dated backups
-  there. No server of ours, no new network access — the folder is the whole
-  transport.
-
-▸ Search your library from the address bar
-  Type gog, press Tab, then a game name, tag:rpg or status:backlog.
-
-▸ Exports and small conveniences
-  A refund-deadline calendar (.ics), a release-date calendar for the games
-  on your wishlist, Markdown / Obsidian / CSV exports, a wishlist card and
-  a weekly digest you can save as a PNG or a web page — all made on your
-  device. Optional J / K / T keyboard navigation on game grids (and
-  W / N / A on a game page), and a RAM-only system check on game pages.
-
-▸ Nine interface languages
-  The tag dashboard, Advanced Options, popup, first-run wizard and the
-  extension's own text on gog.com come in English, Hebrew (right-to-left),
-  Russian, Polish, German, French, Spanish, Simplified Chinese and
-  Brazilian Portuguese. What you wrote yourself — tag names, notes — is never translated.
-
-▸ See exactly what it does
-  A privacy dashboard in Advanced Options lists every address the extension
-  contacted and everything it keeps on your device, and a test fails the
-  build if a permission or address ever changes without this policy
-  saying so. If a feature stops working after a gog.com change, the popup
-  offers a one-click report with no web addresses and no personal data.
-
-▸ Achievements, streaks and challenges
-  36 local achievements in three tiers (a few hidden), a streak of days
-  you've browsed, and three monthly challenges. The dashboard works from
-  the keyboard too: a skip link, tags reordered with Alt + arrow keys,
-  menus and dialogs that hold focus and announce changes to screen readers.
-
-▸ Smarter prices and a smarter wishlist
-  "Is this discount real?" compares the base price with GOG's own
-  lowest-in-30-days and your history; an offer countdown, price per hour of
-  play, the price in several currencies, a per-game sale rhythm, and a
-  comparison chart. The wishlist gets sorting (discount, distance from the
-  low, converted price), "near the low" / "ending soon" filters, a live
-  total and exports. The catalog gets a tools bar: dim or hide games you
-  own, "not interested", local sort, density, saved filters, side-by-side
-  comparison, and optional endless scrolling (off by default). A pack's
-  page shows what it really contains and warns when it overlaps games you
-  already own.
-
-▸ Learns your library as you browse — nothing is fetched
-  The extension remembers which games gog.com itself marks "IN LIBRARY" on
-  pages you open, plus ratings, languages and prices a game page states.
-  That powers hide-owned, a language check, "what changed since your last
-  visit", similar games you own, a weighted backlog roulette, a monthly
-  goal, Wrapped / collector cards (PNG, drawn on your device), note
-  history, and exports for Obsidian, Notion, Google Sheets and Trello. It
-  never logs in to your account and never sends any of it anywhere.
-
-▸ Calmer notifications and a calmer look
-  Quiet hours and weekdays, one summary a day, price thresholds, alerts by tag, an
-  optional season radar and a richer weekly digest. Fold, dock and reorder
-  the game panel; calm mode, a one-click plain look, colour-vision palettes,
-  text-size scaling and settings profiles. Optionally, notifications can
-  also be posted to a webhook address you type yourself — the browser asks
-  you once to allow that one origin, only notification text is sent, and
-  nothing is requested unless you do this.
-
-▸ Hebrew translations + RTL
-  Optional Hebrew dictionary covering navigation, UI strings, and common
-  patterns. Real RTL with logical-property CSS — not a flipped page.
-
-▸ Wishlist sale alerts + quick filters
-  Wishlist-icon badge counts items on sale. Quick filter bar offers
-  "On sale", "Under $10/$25", "Rated 4.5+", and dynamic genre chips
-  (RPG / Horror / Strategy / Sci-fi / Indie). Optional desktop
-  notification when wishlist deals appear (opt-in).
-
-▸ Theme picker + visual upgrade
-  Neon (default), Classic GOG, CRT Green, Sunset, Light, Auto, a new
-  High Contrast theme, and a Custom theme editor for picking your own
-  colors. System-font monospace numerals for prices, era-aware accents
-  (CRT scan-lines for classics, neon underglow for cyberpunk/witcher,
-  genre-tuned hover effects for RPG/Horror/Strategy/Sci-fi/Indie titles),
-  gold pill on "Good Old Game" markers, glassmorphism on the game-page
-  panel with a blurred hero backdrop pulled from the page's cover art.
-
-▸ Privacy-first
-  No analytics, no third-party tracking, no Google Fonts, no remote code.
-  All your tags, notes, and history stay on your device. Five outbound
-  destinations only: exchange rates from frankfurter.dev, the public GOG
-  mods catalog, GOG's own product API (api.gog.com — once per game page, to
-  see what a pack contains; toggleable), GOG's own catalog API
-  (catalog.gog.com — only if you turn on endless scrolling), and
-  (optionally, on by default, toggleable) game-title lookups against
-  CheapShark's keyless deals API for the price comparison table. None of
-  these send cookies, a referrer or account information, and every request
-  is listed in Advanced Options (Privacy & transparency) next to what the
-  extension keeps on your device. Desktop
-  notifications (if you enable them) use the local chrome.notifications
-  API — nothing transmitted. The only other possible destination is a
-  webhook address you enter yourself (off by default; the browser asks you
-  to approve that single origin; only notification text is sent).
-
-▸ Open source under the MIT license. Verifiable end-to-end.
-
-DISCLAIMER: This is an unofficial third-party tool. It is not affiliated
-with, endorsed by, or sponsored by GOG sp. z o.o. or CD Projekt S.A.
-The "GOG" name is used nominatively to describe the website the extension
-works with.
-
-Privacy policy: https://drummingbird1.github.io/GOGEnhancer/privacy.html
-Source code:    https://github.com/DrummingBird1/GOGEnhancer
-```
-
----
-
-## Detailed description (other languages)
-
-Every other language has its own file in [`listings/`](./listings/), one per language code (`he.md`, `de.md`, `es.md`, `fr.md`, `pl.md`, `pt_BR.md`, `ru.md`, `zh_CN.md`). The English text above is the dashboard default ("all languages").
+| Field | Chrome Web Store | Edge Add-ons | addons.mozilla.org |
+|---|---|---|---|
+| Website / homepage | Homepage URL: https://solvaris-website.pages.dev/projects/gog-enhancer/ | Website: same | Homepage: same |
+| Support | Support URL: https://github.com/DrummingBird1/GOGEnhancer/issues | Support contact: same | Support site: same |
+| Privacy policy | Privacy policy URL: https://drummingbird1.github.io/GOGEnhancer/privacy.html | Privacy policy URL: same | Privacy policy: paste the text of `PRIVACY.md`, or link the same URL in the description |
+| Publisher | Solvaris | Solvaris | Solvaris |
 
 ---
 
@@ -280,7 +75,7 @@ exact answers:
 > Never granted at install and never used unless the user turns on the optional "send notifications to my own webhook" setting and types an https address. At that moment the extension requests access to that single origin through the browser's own permission prompt, and only the notification's title and text are POSTed to it (no cookies, no referrer, no library data). The address is stored locally and excluded from every export and sync. If the user never sets a webhook, no network request is ever made under this permission. A broad optional pattern is required because the address is chosen by the user and cannot be known in advance.
 
 ### No host permission for the price comparison (`www.cheapshark.com`)
-> The optional cross-store price comparison asks CheapShark's public deals API, which allows cross-origin reads, so the extension declares no host permission for it (version 4.5.1 removed the old one, and the unused `activeTab` permission). Only the game's title is sent, as a public GET request; no user data, cookies or account information. Toggle off in the popup.
+> The optional cross-store price comparison asks CheapShark's public deals API, which allows cross-origin reads, so the extension declares no host permission for it (version 4.5.1 removed the old one, and the unused `activeTab` permission). Only the game's title is sent, as a public GET request; no user data, cookies or account information. Toggle off in Advanced Options.
 
 ---
 
@@ -313,17 +108,17 @@ extension:
 Required: at least **one** screenshot at 1280×800 or 640×400. Recommended: 4–5.
 
 Ten screenshots per language are in `store/screenshots/en/` and `store/screenshots/he/`
-(`01-catalog` … `10-whats-new`, 1280×800); upload the set that matches each listing language.
+(`01-verdict` … `10-whats-new`, 1280×800, in the order to upload them); upload the set that matches each listing language.
 They are generated by `node e2e/store-screenshots.mjs` from real gog.com pages with **demo data** in the
 extension's own panels — no personal account, wishlist or library appears in them.
-Re-run it after a UI change and re-upload the files in the dashboard. The DRM-free
-banner is pinned to the bottom edge of the page, so it appears at the bottom of the
-currency-banner shot. Optional extra shots: the Hebrew/RTL home page, the theme picker
-in Advanced Options (eleven themes), and the dashboard's year-in-review.
+Re-run it after a UI change and re-upload the files in the dashboard. They show the look a new install
+starts with. The Chrome Web Store takes five at most: `01-verdict`, `02-popup`, `03-watching`, `04-currency`
+and `09-privacy` are the suggested ones.
 
 ### Promo tile (optional but strongly recommended)
 
-- **`promo-small-440x280.png`** and **`promo-marquee-1400x560.png`** (plus the Hebrew `*.he.png` versions) are drawn by `store/brand/promo.py`; the store logo is `store/logo-128x128.png`. Re-run `uv run --with pillow python store/brand/promo.py` after any design change.
+- **Every store language has its own full set** in `store/screenshots/<locale>/` (`en`, `he`, `de`, `es`, `fr`, `pl`, `pt_BR`, `ru`, `zh_CN`, the folders of `extension/_locales`): the ten screenshots from `node e2e/store-screenshots.mjs`, and **`promo-small-440x280.png`** and **`promo-marquee-1400x560.png`** drawn by `store/brand/promo.py`. Each listing uploads its own language's pictures, never another's. The store logo is `store/logo-128x128.png`. Re-run `uv run --with pillow python store/brand/promo.py` after any design change, and re-shoot a changed screen in every language.
+- **Older versions** (packages, release banners, pictures) move to `archive/<version>/` in the project root, which git ignores; `dist/` and `store/` keep only the current version.
 
 ---
 
@@ -335,7 +130,8 @@ Before clicking "Submit for review", verify:
 - [ ] All permission justifications above are pasted into the form (including `notifications` and, from v4.0.0, the **optional** host permission `https://*/*` — expect a longer review and be ready to explain that it is only ever requested at runtime for a user-typed webhook address).
 - [ ] At least one 1280×800 screenshot is uploaded. Reshoot popup + advanced-settings if your earlier captures predate v2.1's refund-timer toggle and theme picker.
 - [ ] The Single-purpose statement above is pasted in the Distribution tab.
-- [ ] The detailed description matches what you actually shipped (don't promise features not in the build).
+- [ ] Each language's description in `listings/` matches what you actually shipped (don't promise features not in the build), and its "New in" block names this version.
+- [ ] The Homepage, Support and Privacy policy fields hold the URLs in the Store form fields table above.
 - [ ] You have tested the extension in real Chrome on at least: GOG homepage, game page, wishlist, options page, tag dashboard, onboarding wizard.
 - [ ] You have visited /account/wishlist at least once after install so the badge has data to show.
 - [ ] This is an update to a live listing: 4.5.1 **removes** two permissions (`activeTab`, the CheapShark host), so users see no new prompt; any later change that adds a permission or host re-prompts every user.

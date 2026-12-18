@@ -156,7 +156,7 @@ describe("the panel built by the game page", () => {
   it("gets every section with a stable id, in the default order", async () => {
     await window.GOGPlusGamePage.ensureGamePagePanel(SLUG);
     const found = ids(panel().querySelector("#gog-plus-gp-body"));
-    expect(found.slice(0, 3)).toEqual(["deal", "facts", "history"]);
+    expect(found.slice(0, 3)).toEqual(["verdict", "deal", "facts"]);
     expect(found).toEqual(expect.arrayContaining(["sysreq", "refund", "alert", "library", "links", "tags"].filter((i) => i !== "sysreq")));
     expect(found.indexOf("deal")).toBeLessThan(found.indexOf("tags"));
   });
@@ -166,8 +166,15 @@ describe("the panel built by the game page", () => {
     state.settings.panelCollapsed = { deal: true };
     await window.GOGPlusGamePage.ensureGamePagePanel(SLUG);
     const found = ids(panel().querySelector("#gog-plus-gp-body"));
-    expect(found.slice(0, 2)).toEqual(["tags", "alert"]);
+    // The verdict is newer than this saved order: first, until it is moved.
+    expect(found.slice(0, 3)).toEqual(["verdict", "tags", "alert"]);
     expect(panel().querySelector('[data-section-id="deal"]').classList.contains("is-collapsed")).toBe(true);
+  });
+
+  it("leaves the verdict where the user moved it", async () => {
+    state.settings.panelOrder = ["tags", "verdict"];
+    await window.GOGPlusGamePage.ensureGamePagePanel(SLUG);
+    expect(ids(panel().querySelector("#gog-plus-gp-body")).slice(0, 2)).toEqual(["tags", "verdict"]);
   });
 
   it("survives a section that throws — the rest of the panel still renders", async () => {

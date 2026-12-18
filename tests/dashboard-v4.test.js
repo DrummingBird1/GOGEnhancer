@@ -176,6 +176,8 @@ describe("Library hub", () => {
     expect(hub).toContain("Finished this month");
     expect(hub).toContain("1 of 2");
     expect($("libraryHub").querySelector('[role="progressbar"]').getAttribute("aria-valuenow")).toBe("50");
+    // The year picker is named by its card's heading.
+    expect($(($("hubWrappedYear").getAttribute("aria-labelledby")))?.textContent).toBe("Your year in games");
     expect(hub).toContain("What the sales saved you");
     expect(hub).toContain("≈ $20"); // 30 list − 10 paid
     expect(hub).toContain("Collector card");

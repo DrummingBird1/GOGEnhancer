@@ -100,7 +100,7 @@ export async function startHarness({ live = false, extPath, viewport = { width: 
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ rates: { ILS: 4 } }) });
     }
     if (url.hostname === "www.cheapshark.com") {
-      return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+      return route.fulfill({ status: 200, contentType: "application/json", body: url.pathname.endsWith("/games") ? "{}" : "[]" });
     }
     // GOG's own APIs, answered the way the real ones are: JSON with a CORS
     // header that allows the gog.com page's origin (a content script's fetch

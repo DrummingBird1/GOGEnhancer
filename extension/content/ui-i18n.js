@@ -15,7 +15,7 @@
   "use strict";
 
   const state = window.GOGPlusContentState;
-  const OWN = '[class*="gog-plus-"], [id^="gog-plus-"]';
+  const OWN = ':is([class*="gog-plus-"], [id^="gog-plus-"]):not(html, body)'; // the theme puts our classes on <html> too
 
   const lang = () => (state && state.settings && state.settings.uiLanguage) || "en";
   const engine = () => window.GOGPlusPageI18n;
@@ -29,6 +29,10 @@
     return root;
   }
 
+  // The boxes that hold sentences. Inside an English gog.com page they are the only part that
+  // reads right to left; converted prices and badges sit in the site's own lines and stay as they are.
+  const BLOCKS = ".gog-plus-gamepanel, .gog-plus-catbar, .gog-plus-reviewbar, .gog-plus-wlfilters, .gog-plus-wlsmart, .gog-plus-tooltip, .gog-plus-toast, .gog-plus-compare-tray, .gog-plus-keyhelp";
+
   /** @type {Set<Element>} */
   let pending = new Set();
   let scheduled = false;
@@ -41,7 +45,12 @@
     pending = new Set();
     const l = lang();
     if (l === "en" || !engine()) return;
-    for (const r of roots) if (r.isConnected) engine().translateTree(r, l);
+    for (const r of roots) {
+      if (!r.isConnected) continue;
+      engine().translateTree(r, l);
+      if (l !== "he") continue;
+      for (const b of [r, ...r.querySelectorAll(BLOCKS)]) if (b.matches(BLOCKS)) b.setAttribute("dir", "rtl");
+    }
   }
 
   /** @param {MutationRecord[]} records */

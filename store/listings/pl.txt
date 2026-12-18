@@ -1,0 +1,80 @@
+GOG Enhancer dodaje do GOG.com ceny w Twojej walucie, historię cen, radę „kupić teraz czy poczekać”, prywatne tagi i notatki — dla osób, które kupują i kolekcjonują tam gry. Rozszerzenie jest darmowe, nieoficjalne i trzyma Twoje dane na Twoim urządzeniu.
+
+💱 Ceny w Twojej walucie
+• Pokazuje ceny GOG w ponad 20 walutach
+• Kursy pochodzą z frankfurter.dev (dane Europejskiego Banku Centralnego)
+• Działa w każdym języku i regionie strony GOG
+
+📉 Historia cen i uczciwe rabaty
+• Zapisuje cenę gry za każdym razem, gdy otwierasz jej stronę lub listę życzeń
+• Wykres pokazuje najniższą cenę, średnią i dawne okresy promocji
+• „Czy ten rabat jest prawdziwy?” porównuje promocję z najniższą ceną GOG z ostatnich 30 dni i z Twoją historią
+• Tabela pokazuje ceny w Steam, Epic, Humble, Fanatical i GreenManGaming oraz najniższą cenę, jaką tam widziano (z CheapShark, można wyłączyć)
+
+⚖️ Kupić teraz czy poczekać
+• Jedna odpowiedź dla każdej gry, z powodami i cenami, na których się opiera
+• Odliczanie do końca oferty i cena za godzinę gry
+• Licznik 30-dniowego okna zwrotu GOG
+
+👀 Obserwowane i powiadomienia
+• Okno ikony otwiera się na grach, które obserwujesz: dobre ceny, oferty, które wkrótce się kończą, osiągnięte cele
+• Karta „Obserwowane” pokazuje każdą obserwowaną grę, z ceną docelową dla każdej lub jedną dla wszystkich
+• Opcjonalne powiadomienia na pulpicie, z godzinami ciszy i jednym podsumowaniem dziennie
+• Powiadomienia mogą też trafiać na adres webhooka, który wpisujesz sam
+
+🏷️ Tagi, notatki i Twoja biblioteka
+• Prywatne kolorowe tagi, notatki i status gry („Kolejka”, „Gram”, „Ukończone”)
+• Panel do wyszukiwania, filtrowania, zmiany nazw i łączenia tagów, z wykresami i podsumowaniem roku
+• „W co zagrać dziś wieczorem”: losowa gra z Twojej kolejki
+• Uczy się, które gry masz, ze stron, które otwierasz. Nigdy nie loguje się na Twoje konto
+• Osiągnięcia, serie dni i miesięczne wyzwania, wszystko na Twoim urządzeniu
+
+🛒 Katalog i lista życzeń
+• Ukrywaj lub przyciemniaj gry, które masz, sortuj i filtruj na stronie, porównuj gry obok siebie
+• Sortowanie listy życzeń według rabatu lub odległości od najniższej ceny, filtr „wkrótce się kończy” i suma, która aktualizuje się sama
+• Strona pakietu pokazuje, co zawiera, i ostrzega, gdy pokrywa się z grami, które już masz
+
+🎮 Strona gry w skrócie
+• Systemy, na których działa gra, jej funkcje i dodatki oraz wszystkie obsługiwane języki
+• Ile kosztują inne edycje i co dodają
+• Czy gra jest wolna od DRM, albo odesłanie do uwag na stronie, gdy część gry wymaga połączenia
+• Linki do IsThereAnyDeal, PCGamingWiki, HowLongToBeat i innych stron
+
+🔄 Synchronizacja, kopie zapasowe i eksport
+• Synchronizacja między przeglądarkami przez folder, który wybierzesz (Dropbox, OneDrive, Google Drive, Syncthing). Bez naszego serwera
+• Kopie zapasowe, opcjonalnie szyfrowane hasłem
+• Eksport do CSV, Markdown, Obsidian, Notion, plików kalendarza i obrazów, wszystko tworzone na Twoim urządzeniu
+• Szukanie w bibliotece z paska adresu: wpisz gog, naciśnij Tab, a potem nazwę gry
+
+🎨 Wygląd, języki i dostępność
+• Motywy, w tym własny wygląd GOG, wysoki kontrast i Twoje kolory
+• Dziewięć języków interfejsu: angielski, hebrajski (od prawej do lewej), rosyjski, polski, niemiecki, francuski, hiszpański, chiński uproszczony i portugalski brazylijski
+• Działa z klawiatury, z opisami dla czytników ekranu, większym tekstem i paletami dla zaburzeń widzenia barw
+
+🔒 Prywatność
+• Bez analityki, reklam, śledzenia i zdalnego kodu
+• Twoje tagi, notatki i historia cen zostają na Twoim urządzeniu
+• Zapytania trafiają tylko do frankfurter.dev (kursy walut), gog.com i własnych API GOG oraz CheapShark (porównanie cen, można wyłączyć). Nigdzie indziej, chyba że dodasz własny webhook
+• Nie są wysyłane pliki cookie, referer ani dane konta, a ustawienia zaawansowane pokazują każde zapytanie
+• Otwarty kod na licencji MIT
+
+🆕 Nowości w 5.0.0 „Watchtower”
+• „Kupić teraz czy poczekać?”: jedna odpowiedź dla każdej gry, z powodami
+• Okno ikony otwiera się na obserwowanych grach, a panel ma nową kartę „Obserwowane”
+• Strona gry pokazuje w skrócie systemy, edycje, języki i status DRM
+• Ceny na gog.com są odczytywane poprawnie w każdej walucie i każdym języku strony
+• Po każdej aktualizacji otwiera się strona z listą zmian
+
+🔗 Linki
+• GOG Enhancer na stronie Solvaris: https://solvaris-website.pages.dev/projects/gog-enhancer/
+• Solvaris: https://solvaris-website.pages.dev/
+• Polityka prywatności: https://drummingbird1.github.io/GOGEnhancer/privacy.html
+• Pomoc i zgłaszanie błędów: https://github.com/DrummingBird1/GOGEnhancer/issues
+• Kod źródłowy: https://github.com/DrummingBird1/GOGEnhancer
+• Wesprzyj pracę na Ko-fi: https://ko-fi.com/solvaris1
+• Buy Me a Coffee: https://buymeacoffee.com/solvaris
+• Patreon: https://www.patreon.com/c/Solvaris
+
+Tworzone przez Solvaris. Zbudowane z pomocą AI i sprawdzone przez dewelopera.
+
+GOG Enhancer to nieoficjalne narzędzie. Nie jest powiązane z GOG sp. z o.o. ani CD PROJEKT S.A., ani przez nie popierane czy sponsorowane. Nazwa „GOG” służy tylko do wskazania strony, z którą działa rozszerzenie.

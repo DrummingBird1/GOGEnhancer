@@ -1,0 +1,80 @@
+GOG Enhancer añade a GOG.com precios en tu moneda, historial de precios, un consejo de «comprar ahora o esperar», etiquetas y notas personales, para quienes compran y coleccionan juegos allí. La extensión es gratuita, no oficial y guarda tus datos en tu dispositivo.
+
+💱 Precios en tu moneda
+• Muestra los precios de GOG en más de 20 monedas
+• Los tipos de cambio vienen de frankfurter.dev (datos del Banco Central Europeo)
+• Funciona en todos los idiomas y regiones del sitio de GOG
+
+📉 Historial de precios y descuentos honestos
+• Guarda el precio de un juego cada vez que abres su página o tu lista de deseos
+• Un gráfico muestra el precio más bajo, el promedio y las ofertas pasadas
+• «¿Este descuento es real?» compara una oferta con el precio más bajo de GOG de los últimos 30 días y con tu propio historial
+• Una tabla muestra lo que cobran Steam, Epic, Humble, Fanatical y GreenManGaming, y el precio más bajo visto allí (de CheapShark, se puede desactivar)
+
+⚖️ Comprar ahora o esperar
+• Una respuesta por juego, con sus razones y los precios en los que se basa
+• Una cuenta atrás hasta el final de una oferta y el precio por hora de juego
+• Un temporizador para el plazo de reembolso de 30 días de GOG
+
+👀 Seguimiento y alertas
+• La ventana del icono se abre con los juegos que sigues: buenos precios, ofertas que terminan pronto, objetivos alcanzados
+• La pestaña «Seguimiento» lista cada juego que sigues, con un precio objetivo para cada uno o uno para todos
+• Alertas de escritorio opcionales, con horas de silencio y un solo resumen al día
+• Las alertas también pueden ir a una dirección webhook que escribes tú mismo
+
+🏷️ Etiquetas, notas y tu biblioteca
+• Etiquetas privadas con colores, notas y estado de juego («Pendiente», «Jugando», «Terminado»)
+• Un panel para buscar, filtrar, renombrar o fusionar etiquetas, con gráficos y resumen del año
+• «¿A qué juego esta noche?»: una elección al azar de tus pendientes
+• Aprende qué juegos tienes a partir de las páginas que abres. Nunca inicia sesión en tu cuenta
+• Logros, rachas y retos mensuales, todo en tu dispositivo
+
+🛒 Catálogo y lista de deseos
+• Oculta o atenúa los juegos que ya tienes, ordena y filtra en la página y compara juegos lado a lado
+• Ordena la lista de deseos por descuento o por distancia al precio más bajo, con un filtro «termina pronto» y un total que se actualiza solo
+• La página de un paquete muestra qué contiene y avisa cuando coincide con juegos que ya tienes
+
+🎮 La página del juego de un vistazo
+• Los sistemas en los que funciona el juego, sus funciones y extras, y todos los idiomas que admite
+• Cuánto cuestan las otras ediciones y qué añaden
+• Si está libre de DRM, o una indicación de las notas de la página cuando una parte necesita conexión
+• Enlaces a IsThereAnyDeal, PCGamingWiki, HowLongToBeat y otros sitios
+
+🔄 Sincronización, copias de seguridad y exportación
+• Sincronización entre navegadores mediante una carpeta que tú eliges (Dropbox, OneDrive, Google Drive, Syncthing). Sin servidor propio
+• Copias de seguridad, cifradas con contraseña si quieres
+• Exportación a CSV, Markdown, Obsidian, Notion, archivos de calendario e imágenes, todo creado en tu dispositivo
+• Busca en tu biblioteca desde la barra de direcciones: escribe gog, pulsa Tab y luego el nombre de un juego
+
+🎨 Apariencia, idiomas y accesibilidad
+• Temas, incluido el aspecto propio de GOG, alto contraste y tus propios colores
+• Nueve idiomas de interfaz: inglés, hebreo (de derecha a izquierda), ruso, polaco, alemán, francés, español, chino simplificado y portugués de Brasil
+• Funciona con el teclado, con etiquetas para lectores de pantalla, texto más grande y paletas para alteraciones de la visión del color
+
+🔒 Privacidad
+• Sin analítica, sin anuncios, sin rastreo y sin código remoto
+• Tus etiquetas, notas e historial de precios se quedan en tu dispositivo
+• Las solicitudes solo van a frankfurter.dev (tipos de cambio), gog.com y las API propias de GOG, y CheapShark (comparación de precios, se puede desactivar). A ningún otro sitio, salvo que añadas tu propio webhook
+• No se envían cookies, referente ni datos de la cuenta, y las opciones avanzadas muestran cada solicitud
+• Código abierto con licencia MIT
+
+🆕 Novedades de la 5.0.0 «Watchtower»
+• «¿Comprar ahora o esperar?»: una respuesta por juego, con sus razones
+• La ventana del icono se abre con los juegos que sigues, y el panel tiene una nueva pestaña «Seguimiento»
+• La página del juego muestra de un vistazo sistemas, ediciones, idiomas y estado de DRM
+• Los precios de gog.com se leen bien en todas las monedas e idiomas del sitio
+• Después de cada actualización, una página muestra qué ha cambiado
+
+🔗 Enlaces
+• GOG Enhancer en el sitio de Solvaris: https://solvaris-website.pages.dev/projects/gog-enhancer/
+• Solvaris: https://solvaris-website.pages.dev/
+• Política de privacidad: https://drummingbird1.github.io/GOGEnhancer/privacy.html
+• Ayuda y avisos de errores: https://github.com/DrummingBird1/GOGEnhancer/issues
+• Código fuente: https://github.com/DrummingBird1/GOGEnhancer
+• Apoya el trabajo en Ko-fi: https://ko-fi.com/solvaris1
+• Buy Me a Coffee: https://buymeacoffee.com/solvaris
+• Patreon: https://www.patreon.com/c/Solvaris
+
+Creado por Solvaris. Hecho con ayuda de IA y revisado por el desarrollador.
+
+GOG Enhancer es una herramienta no oficial. No está afiliada a GOG sp. z o.o. ni a CD PROJEKT S.A., ni cuenta con su aprobación o patrocinio. El nombre «GOG» solo sirve para nombrar el sitio con el que funciona la extensión.

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 
 await import("../extension/lib/defaults.js");
 await import("../extension/lib/storage.js");
+await import("../extension/lib/history-core.js");
 await import("../extension/lib/dom-safety.js");
 await import("../extension/lib/currency-format.js");
 await import("../extension/lib/genres.js");
