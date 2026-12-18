@@ -224,7 +224,7 @@
 
 GOG Enhancer бесплатен, имеет открытый код, не показывает рекламу и не собирает данные. Если он экономит вам деньги или время и вы хотите поддержать дальнейшую разработку, можете стать спонсором на любой из этих площадок:
 
-- **[Ko-fi](https://ko-fi.com/idanlights)**
+- **[Ko-fi](https://ko-fi.com/solvaris1)**
 - **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 

@@ -224,7 +224,7 @@ Ursprünglich für Nutzer in Israel zugeschnitten (ILS, 18 % MwSt., Hebräisch) 
 
 GOG Enhancer ist kostenlos, quelloffen, werbefrei und erhebt keine Daten. Wenn es dir Geld oder Zeit spart und du die Weiterentwicklung unterstützen möchtest, kannst du auf einer dieser Plattformen Unterstützer werden:
 
-- **[Ko-fi](https://ko-fi.com/idanlights)**
+- **[Ko-fi](https://ko-fi.com/solvaris1)**
 - **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 

@@ -68,7 +68,7 @@ describe("the what's-new tab", () => {
   it("links to the Solvaris site and the three donation pages", async () => {
     await open("?from=4.5.2", "5.0.0");
     const hrefs = [...document.querySelectorAll("#wnSupport a")].map((a) => a.href);
-    for (const want of ["https://ko-fi.com/idanlights", "https://buymeacoffee.com/solvaris", "https://www.patreon.com/c/Solvaris", "https://solvaris-website.pages.dev/projects/gog-enhancer/"]) {
+    for (const want of ["https://ko-fi.com/solvaris1", "https://buymeacoffee.com/solvaris", "https://www.patreon.com/c/Solvaris", "https://solvaris-website.pages.dev/projects/gog-enhancer/"]) {
       expect(hrefs).toContain(want);
     }
   });

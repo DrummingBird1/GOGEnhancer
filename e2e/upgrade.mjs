@@ -90,7 +90,7 @@ const before = {
 // The update rule for every extension: a what's-new tab, a short summary in the
 // popup, and the site and the three donation pages on the popup, the settings
 // and the what's-new page.
-const LINKS = ["ko-fi.com/idanlights", "buymeacoffee.com/solvaris", "patreon.com/c/Solvaris", "solvaris-website.pages.dev/"];
+const LINKS = ["ko-fi.com/solvaris1", "buymeacoffee.com/solvaris", "patreon.com/c/Solvaris", "solvaris-website.pages.dev/"];
 const linksOn = (page) => page.evaluate((want) => want.filter((w) => ![...document.querySelectorAll("a[href]")].some((a) => a.href.includes(w))), LINKS);
 const updateLog = [];
 h.context.on("serviceworker", (w) => w.on("console", (m) => updateLog.push(m.text().slice(0, 160))));

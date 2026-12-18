@@ -227,7 +227,7 @@ GOG Enhancer הוא תוסף חינמי, קוד פתוח, ללא פרסומות,
 חוסך לכם כסף או זמן ותרצו לתמוך בהמשך הפיתוח, אפשר להפוך לתומכים באחת
 מהאפשרויות הבאות:
 
-- **[Ko-fi](https://ko-fi.com/idanlights)**
+- **[Ko-fi](https://ko-fi.com/solvaris1)**
 - **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
 - **[Patreon](https://www.patreon.com/c/Solvaris)**
 
