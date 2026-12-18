@@ -1565,6 +1565,13 @@ body.view-watching .toolbar { display: none; }
   font: inherit;
 }
 #watchAllPrice, .watch-target { width: 90px; }
+.watching-totals { margin: 10px 0 0; padding: 0; list-style: none; color: var(--text-secondary); }
+.watching-totals li { margin: 2px 0; }
+.watching-totals[hidden], #watchAllCurrency[hidden] { display: none; }
+.watching-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.watching-import { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.watching-import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.watching-import:focus-within { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
 .watching-status { min-height: 34px; margin: 8px 0; color: var(--accent-green); }
 .watching-scroll { overflow-x: auto; }
 .watching-table { width: 100%; border-collapse: collapse; }
@@ -1600,3 +1607,29 @@ body.view-watching .toolbar { display: none; }
 /* The white gradient of the title disappears on a light page. */
 html.gog-plus-theme--light .hero h1 { background: none; color: var(--text-primary); -webkit-text-fill-color: currentColor; }
 .game-card-slug { overflow-wrap: anywhere; }
+
+/* Keyboard shortcuts dialog */
+.shortcuts-dialog {
+  max-width: 420px;
+  padding: 20px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.shortcuts-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.shortcuts-dialog h2 { margin: 0 0 12px; font-size: 17px; }
+.shortcuts-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+.shortcuts-list dt { text-align: end; }
+.shortcuts-list dd { margin: 0; }
+.shortcuts-list kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-base);
+  font-family: var(--mono);
+  text-align: center;
+}
+.shortcuts-note { margin: 14px 0; color: var(--text-secondary); font-size: 13px; }

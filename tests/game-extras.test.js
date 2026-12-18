@@ -215,6 +215,33 @@ describe("At a glance", () => {
     expect(text(X().renderFactsSection(SLUG))).toContain("Nothing has changed since your visit");
   });
 
+  it("says whether the game works on this system", () => {
+    document.body.innerHTML = gamePageHtml({ systems: ["windows", "osx", "linux"] });
+    const p = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+    try {
+      expect(text(X().renderFactsSection(SLUG))).toContain("Works on Windows, macOS, Linux, including your Linux.");
+      document.body.innerHTML = gamePageHtml({ systems: ["windows"] });
+      const row = [...X().renderFactsSection(SLUG).querySelectorAll("p")].find((e) => e.textContent.startsWith("Works on"));
+      expect(row.textContent).toBe("Works on Windows. GOG does not list Linux, the system you are using.");
+      expect(row.classList.contains("is-bad")).toBe(true);
+      p.mockReturnValue("CrOS");
+      expect(text(X().renderFactsSection(SLUG))).toContain("Works on Windows.");
+    } finally {
+      p.mockRestore();
+    }
+  });
+
+  it("lists the features and goodies, and the DRM-free note unless it is owned", () => {
+    document.body.innerHTML = gamePageHtml({ goodies: ["Artworks", "Avatars", "Soundtrack (MP3)", "Wallpapers"] });
+    const t = text(X().renderFactsSection(SLUG));
+    expect(t).toMatch(/Features: (Achievements, Cloud saves|Cloud saves, Achievements)/);
+    expect(t).toContain("Comes with 4 goodies, such as Artworks, Avatars, Soundtrack (MP3).");
+    expect(t).toContain("Sold DRM-free");
+    document.body.innerHTML = gamePageHtml({ goodies: ["Manual"], owned: true });
+    expect(text(X().renderFactsSection(SLUG))).toContain("Comes with 1 goodie: Manual.");
+    expect(text(X().renderFactsSection(SLUG))).not.toContain("Sold DRM-free");
+  });
+
   it("is hidden when both features are off or there is nothing to say", () => {
     state.settings.languageMeter = false;
     state.settings.changesSinceVisit = false;

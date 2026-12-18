@@ -72,5 +72,17 @@
     ["RAM only", "仅内存"],
     ["The same as GOG's lowest price of the last {n} days ({}): an earlier sale price, back again.", "与 GOG 最近 {1} 天的最低价（{2}）相同：之前的促销价又回来了。"],
     ["Shown in {}, converted from GOG's price at today's rate.", "以 {1} 显示，按今日汇率由 GOG 价格换算。"],
+    ["Sale period", "促销期"],
+    ["Usual sale price", "常见促销价"],
+    ["Usual sale price: {}, the low of the one sale you saw.", "常见促销价：{1}，即你见过的唯一一次促销的最低价。"],
+    ["Usual sale price: {}, the typical low of the {n} sales you saw.", "常见促销价：{1}，即你见过的 {2} 次促销的典型最低价。"],
+    ["Works on {}.", "支持 {1}。"],
+    ["Works on {}, including your {}.", "支持 {1}，包括你的 {2}。"],
+    ["Works on {}. GOG does not list {}, the system you are using.", "支持 {1}。GOG 未列出你正在使用的系统 {2}。"],
+    ["Features: {}", "功能：{1}"],
+    ["Comes with 1 goodie: {}.", "附带 1 项赠品：{1}。"],
+    ["Comes with {n} goodies: {}.", "附带 {1} 项赠品：{2}。"],
+    ["Comes with {n} goodies, such as {}.", "附带 {1} 项赠品，例如 {2}。"],
+    ["Sold DRM-free: after buying, offline installers are in your library on gog.com, no launcher needed.", "无 DRM 销售：购买后，离线安装程序就在你 gog.com 的游戏库中，无需启动器。"],
   ]);
 })();

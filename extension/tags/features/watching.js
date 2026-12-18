@@ -16,7 +16,8 @@
   const { $ } = window.GOGPlusTagsConstants;
   const MAX_SHOWN = 500;
 
-  const filter = { text: "", source: "all" };
+  const filter = { text: "", source: "all", sort: "reached" };
+  const Tools = () => /** @type {any} */ (window).GOGPlusWatchTools;
   /** Puts the last change back. @type {null | (() => Promise<void>)} */
   let undo = null;
 
@@ -51,10 +52,10 @@
 
   function shownRows() {
     const text = filter.text.toLowerCase();
-    return allRows()
+    const rows = allRows()
       .filter((/** @type {any} */ r) => (filter.source === "muted" ? r.muted : !r.muted && (filter.source === "all" || r.sources.includes(filter.source))))
-      .filter((/** @type {any} */ r) => !text || r.title.toLowerCase().includes(text) || r.slug.includes(text))
-      .sort((/** @type {any} */ a, /** @type {any} */ b) => Number(b.reached) - Number(a.reached) || a.title.localeCompare(b.title));
+      .filter((/** @type {any} */ r) => !text || r.title.toLowerCase().includes(text) || r.slug.includes(text));
+    return Tools().sortRows(rows, filter.sort);
   }
 
   /** @param {string} msg */
@@ -111,16 +112,68 @@
     } else renderTable();
   }
 
-  /** The same target, in one currency, for every game now in the table. */
+  /**
+   * One target for every game now in the table: the same price in one currency, or
+   * a percentage under each game's last seen price, in that price's currency.
+   */
   async function setAll() {
     const v = parseFloat($("watchAllPrice").value);
     if (!Number.isFinite(v) || v <= 0) return void $("watchAllPrice").focus();
+    const rows = shownRows().filter((/** @type {any} */ r) => !r.muted);
+    if (!rows.length) return say("No games in the table.");
+    const percent = $("watchAllMode").value === "percent";
+    if (percent && !(v >= 1 && v <= 95)) return void $("watchAllPrice").focus();
     const currency = $("watchAllCurrency").value;
-    const slugs = shownRows().filter((/** @type {any} */ r) => !r.muted).map((/** @type {any} */ r) => r.slug);
-    if (!slugs.length) return say("No games in the table.");
-    await commit(slugs, (alerts) => {
-      for (const s of slugs) alerts[s] = { threshold: v, currency, createdAt: Date.now() };
-    }, `Target set for ${slugs.length} game${slugs.length === 1 ? "" : "s"}.`);
+    const set = percent
+      ? Tools().percentTargets(rows, v)
+      : rows.map((/** @type {any} */ r) => ({ slug: r.slug, threshold: v, currency }));
+    if (!set.length) return say("No game in the table has a price yet.");
+    await commit(set.map((/** @type {any} */ t) => t.slug), (alerts) => {
+      for (const t of set) alerts[t.slug] = { threshold: t.threshold, currency: t.currency, createdAt: Date.now() };
+    }, `Target set for ${set.length} game${set.length === 1 ? "" : "s"}.`);
+  }
+
+  /** @param {string} name @param {string} text @param {string} type */
+  function download(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = el("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  const today = () => window.GOGPlusHistoryCore.dayOf(new Date());
+
+  /** Adds the targets and stopped games of a watch-list file; Undo puts everything back. @param {File} file */
+  async function importFile(file) {
+    const got = Tools().parse(await file.text());
+    if (!got.ok) {
+      undo = null;
+      return say(got.error);
+    }
+    const slugs = [...new Set([...Object.keys(got.targets), ...Object.keys(got.muted)])];
+    const n = Object.keys(got.targets).length;
+    const done = got.skipped
+      ? `Imported ${n} target${n === 1 ? "" : "s"}; some entries were not valid and were skipped.`
+      : `Imported ${n} target${n === 1 ? "" : "s"}.`;
+    await commit(slugs, (alerts, muted) => {
+      for (const [s, t] of Object.entries(got.targets)) alerts[s] = { ...t, createdAt: Date.now() };
+      Object.assign(muted, got.muted);
+    }, done);
+  }
+
+  function renderTotals() {
+    const list = $("watchTotals");
+    list.replaceChildren(...Tools().totals(shownRows()).map((/** @type {any} */ t) => {
+      const li = el("li", "", t.count === 1
+        ? `1 game with a price: ${money(t.now, t.currency)} now, ${money(t.low, t.currency)} at the lowest you saw.`
+        : `${t.count} games with a price: ${money(t.now, t.currency)} now, ${money(t.low, t.currency)} at the lowest you saw.`);
+      return li;
+    }));
+    list.hidden = !list.children.length;
   }
 
   /** @param {any} row */
@@ -197,6 +250,7 @@
       again.focus();
     }
     $("watchTable").hidden = !rows.length;
+    renderTotals();
     $("watchCount").textContent = `${rows.length} game${rows.length === 1 ? "" : "s"}`;
     const none = $("watchNone");
     none.hidden = rows.length > 0;
@@ -238,6 +292,22 @@
     window.addEventListener("hashchange", fromHash);
     $("watchSearch").addEventListener("input", (/** @type {any} */ e) => { filter.text = e.target.value.trim(); renderTable(); });
     $("watchSource").addEventListener("change", (/** @type {any} */ e) => { filter.source = e.target.value; renderTable(); });
+    $("watchSort").addEventListener("change", (/** @type {any} */ e) => { filter.sort = e.target.value; renderTable(); });
+    $("watchAllMode").addEventListener("change", (/** @type {any} */ e) => {
+      const percent = e.target.value === "percent";
+      $("watchAllCurrency").hidden = percent;
+      $("watchAllPrice").max = percent ? "95" : "";
+      $("watchAllPrice").step = percent ? "1" : "0.01";
+    });
+    $("watchExport").addEventListener("click", () =>
+      download(`gog-enhancer-watchlist-${today()}.json`, Tools().toJson(state.alerts, state.watchMuted, Date.now()), "application/json"));
+    $("watchExportCsv").addEventListener("click", () =>
+      download(`gog-enhancer-watchlist-${today()}.csv`, Tools().toCsv(shownRows(), state.alerts), "text/csv"));
+    $("watchImport").addEventListener("change", async (/** @type {any} */ e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (file) await importFile(file);
+    });
     $("watchAllForm").addEventListener("submit", (/** @type {Event} */ e) => { e.preventDefault(); void setAll(); });
     $("watchUndo").addEventListener("click", async () => {
       const back = undo;

@@ -41,8 +41,9 @@
       const lines = (api.CHANGELOG[v] || []).slice(0, MAX_PER_VERSION);
       const kinds = api.KINDS?.[v] || "";
       // New, then changed, then fixed; a version without kinds is one list.
+      /** @type {Array<[string, string[]]>} */
       const groups = kinds.length === (api.CHANGELOG[v] || []).length
-        ? [["n", "New"], ["c", "Changed"], ["f", "Fixed"]].map(([k, label]) => [label, lines.filter((_, i) => kinds[i] === k)])
+        ? [["n", "New"], ["c", "Changed"], ["f", "Fixed"]].map(([k, label]) => /** @type {[string, string[]]} */ ([label, lines.filter((_, i) => kinds[i] === k)]))
         : [["", lines]];
       for (const [label, items] of groups) {
         if (!items.length) continue;

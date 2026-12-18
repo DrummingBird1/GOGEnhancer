@@ -30,7 +30,8 @@
           <option value="snapshots">Snapshot count</option>
         </select>
         <span class="counts" id="counts" role="status" aria-live="polite"></span>
-        <button id="densityToggle" class="ghost" type="button" title="Toggle compact / comfortable density">⇅ Density</button>
+        <button id="densityToggle" class="ghost" type="button" title="Toggle compact / comfortable density" aria-keyshortcuts="c">⇅ Density</button>
+        <button id="shortcutsOpen" class="ghost" type="button" aria-keyshortcuts="?">⌨ Shortcuts</button>
         <button id="exportCsv" class="ghost">↓ CSV</button>
         <button id="exportStaticHtml" class="ghost" type="button" title="Export the currently-visible games as a shareable, read-only HTML page">🔗 Share ↓</button>
         <button id="exportMarkdown" class="ghost" type="button" title="Export the currently-visible games as Markdown (Obsidian, Notion…) — grouped by play status, with #tags and notes">📝 Markdown ↓</button>
@@ -58,13 +59,29 @@
         <option value="tag">By tag</option>
         <option value="muted">No longer watched</option>
       </select>
+      <select id="watchSort" class="toolbar-select" aria-label="Order">
+        <option value="reached">Reached targets first</option>
+        <option value="deal">Best deal first</option>
+        <option value="price">Price, low to high</option>
+        <option value="name">Name</option>
+      </select>
       <span class="counts" id="watchCount"></span>
       <form id="watchAllForm" class="watching-all">
         <label for="watchAllPrice">One target for every game in the table</label>
         <input type="number" id="watchAllPrice" min="0.01" step="0.01" />
+        <select id="watchAllMode" class="toolbar-select" aria-label="Kind of target">
+          <option value="price">as a price</option>
+          <option value="percent">% under today's price</option>
+        </select>
         <select id="watchAllCurrency" class="toolbar-select" aria-label="Currency"></select>
         <button type="submit" class="ghost">Set</button>
       </form>
+    </div>
+    <ul class="watching-totals" id="watchTotals" aria-label="What the watched games cost"></ul>
+    <div class="watching-files">
+      <button type="button" class="ghost" id="watchExport">Export watch list</button>
+      <button type="button" class="ghost" id="watchExportCsv">Export as CSV</button>
+      <label class="ghost watching-import">Import a watch list<input type="file" id="watchImport" accept=".json,application/json" /></label>
     </div>
     <p class="watching-status"><span id="watchStatus" role="status" aria-live="polite"></span> <button type="button" class="ghost" id="watchUndo" hidden>Undo</button></p>
     <div class="watching-scroll">
@@ -100,6 +117,20 @@
     </section>
   </main>
   </div>
+
+  <dialog id="shortcutsDialog" class="shortcuts-dialog" aria-labelledby="shortcutsTitle">
+    <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+    <dl class="shortcuts-list">
+      <dt><kbd>/</kbd></dt><dd>Search the view on screen</dd>
+      <dt><kbd>1</kbd></dt><dd>Show the library</dd>
+      <dt><kbd>2</kbd></dt><dd>Show the games you watch</dd>
+      <dt><kbd>c</kbd></dt><dd>Compact or comfortable cards</dd>
+      <dt><kbd>?</kbd></dt><dd>This list</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close it</dd>
+    </dl>
+    <p class="shortcuts-note">Keys typed into a box or a list are never taken.</p>
+    <button type="button" class="ghost" id="shortcutsClose">Close</button>
+  </dialog>
 
   <script src="../lib/browser-compat.js"></script>
   <script src="../lib/defaults.js"></script>
@@ -141,6 +172,7 @@
   <script src="a11y.js"></script>
   <script src="../lib/verdict.js"></script>
   <script src="../lib/watch-view.js"></script>
+  <script src="../lib/watch-tools.js"></script>
   <script src="state.js"></script>
   <script src="features/tag-management.js"></script>
   <script src="features/games-list.js"></script>
@@ -151,6 +183,7 @@
   <script src="features/achievements.js"></script>
   <script src="features/library-hub.js"></script>
   <script src="features/watching.js"></script>
+  <script src="features/shortcuts.js"></script>
   <script src="tags.js"></script>
 </body>
 </html>

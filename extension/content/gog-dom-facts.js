@@ -337,6 +337,49 @@
   }
 
   /** Everything a game page says about the game, for the facts cache and the panel. */
+  /**
+   * The systems the page lists, from the icons in `[selenium-id="SupportedOperatingSystems"]`
+   * (`productcard-os-support__system--windows|osx|linux`, live page 2026-12-18).
+   * @returns {Array<"windows" | "mac" | "linux">}
+   */
+  function readSystems() {
+    const host = document.querySelector('[selenium-id="SupportedOperatingSystems"]');
+    if (!host || !G.isSiteElement(host)) return [];
+    /** @type {Array<"windows" | "mac" | "linux">} */
+    const out = [];
+    for (const [cls, os] of /** @type {const} */ ([["windows", "windows"], ["osx", "mac"], ["linux", "linux"]])) {
+      if (host.querySelector(`.productcard-os-support__system--${cls}`)) out.push(os);
+    }
+    return out;
+  }
+
+  /**
+   * The "Game features" rows: one link per feature, `a.details__feature` with
+   * `href="/games?features=<key>"` and the feature's name as text.
+   * @returns {Array<{ key: string, name: string }>}
+   */
+  function readFeatures() {
+    const out = [];
+    for (const a of document.querySelectorAll("a.details__feature")) {
+      if (!G.isSiteElement(a)) continue;
+      const key = /features=([a-z0-9_-]+)/i.exec(a.getAttribute("href") || "")?.[1];
+      const name = text(a);
+      if (key && name && !out.some((f) => f.key === key)) out.push({ key, name });
+    }
+    return out;
+  }
+
+  /** The names of the goodies (soundtrack, artbook…), from `.goodies__item .goodies__description-text`. @returns {string[]} */
+  function readGoodies() {
+    const out = [];
+    for (const t of document.querySelectorAll(".goodies__item .goodies__description-text")) {
+      if (!G.isSiteElement(t)) continue;
+      const name = text(t);
+      if (name && !out.includes(name)) out.push(name);
+    }
+    return out;
+  }
+
   function readGameFacts() {
     return {
       title: G.gameTitle(),
@@ -599,6 +642,9 @@
     readReleaseDate,
     readProductId,
     readGameFacts,
+    readSystems,
+    readFeatures,
+    readGoodies,
     bundleSlugs,
     readBundleItems,
     readReviews,

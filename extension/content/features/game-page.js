@@ -529,6 +529,17 @@
         });
       }
     }
+    // Sale periods are shaded; the usual sale price is a dashed line across.
+    const sales = window.GOGPlusHistoryCore.saleStats(entries);
+    const xAt = (/** @type {number} */ i) => (i < points.length ? points[i][0] : W - PAD_X);
+    const saleShades = sales.runs.map((r) => {
+      const x0 = xAt(r.from);
+      const x1 = Math.max(xAt(r.to + 1), x0 + 2);
+      const tip = `<strong>Sale period</strong><br>${dd(entries[r.from].d)} · ${sym}${r.low.toFixed(2)}`;
+      return `<rect class="gog-plus-spark-sale" x="${x0.toFixed(1)}" y="${PAD_Y}" width="${(x1 - x0).toFixed(1)}" height="${H - PAD_Y * 2}" data-gog-plus-tip="${tip}"/>`;
+    }).join("");
+    const usualY = sales.usual === null ? null : PAD_Y + innerH - ((sales.usual - minP) / rangeP) * innerH;
+    const usualLine = usualY === null ? "" : `<line class="gog-plus-spark-usual" x1="${PAD_X}" x2="${W - PAD_X}" y1="${usualY.toFixed(1)}" y2="${usualY.toFixed(1)}" stroke-dasharray="4,3"/>`;
     const saleLines = saleMarkers.map((m) => `
       <line x1="${m.x.toFixed(1)}" y1="${PAD_Y}" x2="${m.x.toFixed(1)}" y2="${H - PAD_Y}"
         stroke="#5cff9d" stroke-width="1" stroke-dasharray="2,2" opacity="0.55"/>
@@ -553,7 +564,9 @@
               <stop offset="100%" stop-color="#c64fff" stop-opacity="0"/>
             </linearGradient>
           </defs>
+          ${saleShades}
           <path d="${areaPath}" fill="url(#${gradId})"/>
+          ${usualLine}
           <path d="${linePath}" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
           ${saleLines}
           ${hoverDots}
@@ -566,7 +579,14 @@
           <span><i class="dot dot-low"></i>Lowest seen by you</span>
           <span><i class="dot dot-now"></i>Latest</span>
           ${saleMarkers.length ? `<span><i class="dot dot-sale"></i>Sale (-30%+)</span>` : ""}
+          ${sales.runs.length ? `<span><i class="dot dot-period"></i>Sale period</span>` : ""}
+          ${sales.usual !== null ? `<span><i class="dot dot-usual"></i>Usual sale price</span>` : ""}
         </div>
+        ${sales.usual === null ? "" : `<p class="gog-plus-gp-muted gog-plus-spark-usual-note">${
+          sales.runs.length === 1
+            ? `Usual sale price: ${sym}${sales.usual.toFixed(2)}, the low of the one sale you saw.`
+            : `Usual sale price: ${sym}${sales.usual.toFixed(2)}, the typical low of the ${sales.runs.length} sales you saw.`
+        }</p>`}
         <details class="gog-plus-currencies">
           <summary>Show these prices as a table</summary>
           <table class="gog-plus-currencies-table">

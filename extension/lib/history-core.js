@@ -233,7 +233,36 @@
     return Object.assign(write, { remove });
   }
 
+  /**
+   * The sales in one game's history (one currency): runs of prices at least 15%
+   * under the highest price seen, and the usual sale price, the median of each
+   * run's lowest price. Only prices the user saw count, so it says "you saw".
+   * @param {Array<{ p: number }>} entries oldest first
+   * @returns {{ regular: number, runs: Array<{ from: number, to: number, low: number }>, usual: number | null }}
+   */
+  function saleStats(entries) {
+    const ps = entries.map((e) => e.p).filter((p) => Number.isFinite(p) && p > 0);
+    const regular = ps.length ? Math.max(...ps) : 0;
+    /** @type {Array<{ from: number, to: number, low: number }>} */
+    const runs = [];
+    /** @type {{ from: number, to: number, low: number } | null} */
+    let run = null;
+    entries.forEach((e, i) => {
+      if (Number.isFinite(e.p) && e.p > 0 && e.p <= regular * 0.85) {
+        if (run) {
+          run.to = i;
+          run.low = Math.min(run.low, e.p);
+        } else runs.push((run = { from: i, to: i, low: e.p }));
+      } else run = null;
+    });
+    const lows = runs.map((r) => r.low).sort((a, b) => a - b);
+    const mid = lows.length >> 1;
+    const usual = !lows.length ? null : lows.length % 2 ? lows[mid] : Math.round(((lows[mid - 1] + lows[mid]) / 2) * 100) / 100;
+    return { regular, runs, usual };
+  }
+
   const api = {
+    saleStats,
     TOTAL_BUDGET_BYTES, ALERT_MAX_DAYS, DIGEST_MAX_DAYS, clampMax, dayOf, isFresh, convert, comparable, lowest,
     evictLeastRecentlyUpdated, oddPoints, apply, createWriter,
   };

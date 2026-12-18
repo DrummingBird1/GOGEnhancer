@@ -72,6 +72,9 @@ export function gamePageHtml({
   year = 2015,
   reviews = [],
   productId = null,
+  systems = ["windows"],
+  features = [["achievements", "Achievements"], ["cloud_saves", "Cloud saves"]],
+  goodies = [],
 } = {}) {
   const tick = '<svg class="ic-svg details__languages-icon details__languages-icon--tick"><use xlink:href="#check_tick"></use></svg>';
   return `
@@ -104,6 +107,13 @@ export function gamePageHtml({
     </div></div>`
     )
     .join("")}
+  <div class="productcard-os-support" selenium-id="SupportedOperatingSystems">${systems.map((os) => `<svg class="ic-svg productcard-os-support__system productcard-os-support__system--${os}"><use xlink:href="#${os}"></use></svg>`).join("")}</div>
+  ${features
+    .map(
+      ([key, name], i) => `<div class="table__row details__rating details__row ${i ? "" : "details__row--first"}"><div class="details__category table__row-label">${i ? "" : " Game features "}</div><div class="details__content table__row-content"><a href="/games?features=${key}" class="details__feature"><svg class="details__feature-icon"><use xlink:href="#${key}"></use></svg> ${name} <svg class="details__feature-chevron-icon"></svg></a></div></div>`
+    )
+    .join("")}
+  ${goodies.length ? `<div class="goodies goodies--inline">${goodies.map((g) => `<span class="goodies__item"><svg class="ic-svg goodies__icon"></svg><span class="goodies__description-text">\n ${g}\n </span></span>`).join("")}</div>` : ""}
   <div selenium-id="ReviewsList"><div class="reviews__main-col">${reviews
     .map(
       ({ stars, verified }) => `<article class="review__item"><span class="review__stars">${[1, 2, 3, 4, 5]

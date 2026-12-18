@@ -41,6 +41,22 @@ describe("price chart", () => {
     expect(t).toContain("€10.00");
   });
 
+  it("shades each sale period and draws the usual sale price", async () => {
+    const el = await chart([
+      { d: "2026-01-01", p: 40, c: "USD" }, { d: "2026-02-01", p: 20, c: "USD" }, { d: "2026-02-10", p: 40, c: "USD" },
+      { d: "2026-03-01", p: 16, c: "USD" }, { d: "2026-03-05", p: 40, c: "USD" }, { d: "2026-04-01", p: 24, c: "USD" },
+    ]);
+    expect(el.querySelectorAll(".gog-plus-spark-sale")).toHaveLength(3);
+    expect(el.querySelector(".gog-plus-spark-usual")).not.toBeNull();
+    expect(el.textContent).toContain("Usual sale price: $20.00, the typical low of the 3 sales you saw.");
+  });
+
+  it("draws no usual sale price without a sale", async () => {
+    const el = await chart([{ d: "2026-01-01", p: 40, c: "USD" }, { d: "2026-02-01", p: 38, c: "USD" }]);
+    expect(el.querySelector(".gog-plus-spark-sale, .gog-plus-spark-usual")).toBeNull();
+    expect(el.textContent).not.toContain("Usual sale price");
+  });
+
   it("lists the same prices in a table, newest first", async () => {
     const rows = [...(await chart(HISTORY)).querySelectorAll("tbody tr")].map((r) => r.textContent);
     expect(rows).toEqual(["2026-01-11$20.00", "2026-01-01$40.00"]);

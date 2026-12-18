@@ -383,6 +383,43 @@
     return p;
   }
 
+  const OS_NAMES = { windows: "Windows", mac: "macOS", linux: "Linux" };
+
+  /** The system this browser runs on, as GOG names them, or null. @returns {"windows" | "mac" | "linux" | null} */
+  function mySystem() {
+    const nav = /** @type {any} */ (navigator);
+    const p = String(nav.userAgentData?.platform || nav.platform || "");
+    if (/android|cros|chrome os/i.test(p)) return null;
+    return /win/i.test(p) ? "windows" : /mac/i.test(p) ? "mac" : /linux|x11/i.test(p) ? "linux" : null;
+  }
+
+  /** @returns {HTMLElement | null} */
+  function systemRow() {
+    const list = Dom.readSystems();
+    if (!list.length) return null;
+    const names = list.map((os) => OS_NAMES[os]).join(", ");
+    const mine = mySystem();
+    if (!mine) return line("", `Works on ${names}.`);
+    return list.includes(mine)
+      ? line("is-good", `Works on ${names}, including your ${OS_NAMES[mine]}.`)
+      : line("is-bad", `Works on ${names}. GOG does not list ${OS_NAMES[mine]}, the system you are using.`);
+  }
+
+  /** @returns {HTMLElement | null} */
+  function featuresRow() {
+    const list = Dom.readFeatures();
+    return list.length ? line("", `Features: ${list.map((f) => f.name).join(", ")}`) : null;
+  }
+
+  /** @returns {HTMLElement | null} */
+  function goodiesRow() {
+    const list = Dom.readGoodies();
+    if (!list.length) return null;
+    if (list.length === 1) return line("", `Comes with 1 goodie: ${list[0]}.`);
+    const some = list.slice(0, 3).join(", ");
+    return line("", list.length > 3 ? `Comes with ${list.length} goodies, such as ${some}.` : `Comes with ${list.length} goodies: ${some}.`);
+  }
+
   /** @param {string} slug @returns {HTMLElement | null} */
   function renderFactsSection(slug) {
     const s = state.settings;
@@ -395,6 +432,10 @@
     }
     const rating = ratingRow();
     if (rating) wrap.appendChild(rating);
+    for (const row of [systemRow(), featuresRow(), goodiesRow()]) if (row) wrap.appendChild(row);
+    if (Dom.readSystems().length && !Dom.isGameOwned()) {
+      wrap.appendChild(line("is-muted", "Sold DRM-free: after buying, offline installers are in your library on gog.com, no launcher needed."));
+    }
     if (s.changesSinceVisit) {
       const row = changesRow(slug);
       if (row) wrap.appendChild(row);

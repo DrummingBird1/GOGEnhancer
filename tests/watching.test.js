@@ -12,6 +12,7 @@ await import("../extension/lib/purchases.js");
 await import("../extension/lib/deals.js");
 await import("../extension/lib/verdict.js");
 await import("../extension/lib/watch-view.js");
+await import("../extension/lib/watch-tools.js");
 await import("../extension/tags/state.js");
 
 // The dashboard's Watching view, on the page's own markup.
@@ -136,5 +137,58 @@ describe("the Watching view", () => {
     window.GOGPlusTagsWatching.render();
     expect(rows()).toContain("<b>x</b>");
     expect($("watchBody").querySelector("b")).toBeNull();
+  });
+});
+
+describe("the Watching tools", () => {
+  it("adds up the games with a price, and orders the table on request", () => {
+    expect($("watchTotals").textContent).toBe("1 game with a price: $11.00 now, $11.00 at the lowest you saw.");
+    $("watchSort").value = "name";
+    $("watchSort").dispatchEvent(new Event("change"));
+    expect(rows()).toEqual(["Celeste", "Fez", "Hades"]);
+  });
+
+  it("sets a target a percentage under each game's price, only for games with one", async () => {
+    $("watchAllMode").value = "percent";
+    $("watchAllMode").dispatchEvent(new Event("change"));
+    expect($("watchAllCurrency").hidden).toBe(true);
+    $("watchAllPrice").value = "20";
+    $("watchAllForm").dispatchEvent(new Event("submit", { cancelable: true }));
+    await tick();
+    const { priceAlerts } = await getLocal(["priceAlerts"]);
+    expect(Object.keys(priceAlerts)).toEqual(["hades"]);
+    expect(priceAlerts.hades).toMatchObject({ threshold: 8.8, currency: "USD" });
+    expect($("watchStatus").textContent).toBe("Target set for 1 game.");
+  });
+
+  it("imports a watch list, and Undo takes it back", async () => {
+    const file = { text: async () => JSON.stringify({ format: "gog-enhancer-watchlist", version: 1, targets: { celeste: { threshold: 4, currency: "EUR" }, bad: { threshold: 0, currency: "EUR" } }, muted: { fez: "2026-01-01" } }) };
+    Object.defineProperty($("watchImport"), "files", { value: [file], configurable: true });
+    $("watchImport").dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect($("watchStatus").textContent).toBe("Imported 1 target; some entries were not valid and were skipped."));
+    const got = await getLocal(["priceAlerts", "watchMuted"]);
+    expect(got.priceAlerts.celeste).toMatchObject({ threshold: 4, currency: "EUR" });
+    expect(got.watchMuted).toEqual({ fez: "2026-01-01" });
+    $("watchUndo").click();
+    await tick();
+    const back = await getLocal(["priceAlerts", "watchMuted"]);
+    expect(back.priceAlerts.celeste).toBeUndefined();
+    expect(back.watchMuted).toEqual({});
+  });
+
+  it("says so when a file is not a watch list, and changes nothing", async () => {
+    Object.defineProperty($("watchImport"), "files", { value: [{ text: async () => "{}" }], configurable: true });
+    $("watchImport").dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect($("watchStatus").textContent).toBe("This file is not a watch list."));
+    expect($("watchUndo").hidden).toBe(true);
+  });
+
+  it("exports the watch list and the table", () => {
+    const made = [];
+    URL.createObjectURL = vi.fn((b) => { made.push(b); return "blob:x"; });
+    URL.revokeObjectURL = vi.fn();
+    $("watchExport").click();
+    $("watchExportCsv").click();
+    expect(made.map((b) => b.type)).toEqual(["application/json", "text/csv"]);
   });
 });

@@ -1159,6 +1159,11 @@ html.gog-plus-rtl [class*="price"] { unicode-bidi: isolate; }
 /* ============================================================
    Sparkline sale-event legend dot
    ============================================================ */
+.gog-plus-spark-sale { fill: var(--gp-green); opacity: 0.12; cursor: help; }
+.gog-plus-spark-usual { stroke: var(--gp-green); stroke-width: 1; opacity: 0.8; }
+.gog-plus-spark-legend .dot.dot-period { border-radius: 2px; background: var(--gp-green); opacity: 0.45; box-shadow: none; }
+.gog-plus-spark-legend .dot.dot-usual { width: 12px; height: 0; border-radius: 0; border-top: 2px dashed var(--gp-green); box-shadow: none; }
+.gog-plus-spark-usual-note { margin: 6px 0 0; }
 .gog-plus-spark-legend .dot.dot-sale {
   background: transparent;
   border: 1px dashed var(--gp-green);

@@ -72,5 +72,17 @@
     ["RAM only", "só RAM"],
     ["The same as GOG's lowest price of the last {n} days ({}): an earlier sale price, back again.", "Igual ao menor preço da GOG nos últimos {1} dias ({2}): um preço promocional anterior voltou."],
     ["Shown in {}, converted from GOG's price at today's rate.", "Mostrado em {1}, convertido do preço da GOG pela cotação de hoje."],
+    ["Sale period", "Período de promoção"],
+    ["Usual sale price", "Preço habitual em promoção"],
+    ["Usual sale price: {}, the low of the one sale you saw.", "Preço habitual em promoção: {1}, o mínimo da única promoção que você viu."],
+    ["Usual sale price: {}, the typical low of the {n} sales you saw.", "Preço habitual em promoção: {1}, o mínimo típico das {2} promoções que você viu."],
+    ["Works on {}.", "Funciona em {1}."],
+    ["Works on {}, including your {}.", "Funciona em {1}, incluindo o seu {2}."],
+    ["Works on {}. GOG does not list {}, the system you are using.", "Funciona em {1}. A GOG não lista {2}, o sistema que você usa."],
+    ["Features: {}", "Recursos: {1}"],
+    ["Comes with 1 goodie: {}.", "Vem com 1 brinde: {1}."],
+    ["Comes with {n} goodies: {}.", "Vem com {1} brindes: {2}."],
+    ["Comes with {n} goodies, such as {}.", "Vem com {1} brindes, como {2}."],
+    ["Sold DRM-free: after buying, offline installers are in your library on gog.com, no launcher needed.", "Vendido sem DRM: depois da compra, os instaladores offline ficam na sua biblioteca em gog.com, sem precisar de launcher."],
   ]);
 })();

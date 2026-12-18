@@ -166,6 +166,7 @@ async function init() {
   await renderAll();
   bind();
   window.GOGPlusTagsWatching?.bind();
+  window.GOGPlusTagsShortcuts?.bind();
   followStorage();
   // Syncs / backs up by itself when the browser allows it without asking
   // (see lib/folder-sync-core.js); redraws the hub with what happened.
