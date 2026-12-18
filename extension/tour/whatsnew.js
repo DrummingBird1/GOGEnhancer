@@ -48,7 +48,8 @@
       for (const [label, items] of groups) {
         if (!items.length) continue;
         if (label) {
-          const h = document.createElement("h3");
+          // Under a version heading when several versions are listed, otherwise straight under the title.
+          const h = document.createElement(versions.length > 1 ? "h3" : "h2");
           h.className = "wn-kind";
           h.textContent = label;
           body.appendChild(h);

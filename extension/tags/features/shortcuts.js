@@ -26,6 +26,21 @@
     c: () => $("densityToggle")?.click(),
     "?": () => open(),
   };
+  /** The same keys by their place on the keyboard, so a Hebrew or Russian layout (or Caps Lock) works too. */
+  const CODES = { Slash: "/", Digit1: "1", Digit2: "2", KeyC: "c" };
+
+  /** @param {KeyboardEvent} e @returns {string} */
+  const keyOf = (e) => {
+    if (e.key === "?" || (e.shiftKey && e.code === "Slash")) return "?";
+    if (e.shiftKey) return "";
+    return KEYS[e.key] ? e.key : CODES[/** @type {keyof typeof CODES} */ (e.code)] || "";
+  };
+
+  /** A menu, popover or dialog of the page has the focus: its keys are its own. @param {EventTarget | null} t */
+  const inPopup = (t) => {
+    const e = /** @type {any} */ (t);
+    return !!e?.closest?.('[role="dialog"], [role="menu"], [role="listbox"], dialog');
+  };
 
   function open() {
     const d = /** @type {HTMLDialogElement | null} */ ($("shortcutsDialog"));
@@ -45,9 +60,9 @@
 
   /** @param {KeyboardEvent} e */
   function onKey(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e.target)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e.target) || inPopup(e.target)) return;
     if ($("shortcutsDialog")?.open) return;
-    const fn = KEYS[e.key];
+    const fn = KEYS[keyOf(e)];
     if (!fn) return;
     e.preventDefault();
     fn();

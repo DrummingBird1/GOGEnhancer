@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 
+await import("../extension/lib/validate.js");
 await import("../extension/lib/watch-tools.js");
 const T = window.GOGPlusWatchTools;
-const row = (o) => ({ slug: "a", title: "A", price: null, currency: null, base: null, lowest: null, reached: false, muted: false, sources: ["wishlist"], ...o });
+const row = (o) => ({ slug: "a", title: "A", price: null, currency: null, base: null, lowest: null, age: 0, reached: false, muted: false, sources: ["wishlist"], ...o });
 
 describe("watch tools", () => {
   it("adds up what the games cost now and at the lowest you saw, per currency only", () => {
@@ -12,6 +13,7 @@ describe("watch tools", () => {
       row({ slug: "c", price: 30, currency: "EUR", lowest: 15 }),
       row({ slug: "d" }), // no price
       row({ slug: "e", price: 99, currency: "USD", muted: true }),
+      row({ slug: "old", price: 5, currency: "USD", lowest: 5, age: 8 }), // seen more than a week ago: not "now"
     ];
     expect(T.totals(rows)).toEqual([
       { currency: "USD", count: 2, now: 30.01, low: 26.01 },
@@ -58,5 +60,32 @@ describe("watch tools", () => {
   it("writes CSV a spreadsheet will not run", () => {
     const csv = T.toCsv([row({ slug: "a", title: '=HYPERLINK("x")', price: 5, currency: "USD", lowest: 4 })], { a: { threshold: 3, currency: "USD" } });
     expect(csv.split("\r\n")[1]).toBe(`"'=HYPERLINK(""x"")",a,5.00,USD,4.00,3.00,USD,wishlist`);
+  });
+});
+
+describe("watch tools, the edges", () => {
+  it("sets no percentage target from a price older than a week", () => {
+    const rows = [row({ slug: "now", price: 10, currency: "USD", age: 7 }), row({ slug: "old", price: 5, currency: "USD", age: 240 })];
+    expect(T.percentTargets(rows, 20)).toEqual([{ slug: "now", threshold: 8, currency: "USD" }]);
+  });
+
+  it("orders by price one currency after another", () => {
+    const rows = [row({ slug: "rub", title: "R", price: 900, currency: "RUB" }), row({ slug: "usd", title: "U", price: 10, currency: "USD" }), row({ slug: "eur", title: "E", price: 50, currency: "EUR" })];
+    expect(T.sortRows(rows, "price").map((r) => r.slug)).toEqual(["eur", "rub", "usd"]);
+  });
+
+  it("skips names an object already has, and refuses a list that is too large", () => {
+    const text = '{"format":"gog-enhancer-watchlist","version":1,"targets":{"constructor":{"threshold":5,"currency":"USD"},"__proto__":{"threshold":5,"currency":"USD"},"ok":{"threshold":5,"currency":"USD"}}}';
+    const got = T.parse(text);
+    expect(Object.keys(got.targets)).toEqual(["ok"]);
+    expect(got.skipped).toBe(2);
+    const big = { format: "gog-enhancer-watchlist", version: 1, targets: Object.fromEntries(Array.from({ length: 5001 }, (_, i) => [`g${i}`, { threshold: 1, currency: "USD" }])) };
+    expect(T.parse(JSON.stringify(big))).toEqual({ ok: false, error: "This watch list is too large." });
+  });
+
+  it("starts the CSV with a byte-order mark so Excel reads Hebrew titles", () => {
+    const csv = T.toCsv([row({ slug: "a", title: "משחק; שני", price: 5, currency: "ILS" })], {});
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    expect(csv).toContain('"משחק; שני"');
   });
 });

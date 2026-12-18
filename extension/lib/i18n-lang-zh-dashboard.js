@@ -394,7 +394,6 @@
     ["Export watch list", "导出关注列表"],
     ["Export as CSV", "导出为 CSV"],
     ["Import a watch list", "导入关注列表"],
-    ["No game in the table has a price yet.", "表中还没有任何游戏有价格。"],
     ["This file is not a watch list.", "此文件不是关注列表。"],
     ["This watch list comes from a newer version of the extension.", "此关注列表来自更新版本的扩展。"],
     ["Imported 1 target.", "已导入 1 个目标。"],
@@ -413,5 +412,7 @@
     ["Close it", "关闭它"],
     ["Keys typed into a box or a list are never taken.", "在输入框或列表中输入的按键不会被拦截。"],
     ["Close", "关闭"],
+    ["This watch list is too large.", "此关注列表过大。"],
+    ["No game in the table has a price seen in the last week.", "表格中没有游戏有最近一周内看到的价格。"],
   ]);
 })();

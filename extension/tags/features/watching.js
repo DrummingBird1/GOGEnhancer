@@ -127,7 +127,7 @@
     const set = percent
       ? Tools().percentTargets(rows, v)
       : rows.map((/** @type {any} */ r) => ({ slug: r.slug, threshold: v, currency }));
-    if (!set.length) return say("No game in the table has a price yet.");
+    if (!set.length) return say("No game in the table has a price seen in the last week.");
     await commit(set.map((/** @type {any} */ t) => t.slug), (alerts) => {
       for (const t of set) alerts[t.slug] = { threshold: t.threshold, currency: t.currency, createdAt: Date.now() };
     }, `Target set for ${set.length} game${set.length === 1 ? "" : "s"}.`);
@@ -149,11 +149,10 @@
 
   /** Adds the targets and stopped games of a watch-list file; Undo puts everything back. @param {File} file */
   async function importFile(file) {
+    // A failed import changes nothing, so the last change can still be undone.
+    if (file.size > Tools().MAX_FILE_BYTES) return say("This watch list is too large.");
     const got = Tools().parse(await file.text());
-    if (!got.ok) {
-      undo = null;
-      return say(got.error);
-    }
+    if (!got.ok) return say(got.error);
     const slugs = [...new Set([...Object.keys(got.targets), ...Object.keys(got.muted)])];
     const n = Object.keys(got.targets).length;
     const done = got.skipped

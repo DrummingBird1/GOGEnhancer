@@ -18,6 +18,20 @@ describe("saleStats", () => {
     expect(saleStats(h(40, 38, 40))).toEqual({ regular: 40, runs: [], usual: null });
     expect(saleStats([])).toEqual({ regular: 0, runs: [], usual: null });
   });
+  it("measures a sale against the price before it, so a price rise is not a sale", () => {
+    expect(saleStats(h(19.99, 19.99, 9.99, 19.99, 29.99, 29.99)).runs).toEqual([{ from: 2, to: 2, low: 9.99 }]);
+  });
+  it("calls a cut that lasts more than two months a new price, and finds the sales under it", () => {
+    const at = (d, p, l) => ({ d, p, ...(l ? { l } : {}) });
+    const cut = [at("2026-01-01", 39.99), at("2026-02-01", 19.99), at("2026-03-01", 19.99), at("2026-04-15", 19.99), at("2026-05-01", 9.99), at("2026-05-10", 19.99)];
+    const s = saleStats(cut);
+    expect(s.runs).toEqual([{ from: 4, to: 4, low: 9.99 }]);
+    expect(s.usual).toBe(9.99);
+    // Seen down again and again on one entry: its last-seen day counts too.
+    expect(saleStats([at("2026-01-01", 40), at("2026-01-02", 20, "2026-06-01")]).runs).toEqual([]);
+    // A sale still running, and short, is a sale.
+    expect(saleStats([at("2026-01-01", 40), at("2026-01-02", 20, "2026-01-12")]).runs).toEqual([{ from: 1, to: 1, low: 20 }]);
+  });
   it("ignores a price that is not a price", () => {
     expect(saleStats([{ p: 40 }, { p: NaN }, { p: 20 }]).runs).toEqual([{ from: 2, to: 2, low: 20 }]);
   });

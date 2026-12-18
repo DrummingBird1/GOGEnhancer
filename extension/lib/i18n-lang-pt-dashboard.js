@@ -394,7 +394,6 @@
     ["Export watch list", "Exportar lista acompanhada"],
     ["Export as CSV", "Exportar como CSV"],
     ["Import a watch list", "Importar lista acompanhada"],
-    ["No game in the table has a price yet.", "Nenhum jogo da tabela tem preço ainda."],
     ["This file is not a watch list.", "Este arquivo não é uma lista acompanhada."],
     ["This watch list comes from a newer version of the extension.", "Esta lista vem de uma versão mais nova da extensão."],
     ["Imported 1 target.", "1 meta importada."],
@@ -413,5 +412,7 @@
     ["Close it", "Fechá-la"],
     ["Keys typed into a box or a list are never taken.", "Teclas digitadas em uma caixa ou lista nunca são capturadas."],
     ["Close", "Fechar"],
+    ["This watch list is too large.", "Esta lista de acompanhamento é grande demais."],
+    ["No game in the table has a price seen in the last week.", "Nenhum jogo da tabela tem um preço visto na última semana."],
   ]);
 })();

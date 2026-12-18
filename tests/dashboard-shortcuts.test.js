@@ -45,6 +45,22 @@ describe("dashboard shortcuts", () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it("works on any keyboard layout, and leaves a menu or popover its own keys", () => {
+    const f = vi.fn();
+    $("densityToggle").addEventListener("click", f);
+    press("ב", document.body, { code: "KeyC" }); // Hebrew layout
+    press("C", document.body, { code: "KeyC" }); // Caps Lock
+    expect(f).toHaveBeenCalledTimes(2);
+    const pop = document.createElement("div");
+    pop.setAttribute("role", "dialog");
+    const swatch = document.createElement("button");
+    pop.appendChild(swatch);
+    document.body.appendChild(pop);
+    expect(press("c", swatch, { code: "KeyC" }).defaultPrevented).toBe(false);
+    expect(press("2", swatch).defaultPrevented).toBe(false);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
   it("lists the shortcuts in a dialog that closes again", () => {
     press("?");
     expect($("shortcutsDialog").open).toBe(true);

@@ -10,14 +10,24 @@
   "use strict";
 
   const FORMAT = "gog-enhancer-watchlist";
-  const SLUG = /^[a-z0-9_]{1,120}$/;
   const CODE = /^[A-Z]{3}$/;
+  /** A game key, without the names an object already has (constructor, __proto__…). */
+  const isSlug = (/** @type {unknown} */ s) => window.GOGPlusValidate.isSlug(s);
+  /** The most entries one watch-list file may hold, and its largest size. */
+  const MAX_ENTRIES = 5000;
+  const MAX_FILE_BYTES = 2 * 1024 * 1024;
+  /** A price counts as "now" for this many days after it was seen (as in the digest). */
+  const RECENT_DAYS = 7;
+  /** @param {any} r */
+  const recent = (r) =>
+    !r.muted && r.price !== null && r.price > 0 && !!r.currency && Number.isFinite(r.age) && r.age >= 0 && r.age <= RECENT_DAYS;
   const MAX_PRICE = 1e6;
   const cents = (/** @type {number} */ n) => Math.round(n * 100) / 100;
 
   /**
-   * What the games with a known price cost now, and what they cost at the lowest
-   * price you saw for each, one line per currency.
+   * What the games with a price seen in the last week cost now, and what they cost
+   * at the lowest price you saw for each, one line per currency. An older price is
+   * not "now", so it is left out.
    * @param {Array<any>} rows
    * @returns {Array<{ currency: string, count: number, now: number, low: number }>}
    */
@@ -25,7 +35,7 @@
     /** @type {Map<string, { currency: string, count: number, now: number, low: number }>} */
     const by = new Map();
     for (const r of rows) {
-      if (r.muted || r.price === null || !r.currency) continue;
+      if (!recent(r)) continue;
       const t = by.get(r.currency) || { currency: r.currency, count: 0, now: 0, low: 0 };
       t.count++;
       t.now += r.price;
@@ -51,7 +61,9 @@
       reached: (/** @type {any} */ a, /** @type {any} */ b) => Number(b.reached) - Number(a.reached) || name(a, b),
       deal: (/** @type {any} */ a, /** @type {any} */ b) => known(a) - known(b) || off(b) - off(a) || nearLow(b) - nearLow(a) || name(a, b),
       name,
-      price: (/** @type {any} */ a, /** @type {any} */ b) => known(a) - known(b) || (a.price ?? 0) - (b.price ?? 0) || name(a, b),
+      // Prices in different currencies can't be compared: one currency after another.
+      price: (/** @type {any} */ a, /** @type {any} */ b) =>
+        known(a) - known(b) || String(a.currency || "").localeCompare(String(b.currency || "")) || (a.price ?? 0) - (b.price ?? 0) || name(a, b),
     };
     return [...rows].sort(by[how] || by.reached);
   }
@@ -66,7 +78,7 @@
   function percentTargets(rows, pct) {
     if (!(pct >= 1 && pct <= 95)) return [];
     return rows
-      .filter((r) => !r.muted && r.price !== null && r.price > 0 && r.currency)
+      .filter(recent)
       .map((r) => ({ slug: r.slug, threshold: Math.max(0.01, cents(r.price * (1 - pct / 100))), currency: r.currency }));
   }
 
@@ -80,7 +92,7 @@
     /** @type {Record<string, { threshold: number, currency: string }>} */
     const targets = {};
     for (const [slug, a] of Object.entries(alerts || {})) {
-      if (SLUG.test(slug) && a && Number.isFinite(a.threshold)) targets[slug] = { threshold: a.threshold, currency: a.currency };
+      if (isSlug(slug) && a && Number.isFinite(a.threshold)) targets[slug] = { threshold: a.threshold, currency: a.currency };
     }
     return JSON.stringify({ format: FORMAT, version: 1, exported: new Date(now).toISOString(), targets, muted: { ...(muted || {}) } }, null, 2);
   }
@@ -101,6 +113,8 @@
       return { ok: false, error: "This file is not a watch list." };
     }
     if (data.version !== 1) return { ok: false, error: "This watch list comes from a newer version of the extension." };
+    const mutedIn = data.muted && typeof data.muted === "object" ? data.muted : {};
+    if (Object.keys(data.targets).length + Object.keys(mutedIn).length > MAX_ENTRIES) return { ok: false, error: "This watch list is too large." };
     /** @type {Record<string, { threshold: number, currency: string }>} */
     const targets = {};
     /** @type {Record<string, string>} */
@@ -108,23 +122,18 @@
     let skipped = 0;
     for (const [slug, t] of Object.entries(data.targets)) {
       const v = Number(t?.threshold);
-      if (SLUG.test(slug) && Number.isFinite(v) && v > 0 && v < MAX_PRICE && CODE.test(String(t?.currency))) targets[slug] = { threshold: cents(v), currency: t.currency };
+      if (isSlug(slug) && Number.isFinite(v) && v > 0 && v < MAX_PRICE && CODE.test(String(t?.currency))) targets[slug] = { threshold: cents(v), currency: t.currency };
       else skipped++;
     }
-    for (const [slug, day] of Object.entries(data.muted && typeof data.muted === "object" ? data.muted : {})) {
-      if (SLUG.test(slug) && /^\d{4}-\d{2}-\d{2}$/.test(String(day))) muted[slug] = String(day);
+    for (const [slug, day] of Object.entries(mutedIn)) {
+      if (isSlug(slug) && /^\d{4}-\d{2}-\d{2}$/.test(String(day))) muted[slug] = String(day);
       else skipped++;
     }
     return { ok: true, targets, muted, skipped };
   }
 
-  /** @param {unknown} v */
-  const cell = (v) => {
-    const s = String(v ?? "");
-    // A spreadsheet runs a cell that starts with = + - @ as a formula.
-    const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-    return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-  };
+  /** One CSV cell, safe from spreadsheet formulas (the shared rule of every export). @param {unknown} v */
+  const cell = (v) => window.GOGPlusValidate.csvCell(v);
 
   /**
    * The table as CSV, one game per line.
@@ -141,10 +150,11 @@
         r.lowest === null ? "" : r.lowest.toFixed(2), a ? Number(a.threshold).toFixed(2) : "", cell(a?.currency || ""), cell(r.sources.join(" ")),
       ].join(","));
     }
-    return lines.join("\r\n") + "\r\n";
+    // The byte-order mark lets Excel read Hebrew, Cyrillic and Chinese titles.
+    return window.GOGPlusValidate.CSV_BOM + lines.join("\r\n") + "\r\n";
   }
 
-  const api = { totals, sortRows, percentTargets, toJson, parse, toCsv };
+  const api = { totals, sortRows, percentTargets, toJson, parse, toCsv, MAX_FILE_BYTES, RECENT_DAYS };
   if (typeof window !== "undefined") /** @type {any} */ (window).GOGPlusWatchTools = api;
   if (typeof self !== "undefined") /** @type {any} */ (self).GOGPlusWatchTools = api;
 })();

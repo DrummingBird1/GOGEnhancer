@@ -410,7 +410,6 @@
     ["Export watch list", "ייצוא רשימת המעקב", "Экспорт списка отслеживания", "Eksportuj listę obserwowanych", "Beobachtungsliste exportieren", "Exporter la liste suivie", "Exportar la lista vigilada"],
     ["Export as CSV", "ייצוא כ-CSV", "Экспорт в CSV", "Eksportuj jako CSV", "Als CSV exportieren", "Exporter en CSV", "Exportar como CSV"],
     ["Import a watch list", "ייבוא רשימת מעקב", "Импорт списка отслеживания", "Importuj listę obserwowanych", "Beobachtungsliste importieren", "Importer une liste suivie", "Importar una lista vigilada"],
-    ["No game in the table has a price yet.", "לאף משחק בטבלה עדיין אין מחיר.", "Ни у одной игры в таблице ещё нет цены.", "Żadna gra w tabeli nie ma jeszcze ceny.", "Noch kein Spiel in der Tabelle hat einen Preis.", "Aucun jeu du tableau n'a encore de prix.", "Ningún juego de la tabla tiene precio todavía."],
     ["This file is not a watch list.", "הקובץ הזה אינו רשימת מעקב.", "Этот файл не является списком отслеживания.", "Ten plik nie jest listą obserwowanych.", "Diese Datei ist keine Beobachtungsliste.", "Ce fichier n'est pas une liste suivie.", "Este archivo no es una lista vigilada."],
     ["This watch list comes from a newer version of the extension.", "רשימת המעקב הזו הגיעה מגרסה חדשה יותר של התוסף.", "Этот список создан более новой версией расширения.", "Ta lista pochodzi z nowszej wersji rozszerzenia.", "Diese Beobachtungsliste stammt aus einer neueren Version der Erweiterung.", "Cette liste vient d'une version plus récente de l'extension.", "Esta lista viene de una versión más reciente de la extensión."],
     ["Imported 1 target.", "יעד אחד יובא.", "Импортирована 1 цель.", "Zaimportowano 1 cel.", "1 Ziel importiert.", "1 cible importée.", "Se importó 1 objetivo."],
@@ -429,5 +428,7 @@
     ["Close it", "סגירה", "Закрыть его", "Zamknij", "Schließen", "La fermer", "Cerrarla"],
     ["Keys typed into a box or a list are never taken.", "מקשים שמוקלדים בתיבה או ברשימה לעולם לא נלקחים.", "Клавиши, набранные в поле или списке, не перехватываются.", "Klawisze wpisywane w polu lub liście nigdy nie są przechwytywane.", "Tasten, die in ein Feld oder eine Liste getippt werden, werden nie abgefangen.", "Les touches tapées dans un champ ou une liste ne sont jamais interceptées.", "Las teclas escritas en un cuadro o una lista nunca se toman."],
     ["Close", "סגירה", "Закрыть", "Zamknij", "Schließen", "Fermer", "Cerrar"],
+    ["This watch list is too large.", "רשימת המעקב הזו גדולה מדי.", "Этот список отслеживания слишком большой.", "Ta lista obserwowanych jest zbyt duża.", "Diese Beobachtungsliste ist zu groß.", "Cette liste de suivi est trop volumineuse.", "Esta lista de seguimiento es demasiado grande."],
+    ["No game in the table has a price seen in the last week.", "לאף משחק בטבלה אין מחיר שנראה בשבוע האחרון.", "Ни у одной игры в таблице нет цены, увиденной за последнюю неделю.", "Żadna gra w tabeli nie ma ceny widzianej w ostatnim tygodniu.", "Kein Spiel in der Tabelle hat einen Preis aus der letzten Woche.", "Aucun jeu du tableau n'a de prix vu la semaine dernière.", "Ningún juego de la tabla tiene un precio visto en la última semana."],
   ]);
 })();

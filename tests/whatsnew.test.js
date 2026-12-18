@@ -52,6 +52,8 @@ describe("the what's-new tab", () => {
     expect(document.getElementById("wnName").textContent).toBe("5.0.0 “Watchtower”");
     const kinds = [...document.querySelectorAll("#wnBody .wn-kind")].map((h) => h.textContent);
     expect(kinds).toEqual(["New", "Changed", "Fixed"]);
+    // One version: no heading level is skipped under the page's h1.
+    expect([...document.querySelectorAll("#wnBody .wn-kind")].every((h) => h.tagName === "H2")).toBe(true);
     const api = window.GOGPlusChangelog;
     expect(api.KINDS["5.0.0"]).toHaveLength(api.CHANGELOG["5.0.0"].length);
     expect(document.querySelectorAll("#wnBody li")).toHaveLength(api.CHANGELOG["5.0.0"].length);

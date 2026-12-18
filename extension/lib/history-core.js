@@ -233,11 +233,21 @@
     return Object.assign(write, { remove });
   }
 
+  /** Longest a price may stay down and still be a sale; past it, it is the game's new price. */
+  const SALE_MAX_DAYS = 60;
+  /** @param {unknown} d @returns {number | null} */
+  const dayNumber = (d) => {
+    const t = typeof d === "string" ? Date.parse(`${d}T00:00:00Z`) : NaN;
+    return Number.isFinite(t) ? Math.round(t / 864e5) : null;
+  };
+
   /**
    * The sales in one game's history (one currency): runs of prices at least 15%
-   * under the highest price seen, and the usual sale price, the median of each
-   * run's lowest price. Only prices the user saw count, so it says "you saw".
-   * @param {Array<{ p: number }>} entries oldest first
+   * under the price just before them, and the usual sale price, the median of each
+   * run's lowest price. A price that stays down for more than SALE_MAX_DAYS is the
+   * game's new price, not a sale, and a price rise is not a sale of the old price.
+   * Only prices the user saw count, so it says "you saw".
+   * @param {Array<{ p: number, d?: string, l?: string }>} entries oldest first
    * @returns {{ regular: number, runs: Array<{ from: number, to: number, low: number }>, usual: number | null }}
    */
   function saleStats(entries) {
@@ -247,13 +257,30 @@
     const runs = [];
     /** @type {{ from: number, to: number, low: number } | null} */
     let run = null;
+    /** The price the current stretch is measured against: the last one that wasn't a sale. */
+    let level = 0;
+    /** @type {number | null} */
+    let runStart = null;
     entries.forEach((e, i) => {
-      if (Number.isFinite(e.p) && e.p > 0 && e.p <= regular * 0.85) {
-        if (run) {
-          run.to = i;
-          run.low = Math.min(run.low, e.p);
-        } else runs.push((run = { from: i, to: i, low: e.p }));
-      } else run = null;
+      if (!(Number.isFinite(e.p) && e.p > 0)) return;
+      if (!level || e.p > level * 0.85) {
+        run = null;
+        level = e.p;
+        return;
+      }
+      if (!run) runStart = dayNumber(e.d);
+      const seen = dayNumber(e.l || e.d);
+      if (runStart !== null && seen !== null && seen - runStart > SALE_MAX_DAYS) {
+        // Down for too long to be a sale: the game simply costs less now.
+        if (run) runs.pop();
+        run = null;
+        level = e.p;
+        return;
+      }
+      if (run) {
+        run.to = i;
+        run.low = Math.min(run.low, e.p);
+      } else runs.push((run = { from: i, to: i, low: e.p }));
     });
     const lows = runs.map((r) => r.low).sort((a, b) => a - b);
     const mid = lows.length >> 1;

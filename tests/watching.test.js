@@ -186,12 +186,19 @@ describe("the Watching tools", () => {
     expect($("watchUndo").hidden).toBe(true);
   });
 
-  it("exports the watch list and the table", () => {
+  it("exports the watch list and the table", async () => {
     const made = [];
     URL.createObjectURL = vi.fn((b) => { made.push(b); return "blob:x"; });
     URL.revokeObjectURL = vi.fn();
     $("watchExport").click();
     $("watchExportCsv").click();
     expect(made.map((b) => b.type)).toEqual(["application/json", "text/csv"]);
+    const { priceAlerts } = await getLocal(["priceAlerts"]);
+    const file = JSON.parse(await made[0].text());
+    expect(file.format).toBe("gog-enhancer-watchlist");
+    expect(Object.keys(file.targets).sort()).toEqual(Object.keys(priceAlerts || {}).sort());
+    const csv = await made[1].text();
+    expect(csv.split("\r\n")[0]).toBe("\ufeffTitle,Slug,Last seen price,Currency,Lowest you saw,Target,Target currency,Why");
+    expect(csv.split("\r\n").length - 2).toBe(document.querySelectorAll("#watchBody tr").length);
   });
 });
