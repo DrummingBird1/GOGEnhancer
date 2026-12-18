@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Same allow-list as build.ps1 — what ships. */
+/** Same allow-list as scripts/build.ps1 — what ships. */
 export const INCLUDE = ["_locales", "background", "content", "icons", "lib", "onboarding", "options", "popup", "tags", "tour", "manifest.json"];
 
 export const GECKO_ID = "gog-enhancer@drummingbird1.github.io";

@@ -1,2 +1,2 @@
 @AGENTS.md
-@AGENTS.local.md
+@.artifacts/AGENTS.local.md

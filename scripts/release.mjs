@@ -125,7 +125,7 @@ function main(argv) {
     write("extension/lib/changelog.js", addChangelogJsStub(read("extension/lib/changelog.js"), version));
     write("docs/changelog.html", addChangelogHtmlStub(read("docs/changelog.html"), version, tagline));
     run("uv", ["run", "--with", "pillow", "python", "generate_release_banner.py", "--version", version, "--tagline", tagline, ...(highlights ? ["--highlights", highlights] : [])], { cwd: join(ROOT, "store-assets", "release-images") });
-    console.log(`\nDone. Now:\n  1. replace every TODO in extension/lib/changelog.js and docs/changelog.html\n  2. update README.md / README.he.md / PRIVACY.md / store-assets/STORE_LISTING.md if features or permissions changed\n  3. node scripts/release.mjs ${version} --commit`);
+    console.log(`\nDone. Now:\n  1. replace every TODO in extension/lib/changelog.js and docs/changelog.html\n  2. update README.md / documentation/readme/README.he.md / documentation/PRIVACY.md / store-assets/STORE_LISTING.md if features or permissions changed\n  3. node scripts/release.mjs ${version} --commit`);
     return 0;
   }
 
@@ -141,7 +141,7 @@ function main(argv) {
     run("npm", ["test"]);
     run("npm", ["run", "lint"]);
     run("npm", ["run", "typecheck"]);
-    run("pwsh", ["-NoProfile", "-File", "./build.ps1"]);
+    run("pwsh", ["-NoProfile", "-File", "./scripts/build.ps1"]);
     const who = ["-c", `user.email=${NOREPLY}`, "-c", "user.name=DrummingBird1"];
     execFileSync("git", ["-c", `safe.directory=${ROOT}`, ...who, "add", "-A"], { cwd: ROOT, stdio: "inherit" });
     execFileSync("git", ["-c", `safe.directory=${ROOT}`, ...who, "commit", "-m", `v${version}`], { cwd: ROOT, stdio: "inherit" });
