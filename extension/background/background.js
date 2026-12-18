@@ -897,14 +897,18 @@ async function ensureAlarms() {
 }
 
 chrome.runtime.onInstalled.addListener(async (details) => {
+  // Read before the migrations stamp it: no stored version means a new profile.
+  const { settingsVersion: storedVersion } = await new Promise((r) => chrome.storage.sync.get("settingsVersion", r));
   await self.GOGPlusMigrations.run();
   await ensureDefaults();
   await ensureAlarms();
 
   if (details.reason === "install") {
     // Nothing is "new" to a new user: the popup's update summary starts with
-    // the next release, not with notes written for people upgrading.
-    await self.GOGPlusStorage.set({ lastSeenVersion: chrome.runtime.getManifest().version });
+    // the next release, not with notes written for people upgrading. A browser
+    // can also say "install" for a profile that has data (an unpacked folder
+    // reloaded with changed files): that one keeps its summary.
+    if (storedVersion === undefined) await self.GOGPlusStorage.set({ lastSeenVersion: chrome.runtime.getManifest().version });
     chrome.tabs.create({
       url: chrome.runtime.getURL("onboarding/onboarding.html"),
     });

@@ -72,6 +72,24 @@ const local = {
   gameFacts: { alpha_game: { t: 1790000000000, title: "Alpha Game", rd: "2015-05-19" } },
 };
 
+// UPGRADE_LARGE=1: a long-time user's amount of data on top — 1,500 games of
+// price history (25 points each, about 1.7 MB, under 4.5.x's 2 MB budget) and
+// 400 games on the watch list — to show the update keeps it all and the pages
+// stay quick with it.
+const LARGE = process.env.UPGRADE_LARGE === "1";
+if (LARGE) {
+  const cur = ["USD", "EUR", "ILS", "PLN"];
+  for (let g = 0; g < 1500; g++) {
+    const slug = `big_game_${g}`;
+    local.priceHistory[slug] = Array.from({ length: 25 }, (_, i) => {
+      const day = new Date(Date.UTC(2025, 0, 1 + i * 14)).toISOString().slice(0, 10);
+      const p = Math.round((10 + (g % 50) + (i % 5 === 0 ? -5 : 0)) * 100) / 100;
+      return i % 5 === 0 ? { d: day, p, c: cur[g % 4], b: p + 5 } : { d: day, p, c: cur[g % 4] };
+    });
+    if (g < 400) local.priceAlerts[slug] = { threshold: 8 + (g % 30), currency: cur[g % 4], createdAt: 1790000000000 + g };
+  }
+}
+
 // 3. Start the old release on a fresh profile and seed it.
 let h = await startHarness({ extPath: extDir, userDataDir: profile });
 const extId = h.extId;
@@ -230,6 +248,21 @@ async function pageErrors(url, wait = 1500) {
   const c = await page.evaluate(() => ({ bar: !!document.getElementById("gog-plus-catbar"), presets: document.getElementById("gog-plus-cat-presets")?.options.length }));
   check("catalog: the bar mounts and the old saved search is offered", c.bar && c.presets >= 2 && errors.length === 0, JSON.stringify({ c, errors }));
   await page.close();
+}
+
+if (LARGE) {
+  const t0 = Date.now();
+  const { page, errors } = await pageErrors(`chrome-extension://${extId}/tags/tags.html#watching`, 500);
+  await page.waitForFunction(() => document.querySelectorAll("#watchBody tr").length > 0, null, { timeout: 15000 }).catch(() => {});
+  const rows = await page.evaluate(() => document.querySelectorAll("#watchBody tr").length);
+  check("large data: the Watching view lists the 400 followed games without errors", rows >= 400 && errors.length === 0, JSON.stringify({ rows, ms: Date.now() - t0, errors }));
+  await page.close();
+  const t1 = Date.now();
+  const pop = await pageErrors(`chrome-extension://${extId}/popup/popup.html`, 0);
+  await pop.page.waitForSelector("#whatsNewList li", { timeout: 10000 }).catch(() => {});
+  const popMs = Date.now() - t1;
+  check("large data: the popup opens within 3 seconds, without errors", popMs < 3000 && pop.errors.length === 0, JSON.stringify({ popMs, errors: pop.errors }));
+  await pop.page.close();
 }
 
 const failed = results.filter((r) => !r).length;

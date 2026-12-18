@@ -296,6 +296,12 @@ describe("onInstalled", () => {
     expect((await getLocal(["lastSeenVersion"])).lastSeenVersion).toBe("5.0.0");
   });
 
+  it("an 'install' for a profile that already has data keeps the update summary", async () => {
+    await setSync({ settingsVersion: 3 });
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "install" })));
+    expect((await getLocal(["lastSeenVersion"])).lastSeenVersion).toBeFalsy();
+  });
+
   it("keeps the look of an existing profile and starts a new one quiet", async () => {
     await setSync({ settingsVersion: 3, targetCurrency: "EUR" });
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.5.2" })));
