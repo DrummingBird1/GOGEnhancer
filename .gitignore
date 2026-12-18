@@ -13,12 +13,11 @@ archive/
 
 # Personal assistant setup (kept local)
 .claude/
-CLAUDE.md
 .vscode/
 .idea/
 
-# Per-machine assistant files — personal, never shared
-AGENTS.md
+# Per-machine assistant files — personal, never shared (AGENTS.md and CLAUDE.md are tracked)
+AGENTS.local.md
 HANDOFF.local.md
 
 # A saved gog.com login for the logged-in e2e checks (node e2e/save-login.mjs) — a credential, never commit
