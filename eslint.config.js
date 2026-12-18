@@ -6,6 +6,7 @@ export default [
       "node_modules/**",
       ".vitest-cache/**",
       "dist/**",
+      "build/**",
       "coverage/**",
     ],
   },

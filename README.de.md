@@ -28,14 +28,14 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 | Datei / Ordner | Zweck |
 |---|---|
 | **`extension/`** | **Die auslieferbare Erweiterung** — `manifest.json` plus `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Diesen Ordner lädst du mit „Entpackte Erweiterung laden“, und er wird auch zur ZIP-Datei gepackt. |
-| **`store/`** | Store-Material, das **nicht** zur Erweiterung gehört: `STORE_LISTING.md` (Texte für das Dashboard), `listings/` (Store-Beschreibung, eine Datei pro Sprache), `screenshots/` (zehn pro Sprache, erzeugt von `e2e/store-screenshots.mjs`), `brand/` (Logo und Werbebilder), `release-images/` (Release-Banner, siehe `ARCHITECTURE.md`). Wird separat hochgeladen und nie in die ZIP-Datei gepackt. |
+| **`store-assets/`** | Store-Material, das **nicht** zur Erweiterung gehört: `STORE_LISTING.md` (Texte für das Dashboard), `listings/` (Store-Beschreibung, eine Datei pro Sprache), `screenshots/` (zehn pro Sprache, erzeugt von `e2e/store-screenshots.mjs`), `brand/` (Logo und Werbebilder), `release-images/` (Release-Banner, siehe `ARCHITECTURE.md`). Wird separat hochgeladen und nie in die ZIP-Datei gepackt. |
 | **`docs/`** | Die Website der Erweiterung auf GitHub Pages — Startseite, Anleitung, Datenschutzerklärung, Änderungsprotokoll. |
 | `PRIVACY.md` | Datenschutzerklärung (auch unter einer öffentlichen Adresse erreichbar: `docs/privacy.html`) |
 | `README.he.md`, `README.ru.md`, `README.pl.md`, `README.de.md`, `README.fr.md`, `README.es.md`, `README.zh-CN.md`, `README.pt-BR.md` | Vollständige Übersetzungen dieser Datei, je eine pro Oberflächensprache |
 | `LICENSE` | MIT-Lizenz |
-| `build.ps1` | Build-Skript — packt `extension/` in `dist/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` baut die experimentelle Firefox-ZIP) |
+| `build.ps1` | Build-Skript — packt `extension/` in `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` baut die experimentelle Firefox-ZIP) |
 | `scripts/`, `e2e/` | Release-Skript (`release.mjs`), der Firefox-Build und die End-to-End-Werkzeuge: die Playwright-Suite (Fixtures, Live-Seite, angemeldet), ein Performance-Budget, ein Struktur-Rekorder, Screenshot-Regression, ein Textsammler für die Übersetzungen und der Store-Screenshot-Generator. Nur lokal, nichts davon wird ausgeliefert. |
-| `dist/` | Build-Ergebnisse (in gitignore). Von `build.ps1` erzeugt |
+| `dist/` | Nur die Upload-Pakete, ein Ordner pro Browser (`chrome/`, `edge/`, `firefox/`) und `SHA256SUMS.txt`, erzeugt von `npm run package` (in gitignore). Die Build-Schritte schreiben nach `build/` |
 | `tests/`, `package.json`, `vitest.config.js`, `eslint.config.js` | Vitest und ESLint für die reinen Hilfsmodule. Nicht in der ZIP der Erweiterung enthalten. |
 | `.github/workflows/` | GitHub Actions: `test.yml` führt Lint und Tests bei Push/PR aus, `release.yml` baut die ZIP und veröffentlicht ein Release beim Push eines `v*.*.*`-Tags, `canary.yml` ist eine geplante Prüfung der Live-Seite |
 | `ARCHITECTURE.md` | Architekturnotizen — Aufbau, Speicher, Ladereihenfolge, Datenschutzgrenzen |

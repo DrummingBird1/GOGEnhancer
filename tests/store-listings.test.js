@@ -1,5 +1,5 @@
 // The store description for every language: one plain-text file per
-// `extension/_locales` folder in `store/listings/`, pasted as-is into the
+// `extension/_locales` folder in `store-assets/listings/`, pasted as-is into the
 // Chrome Web Store, Edge Add-ons and addons.mozilla.org. This fails when a
 // language has no file, a required link is missing, Markdown slips in (the
 // Chrome and Edge forms show it literally), a text outgrows a store's limit,
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LOCALES_DIR = join(ROOT, "extension", "_locales");
-const LISTINGS_DIR = join(ROOT, "store", "listings");
+const LISTINGS_DIR = join(ROOT, "store-assets", "listings");
 const LOCALES = readdirSync(LOCALES_DIR, { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
@@ -45,7 +45,7 @@ describe("store descriptions", () => {
     expect(LOCALES.length).toBeGreaterThanOrEqual(9);
   });
 
-  it("has nothing in store/listings but the language files and the index", () => {
+  it("has nothing in store-assets/listings but the language files and the index", () => {
     const extra = readdirSync(LISTINGS_DIR).filter((f) => f !== "README.md" && !LOCALES.includes(f.replace(/\.txt$/, "")));
     expect(extra).toEqual([]);
   });

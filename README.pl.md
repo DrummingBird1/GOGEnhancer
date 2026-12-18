@@ -28,14 +28,14 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 | Plik / folder | Przeznaczenie |
 |---|---|
 | **`extension/`** | **Samo rozszerzenie** — `manifest.json` oraz `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Ten folder wczytujesz jako „Załaduj rozpakowane” i to on trafia do pliku zip. |
-| **`store/`** | Materiały dla sklepu, które **nie należą** do rozszerzenia: `STORE_LISTING.md` (teksty do panelu), `listings/` (opis sklepu, po jednym pliku na język), `screenshots/` (po dziesięć na język, generowane przez `e2e/store-screenshots.mjs`), `brand/` (logo i grafiki promocyjne), `release-images/` (banery wydań, zob. `ARCHITECTURE.md`). Wysyłane osobno, nigdy nie trafiają do zip. |
+| **`store-assets/`** | Materiały dla sklepu, które **nie należą** do rozszerzenia: `STORE_LISTING.md` (teksty do panelu), `listings/` (opis sklepu, po jednym pliku na język), `screenshots/` (po dziesięć na język, generowane przez `e2e/store-screenshots.mjs`), `brand/` (logo i grafiki promocyjne), `release-images/` (banery wydań, zob. `ARCHITECTURE.md`). Wysyłane osobno, nigdy nie trafiają do zip. |
 | **`docs/`** | Strona rozszerzenia na GitHub Pages — strona główna, przewodnik, polityka prywatności, lista zmian. |
 | `PRIVACY.md` | Polityka prywatności (dostępna też pod publicznym adresem `docs/privacy.html`) |
 | `README.he.md`, `README.ru.md`, `README.pl.md`, `README.de.md`, `README.fr.md`, `README.es.md`, `README.zh-CN.md`, `README.pt-BR.md` | Pełne tłumaczenia tego pliku — po jednym na język interfejsu |
 | `LICENSE` | Licencja MIT |
-| `build.ps1` | Skrypt budowania — pakuje `extension/` do `dist/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` buduje eksperymentalny zip dla Firefoksa) |
+| `build.ps1` | Skrypt budowania — pakuje `extension/` do `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` buduje eksperymentalny zip dla Firefoksa) |
 | `scripts/`, `e2e/` | Skrypt wydania (`release.mjs`), kompilacja dla Firefoksa i testy end-to-end: zestaw Playwright (fixtures, żywa strona, z logowaniem), budżet wydajności, rejestrator struktury strony, porównywanie zrzutów ekranu, narzędzie do zbierania tekstów do tłumaczeń i generator zrzutów dla sklepu. Tylko lokalnie, nic z tego nie trafia do rozszerzenia. |
-| `dist/` | Wyniki budowania (w gitignore). Tworzone przez `build.ps1` |
+| `dist/` | Tylko paczki do wysłania, jeden folder na przeglądarkę (`chrome/`, `edge/`, `firefox/`) i `SHA256SUMS.txt`, tworzone przez `npm run package` (w gitignore). Kroki budowania zapisują do `build/` |
 | `tests/`, `package.json`, `vitest.config.js`, `eslint.config.js` | Vitest i ESLint dla czystych modułów pomocniczych. Nie trafiają do zip rozszerzenia. |
 | `.github/workflows/` | GitHub Actions: `test.yml` uruchamia lint i testy przy push/PR, `release.yml` buduje zip i publikuje wydanie po wypchnięciu tagu `v*.*.*`, `canary.yml` to cykliczne sprawdzanie żywej strony |
 | `ARCHITECTURE.md` | Notatki o architekturze — układ, przechowywanie, kolejność ładowania, granice prywatności |

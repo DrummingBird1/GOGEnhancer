@@ -1,10 +1,10 @@
-// Checks the files that would actually be submitted: unpacks dist/*.zip, compares
+// Checks the files that would actually be submitted: unpacks dist/<browser>/*.zip, compares
 // every file with the source, makes sure everything the manifest and the pages
 // point at is inside, that nothing private or development-only came along, and
 // then loads the UNPACKED ZIP (not the source folder) into a browser and
 // exercises it.
 //
-//   npm run build (build.ps1) && npm run build:firefox, then: node e2e/zip-check.mjs
+//   npm run package (writes dist/chrome/, dist/edge/, dist/firefox/), then: node e2e/zip-check.mjs
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -35,15 +35,20 @@ const entryNames = (zip) => {
 };
 const unzip = (zip, out) => execFileSync("powershell", ["-NoProfile", "-Command", `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${out}' -Force`]);
 
+const VERSION = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8")).version;
+/** @param {string} store chrome, edge or firefox */
+const pkg = (store) => join(ROOT, "dist", store, `gog-enhancer-v${VERSION}-${store}.zip`);
+check("the Edge package is the Chrome one", sha(pkg("edge")) === sha(pkg("chrome")));
+
 const work = mkdtempSync(join(tmpdir(), "gog-enhancer-zip-"));
 const webDir = join(work, "web");
 const ffDir = join(work, "ff");
-unzip(join(ROOT, "dist", "gog-enhancer-webstore.zip"), webDir);
-unzip(join(ROOT, "dist", "gog-enhancer-firefox.zip"), ffDir);
+unzip(pkg("chrome"), webDir);
+unzip(pkg("firefox"), ffDir);
 
-for (const [label, dir, firefox, zip] of [["Chrome zip", webDir, false, "webstore"], ["Firefox zip", ffDir, true, "firefox"]]) {
+for (const [label, dir, firefox, store] of [["Chrome zip", webDir, false, "chrome"], ["Firefox zip", ffDir, true, "firefox"]]) {
   console.log(`\n${label}`);
-  const names = entryNames(join(ROOT, "dist", `gog-enhancer-${zip}.zip`)).filter((n) => !/[\\/]$/.test(n));
+  const names = entryNames(pkg(store)).filter((n) => !/[\\/]$/.test(n));
   const onDisk = walk(dir).sort();
   check(`the ${names.length} entry names use forward slashes and match the files`, names.length > 0 && JSON.stringify(names.sort()) === JSON.stringify(onDisk), names.filter((n) => !onDisk.includes(n)).slice(0, 3).join(", "));
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
@@ -101,7 +106,7 @@ for (const [label, dir, firefox, zip] of [["Chrome zip", webDir, false, "webstor
   const sourceFiles = new Set(walk(join(ROOT, "extension")));
   const left = [...sourceFiles].filter((f) => !files.has(f));
   check(`the zip leaves out only what the build allow-list excludes (${left.length} source file(s) not shipped)`, true, left.join(", "));
-  const size = statSync(join(ROOT, "dist", firefox ? "gog-enhancer-firefox.zip" : "gog-enhancer-webstore.zip")).size;
+  const size = statSync(pkg(store)).size;
   check(`size is ${(size / 1024).toFixed(0)} KB (store limit is 2 GB; under 1 MB is lean)`, size < 1024 * 1024);
 
   if (firefox) {

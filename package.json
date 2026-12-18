@@ -26,7 +26,7 @@
     "e2e:structure": "node e2e/structure.mjs",
     "package": "node scripts/package.mjs",
     "build:firefox": "node scripts/build-firefox.mjs",
-    "lint:firefox": "node scripts/build-firefox.mjs --no-zip && npx --yes web-ext@latest lint -s dist/firefox"
+    "lint:firefox": "node scripts/build-firefox.mjs --no-zip && npx --yes web-ext@latest lint -s build/firefox"
   },
   "devDependencies": {
     "@types/chrome": "^0.2.9",

@@ -12,21 +12,25 @@ const { version } = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.js
 
 describe("store pictures", () => {
   it.each(LOCALES)("%s has its full set: ten screenshots, the tile and the banner", (loc) => {
-    const dir = join(ROOT, "store", "screenshots", loc);
+    const dir = join(ROOT, "store-assets", "screenshots", loc);
     const have = existsSync(dir) ? readdirSync(dir) : [];
     expect([...SHOTS, ...PROMOS].filter((n) => !have.includes(`${n}.png`))).toEqual([]);
   });
 
   it("keeps only the current release banner", () => {
-    const banners = readdirSync(join(ROOT, "store", "release-images")).filter((n) => n.endsWith(".png"));
+    const banners = readdirSync(join(ROOT, "store-assets", "release-images")).filter((n) => n.endsWith(".png"));
     expect(banners).toEqual([`v${version}.png`]);
   });
 
-  it("has no package of another version in dist/", () => {
+  // dist/ is local only (git-ignored), so these check a packed checkout and pass on a fresh one.
+  it("keeps dist/ to the upload packages: one folder per browser and the checksums", () => {
     const dist = join(ROOT, "dist");
     if (!existsSync(dist)) return;
-    const old = readdirSync(dist).filter((n) => /^gog-enhancer-v\d/.test(n) && !n.startsWith(`gog-enhancer-v${version}-`));
-    expect(old).toEqual([]);
+    expect(readdirSync(dist).filter((n) => !["chrome", "edge", "firefox", "SHA256SUMS.txt"].includes(n))).toEqual([]);
+    for (const b of ["chrome", "edge", "firefox"]) {
+      if (!existsSync(join(dist, b))) continue;
+      expect(readdirSync(join(dist, b)), `dist/${b}`).toEqual([`gog-enhancer-v${version}-${b}.zip`]);
+    }
   });
 
   it("keeps the archive out of git", () => {

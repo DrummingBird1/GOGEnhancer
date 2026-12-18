@@ -28,14 +28,14 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 | Archivo / carpeta | Finalidad |
 |---|---|
 | **`extension/`** | **La extensión que se distribuye** — `manifest.json` más `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Es la carpeta que cargas con «Cargar descomprimida» y la que se empaqueta en el zip. |
-| **`store/`** | Material para la tienda que **no forma parte** de la extensión: `STORE_LISTING.md` (textos para el panel), `listings/` (descripción de la tienda, un archivo por idioma), `screenshots/` (diez por idioma, generadas por `e2e/store-screenshots.mjs`), `brand/` (logotipo e imágenes promocionales), `release-images/` (banners de versión, véase `ARCHITECTURE.md`). Se sube aparte y nunca se incluye en el zip. |
+| **`store-assets/`** | Material para la tienda que **no forma parte** de la extensión: `STORE_LISTING.md` (textos para el panel), `listings/` (descripción de la tienda, un archivo por idioma), `screenshots/` (diez por idioma, generadas por `e2e/store-screenshots.mjs`), `brand/` (logotipo e imágenes promocionales), `release-images/` (banners de versión, véase `ARCHITECTURE.md`). Se sube aparte y nunca se incluye en el zip. |
 | **`docs/`** | El sitio web de la extensión en GitHub Pages — página de inicio, guía, política de privacidad, registro de cambios. |
 | `PRIVACY.md` | Política de privacidad (también disponible en una dirección pública: `docs/privacy.html`) |
 | `README.he.md`, `README.ru.md`, `README.pl.md`, `README.de.md`, `README.fr.md`, `README.es.md`, `README.zh-CN.md`, `README.pt-BR.md` | Traducciones completas de este archivo, una por idioma de interfaz |
 | `LICENSE` | Licencia MIT |
-| `build.ps1` | Script de compilación — empaqueta `extension/` en `dist/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` genera el zip experimental para Firefox) |
+| `build.ps1` | Script de compilación — empaqueta `extension/` en `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` genera el zip experimental para Firefox) |
 | `scripts/`, `e2e/` | Script de publicación (`release.mjs`), la compilación para Firefox y las herramientas de extremo a extremo: la suite de Playwright (fixtures, sitio real, con sesión iniciada), un presupuesto de rendimiento, un registrador de estructura, regresión de capturas, un recolector de textos para las traducciones y el generador de capturas para la tienda. Solo en local; nada de esto se distribuye. |
-| `dist/` | Resultados de compilación (ignorados por git). Los regenera `build.ps1` |
+| `dist/` | Solo los paquetes que se suben, una carpeta por navegador (`chrome/`, `edge/`, `firefox/`) y `SHA256SUMS.txt`, generados por `npm run package` (ignorados por git). Los pasos de compilación escriben en `build/` |
 | `tests/`, `package.json`, `vitest.config.js`, `eslint.config.js` | Vitest y ESLint para los módulos de utilidad puros. No se incluyen en el zip de la extensión. |
 | `.github/workflows/` | GitHub Actions: `test.yml` ejecuta lint y pruebas en cada push/PR, `release.yml` genera el zip y publica una versión al subir una etiqueta `v*.*.*`, `canary.yml` es una comprobación programada del sitio real |
 | `ARCHITECTURE.md` | Notas de arquitectura — estructura, almacenamiento, orden de carga, límites de privacidad |

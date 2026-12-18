@@ -28,15 +28,15 @@
 | קובץ / תיקייה | תפקיד |
 |---|---|
 | **`extension/`** | **התוסף עצמו** — `manifest.json` + `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. זו התיקייה שטוענים דרך "Load unpacked", וזו התיקייה היחידה שנארזת ל-zip. |
-| **`store/`** | חומרי Web-Store שהם **לא** חלק מהתוסף: `STORE_LISTING.md` (טקסט ללוח הבקרה), `screenshots/` (5 תמונות למסך החנות, נוצרות מחדש על ידי `e2e/store-screenshots.mjs`), `release-images/` (סקריפט ליצירת תמונת באנר לכל גרסה, ראו `ARCHITECTURE.md`). מועלים/משמשים בנפרד, לא נכללים ב-zip. |
+| **`store-assets/`** | חומרי Web-Store שהם **לא** חלק מהתוסף: `STORE_LISTING.md` (טקסט ללוח הבקרה), `screenshots/` (5 תמונות למסך החנות, נוצרות מחדש על ידי `e2e/store-screenshots.mjs`), `release-images/` (סקריפט ליצירת תמונת באנר לכל גרסה, ראו `ARCHITECTURE.md`). מועלים/משמשים בנפרד, לא נכללים ב-zip. |
 | **`docs/`** | אתר התדמית של התוסף, מתארח ב-GitHub Pages — עמוד נחיתה, מדריך, מדיניות פרטיות, יומן שינויים. |
 | `PRIVACY.md` | מדיניות הפרטיות — מתארחת גם בכתובת ציבורית (`docs/privacy.html`) לפני הגשה לחנות הרחבות |
 | `README.he.md` | הקובץ הזה |
 | `README.ru.md`, `README.pl.md`, `README.de.md`, `README.fr.md`, `README.es.md`, `README.zh-CN.md`, `README.pt-BR.md` | תרגומים מלאים של הקובץ, אחד לכל שפת ממשק |
 | `LICENSE` | רישיון MIT |
-| `build.ps1` | סקריפט build — אורז את `extension/` ל-`dist/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` בונה את ה-zip הניסיוני של Firefox) |
+| `build.ps1` | סקריפט build — אורז את `extension/` ל-`build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` בונה את ה-zip הניסיוני של Firefox) |
 | `scripts/`, `e2e/` | סקריפט release (`release.mjs`), בניית Firefox, וכלי ה-end-to-end: חבילת Playwright (fixtures, חי, מחובר), תקציב ביצועים, מקליט מבנה, רגרסיית צילומי מסך, אוסף מחרוזות לתרגומים ומחולל צילומי החנות. מקומי בלבד; שום דבר מזה לא נשלח. |
-| `dist/` | פלטי build (לא נכללים ב-git). נוצרים מחדש על ידי `build.ps1` |
+| `dist/` | רק החבילות שמעלים, תיקייה לכל דפדפן (`chrome/`, `edge/`, `firefox/`) ו-`SHA256SUMS.txt`, נוצרות על ידי `npm run package` (לא נכללות ב-git). שלבי ה-build כותבים ל-`build/` |
 | `tests/`, `package.json`, `vitest.config.js`, `eslint.config.js` | סביבת Vitest + ESLint למודולי utility. לא נשלח בתוך ה-zip של התוסף. |
 | `.github/workflows/` | GitHub Actions: `test.yml` מריץ lint+tests על כל push/PR, `release.yml` בונה את ה-zip ומפרסם Release בכל push של tag בפורמט `v*.*.*`, `canary.yml` בדיקה מתוזמנת של האתר החי |
 | `ARCHITECTURE.md` | הערות ארכיטקטורה — מבנה, אחסון, סדר טעינה וגבולות פרטיות |

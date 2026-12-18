@@ -1,6 +1,6 @@
-// Builds a Firefox variant of the extension into dist/firefox (and a zip next to it).
+// Builds a Firefox variant of the extension into build/firefox (and a zip next to it).
 //
-//   node scripts/build-firefox.mjs            writes dist/firefox/ and dist/gog-enhancer-firefox.zip
+//   node scripts/build-firefox.mjs            writes build/firefox/ and build/gog-enhancer-firefox.zip
 //   node scripts/build-firefox.mjs --no-zip   only the folder (what `web-ext lint` / `web-ext run` want)
 //
 // The source stays one extension for every browser; only manifest.json differs:
@@ -11,7 +11,7 @@
 //     what the extension collects: nothing, the developer receives no data.
 //
 // What is NOT verified: there is no Firefox on the machine this was written on, so the
-// build has been linted (`npx web-ext lint -s dist/firefox`) but never run in Firefox.
+// build has been linted (`npx web-ext lint -s build/firefox`) but never run in Firefox.
 // Folder sync needs the File System Access API, which Firefox doesn't have — that card
 // shows its "not supported in this browser" note there, everything else is plain
 // WebExtension API.
@@ -69,7 +69,7 @@ function archiveOlder(out, version) {
   if (!old || old === version) return;
   const dir = join(ROOT, "archive", old);
   mkdirSync(dir, { recursive: true });
-  const zipPath = join(ROOT, "dist", "gog-enhancer-firefox.zip");
+  const zipPath = join(ROOT, "build", "gog-enhancer-firefox.zip");
   for (const [from, name] of [[zipPath, "gog-enhancer-firefox.zip"], [out, "firefox"]]) {
     if (!existsSync(from)) continue;
     const to = existsSync(join(dir, name)) ? join(dir, `${name}.${Date.now()}`) : join(dir, name);
@@ -79,7 +79,7 @@ function archiveOlder(out, version) {
 }
 
 function build({ zip }) {
-  const out = join(ROOT, "dist", "firefox");
+  const out = join(ROOT, "build", "firefox");
   archiveOlder(out, JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8")).version);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -92,7 +92,7 @@ function build({ zip }) {
   console.log(`Built ${out} (v${chrome.version})`);
 
   if (!zip) return;
-  const zipPath = join(ROOT, "dist", "gog-enhancer-firefox.zip");
+  const zipPath = join(ROOT, "build", "gog-enhancer-firefox.zip");
   rmSync(zipPath, { force: true });
   // PowerShell 7, not Windows PowerShell: the old one writes entry names with backslashes,
   // and Firefox then finds no file that sits in a folder.

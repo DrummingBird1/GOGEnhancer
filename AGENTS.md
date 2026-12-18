@@ -23,13 +23,13 @@ GOG Enhancer is an unofficial, privacy-first Chromium extension (Manifest V3) th
 
 - Browser extension in vanilla JavaScript and CSS, no framework and no bundler. The shippable code is entirely under `extension/` (`_locales/`, `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`, `manifest.json`).
 - Tooling around it: Vitest with happy-dom, ESLint, `tsc --noEmit` over JSDoc-annotated modules, and Playwright-driven end-to-end checks in `e2e/` (local only: CI has no browser).
-- Other folders: `store/` (Web Store material, not shipped), `docs/` (the GitHub Pages site), `scripts/` (`verify.mjs`, `release.mjs`, `build-firefox.mjs`), `tests/`, `types/`. An experimental Firefox build is produced by `npm run build:firefox`.
+- Other folders: `store-assets/` (every store asset: listings, screenshots per language, promo tiles, logo, brand scripts, release banners; not shipped), `docs/` (the GitHub Pages site), `scripts/` (`verify.mjs`, `release.mjs`, `build-firefox.mjs`), `tests/`, `types/`. An experimental Firefox build is produced by `npm run build:firefox`.
 
 ## Run
 
 - `npm install` once. Load unpacked: `chrome://extensions` -> Developer mode -> Load unpacked -> pick the `extension/` folder, not the repository root.
 - Reload the extension on `chrome://extensions` after an edit, then refresh the gog.com tab.
-- Pack for the Web Store: `.\build.ps1` writes `dist/gog-enhancer-webstore.zip` (only `extension/` ships).
+- Pack for the stores: `npm run package` writes `dist/chrome/`, `dist/edge/` and `dist/firefox/` (one versioned zip each) and `dist/SHA256SUMS.txt`; only `extension/` ships. `dist/` holds nothing else: the build steps (`.\build.ps1`, `scripts/build-firefox.mjs`) write to `build/`.
 - Debugging tips (verbose logging, service-worker console, forcing background jobs) are in the "Running and debugging" section of `ARCHITECTURE.md`.
 
 ## Test
@@ -48,11 +48,11 @@ GOG Enhancer is an unofficial, privacy-first Chromium extension (Manifest V3) th
 - Do not describe an unfixed security problem in a public issue, PR or commit message; describe a fix neutrally.
 - Do not turn a failing check into a passing one by loosening it (a threshold, a timeout, an expectation). Find the cause; if the check is wrong, say why in the commit.
 - Stored data belongs to real users. Never rename an internal identifier (`gog-plus` / `GOGPlus`), and never change a storage shape without a migration and a test with the old shape.
-- Network and permissions are a promise. A new host, permission or request means updating `lib/net.js` (the allow-list), `PRIVACY.md`, `docs/privacy.html`, `store/STORE_LISTING.md` and `tests/privacy-audit.test.js` together. The default answer to a new permission is no.
+- Network and permissions are a promise. A new host, permission or request means updating `lib/net.js` (the allow-list), `PRIVACY.md`, `docs/privacy.html`, `store-assets/STORE_LISTING.md` and `tests/privacy-audit.test.js` together. The default answer to a new permission is no.
 - Every new visible string needs a row in every translation file (`tests/i18n-pages-data.test.js` tells you what is missing).
 - Only `content/gog-dom*.js` may look for gog.com's class names.
-- Documentation moves together: `README.md` and all its translations (`tests/readme-languages.test.js` keeps their structure identical), `PRIVACY.md` and `store/STORE_LISTING.md`, `extension/lib/changelog.js` and `docs/changelog.html` (a user-facing change gets an entry in both).
-- Brand and store images are generated, not hand-edited (`store/brand/`, `store/release-images/`, `e2e/store-screenshots.mjs`). Do not hand-edit `dist/`, `coverage/` or `node_modules/`.
+- Documentation moves together: `README.md` and all its translations (`tests/readme-languages.test.js` keeps their structure identical), `PRIVACY.md` and `store-assets/STORE_LISTING.md`, `extension/lib/changelog.js` and `docs/changelog.html` (a user-facing change gets an entry in both).
+- Brand and store images are generated, not hand-edited (`store-assets/brand/`, `store-assets/release-images/`, `e2e/store-screenshots.mjs`). Do not hand-edit `dist/`, `build/`, `coverage/` or `node_modules/`.
 - The maintainer cuts releases (`scripts/release.mjs`). Never merge a release, tag, publish or submit to a store without the owner's explicit go-ahead in the current conversation.
 - If you use a git identity for commits, use the one configured in the repository; never a personal e-mail address.
 

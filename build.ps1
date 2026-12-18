@@ -4,20 +4,20 @@
     Build a Chrome Web Store-ready zip from the extension source.
 
 .DESCRIPTION
-    Produces dist/gog-enhancer-webstore.zip from the extension/ folder —
+    Produces build/gog-enhancer-webstore.zip from the extension/ folder —
     only the extension files (code, manifest, icons). README/PRIVACY/LICENSE,
-    the store/ folder (STORE_LISTING + screenshots), tests, and tooling all
+    the store-assets/ folder (STORE_LISTING + screenshots), tests, and tooling all
     stay out of the package.
 
 .EXAMPLE
     .\build.ps1
-    # writes dist/gog-enhancer-webstore.zip
+    # writes build/gog-enhancer-webstore.zip
 
 .EXAMPLE
-    .\build.ps1 -OutPath dist/gog-enhancer-v2.2.0.zip
+    .\build.ps1 -OutPath build/gog-enhancer-v2.2.0.zip
 #>
 param(
-    [string]$OutPath = "dist/gog-enhancer-webstore.zip"
+    [string]$OutPath = "build/gog-enhancer-webstore.zip"
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,7 +33,7 @@ $resolvedOut = if ([System.IO.Path]::IsPathRooted($OutPath)) {
     Join-Path $PSScriptRoot $OutPath
 }
 
-# Make sure the output directory exists (dist/ on a fresh checkout otherwise).
+# Make sure the output directory exists (build/ on a fresh checkout otherwise).
 $outDir = Split-Path -Parent $resolvedOut
 if ($outDir -and -not (Test-Path $outDir)) {
     New-Item -ItemType Directory -Path $outDir -Force | Out-Null
