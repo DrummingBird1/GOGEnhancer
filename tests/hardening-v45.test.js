@@ -58,6 +58,13 @@ describe("validate: sanitizeStorage", () => {
     expect(skipped.sort()).toEqual(["madeUpKey", "vatPercent"]);
   });
 
+  it("a backup from 5.0 carries no migration mark and none is reported as skipped", () => {
+    expect(V.PER_BROWSER_KEYS).toContain("langsRereadV5");
+    const { clean, skipped } = V.sanitizeStorage({ langsRereadV5: true, tags: { a_game: ["rpg"] } }, D);
+    expect(clean).toEqual({ tags: { a_game: ["rpg"] } });
+    expect(skipped).toEqual([]);
+  });
+
   it("keeps a history entry's last-seen day and list price only when they are valid", () => {
     const { clean } = V.sanitizeStorage(
       {

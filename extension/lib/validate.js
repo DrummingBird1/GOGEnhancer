@@ -21,6 +21,8 @@
     "syncFolderName", "lastFolderSyncAt", "syncBaseMeta", "syncConflicts",
     "autoSync", "autoBackup", "lastAutoBackupAt", "webhookUrl", "webhookEnabled",
     "notifyQueue", "tourSeen", "netLog", "failureLog", "failureSeenAt", "contractMisses", "storeLows", "updateDot",
+    // One-off migration marks: they describe this profile, not the user's data.
+    "langsRereadV5",
   ];
 
   /** Price points kept per game: the `historyMaxEntries` setting's range, and what an import may carry. */
