@@ -267,21 +267,18 @@ describe("onInstalled", () => {
     });
   });
 
-  it("puts a dot on the icon after an ordinary update, and opens no tab", async () => {
+  it("opens what's new after a patch too", async () => {
     const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.1" });
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.0" })));
     version.mockRestore();
-    expect(chrome.tabs.create).not.toHaveBeenCalled();
-    expect((await getLocal(["updateDot"])).updateDot).toBe("5.0.1");
-    expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: "•" });
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=5.0.0" });
   });
 
-  it("opens what's new in a tab for a major version", async () => {
+  it("opens no tab when the same version is reloaded", async () => {
     const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
-    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "4.5.2" })));
+    await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "5.0.0" })));
     version.mockRestore();
-    expect(chrome.tabs.create).toHaveBeenCalledTimes(1);
-    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=4.5.2" });
+    expect(chrome.tabs.create).not.toHaveBeenCalled();
   });
 
   it("keeps the look of an existing profile and starts a new one quiet", async () => {
@@ -294,14 +291,16 @@ describe("onInstalled", () => {
     expect(await getSync(keys)).toEqual({ theme: "native", drmFreeBanner: false, designInjection: false });
   });
 
-  it("shows the v4 tour once to someone updating from an older version", async () => {
+  it("offers the v4 tour on the what's-new page once to someone updating from an older version", async () => {
+    const version = vi.spyOn(chrome.runtime, "getManifest").mockReturnValue({ version: "5.0.0" });
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "3.0.0" })));
     expect(chrome.tabs.create).toHaveBeenCalledTimes(1);
-    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/tour.html" });
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=3.0.0&tour=1" });
     expect((await getLocal(["tourSeen"])).tourSeen).toBe("4");
     chrome.tabs.create.mockClear();
     await Promise.all(listeners.onInstalled.map((fn) => fn({ reason: "update", previousVersion: "3.0.0" })));
-    expect(chrome.tabs.create).not.toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/tour.html" }); // the tour never twice
+    version.mockRestore();
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://test-id/tour/whatsnew.html?from=3.0.0" }); // the tour never twice
   });
 
   it("fills in any settings keys missing from storage with defaults", async () => {

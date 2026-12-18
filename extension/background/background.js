@@ -909,19 +909,16 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     const version = chrome.runtime.getManifest().version;
     const from = details.previousVersion;
     if (!from || from === version) return; // a reload, not an update
+    // Every update, a patch too, opens the page that says what changed.
     const major = (/** @type {string} */ v) => parseInt(v.split(".")[0], 10) || 0;
     const { tourSeen } = await self.GOGPlusStorage.get({ tourSeen: "" });
+    let page = `tour/whatsnew.html?from=${encodeURIComponent(from)}`;
     if (major(from) < 4 && tourSeen !== "4") {
-      // Coming from before v4: the short tour, once.
+      // Coming from before v4: the page also offers the short tour, once.
       await self.GOGPlusStorage.set({ tourSeen: "4" });
-      chrome.tabs.create({ url: chrome.runtime.getURL("tour/tour.html") });
-    } else if (major(from) < major(version)) {
-      chrome.tabs.create({ url: chrome.runtime.getURL(`tour/whatsnew.html?from=${encodeURIComponent(from)}`) });
-    } else {
-      // Every other update only puts a dot on the icon, until the popup is opened.
-      await self.GOGPlusStorage.set({ updateDot: version });
-      await refreshWishlistBadge();
+      page += "&tour=1";
     }
+    chrome.tabs.create({ url: chrome.runtime.getURL(page) });
   }
 });
 

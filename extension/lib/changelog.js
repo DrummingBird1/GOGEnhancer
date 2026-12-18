@@ -112,10 +112,20 @@
       "📈 Opening your wishlist now updates the price history of the games on it",
       "🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded",
       "🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were",
-      "🔵 After small updates you'll see a dot on the icon instead of a new tab",
+      "🗞️ Every update now opens a page with what changed, and this popup shows a short summary",
       "🌐 Game pages now show every language a game supports, not only the first one",
     ],
   };
+
+  /** A version's name, shown on the what's-new page. @type {Record<string, string>} */
+  const TITLES = { "5.0.0": "Watchtower" };
+
+  /**
+   * What each line of a version is, in order: n = new, c = changed, f = fixed.
+   * The what's-new page groups by it; a version without one is a plain list.
+   * @type {Record<string, string>}
+   */
+  const KINDS = { "5.0.0": "nnnfnfccf" };
 
   // Dotted-numeric version compare (3.9.0 < 3.10.0, unlike string sort).
   // Returns -1 / 0 / 1 like a standard sort comparator.
@@ -157,7 +167,7 @@
     );
   }
 
-  const api = { CHANGELOG, compareVersions, versionsSince };
+  const api = { CHANGELOG, TITLES, KINDS, compareVersions, versionsSince };
   if (typeof window !== "undefined") window.GOGPlusChangelog = api;
   if (typeof self !== "undefined") self.GOGPlusChangelog = api;
 })();

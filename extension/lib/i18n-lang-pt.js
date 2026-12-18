@@ -158,7 +158,15 @@
     ["📈 Opening your wishlist now updates the price history of the games on it", "📈 Abrir sua lista de desejos agora atualiza o histórico de preços dos jogos dela"],
     ["🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded", "🛠️ Se o gog.com mudar e um preço não puder ser lido, você é avisado e nenhum preço errado é gravado"],
     ["🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were", "🌙 Novas instalações começam com um visual mais calmo e uma configuração mais curta. Seu visual e suas configurações continuam como estavam"],
-    ["🔵 After small updates you'll see a dot on the icon instead of a new tab", "🔵 Depois de atualizações pequenas, aparece um ponto no ícone em vez de uma nova aba"],
+    ["🗞️ Every update now opens a page with what changed, and this popup shows a short summary", "🗞️ Cada atualização agora abre uma página com as mudanças, e esta janela mostra um breve resumo"],
     ["🌐 Game pages now show every language a game supports, not only the first one", "🌐 As páginas dos jogos agora mostram todos os idiomas disponíveis, não só o primeiro"],
+    ["Take the short tour of what came with version 4", "Fazer o tour rápido do que veio na versão 4"],
+    ["New", "Novidades"],
+    ["Changed", "Alterações"],
+    ["Fixed", "Correções"],
+    ["Support GOG Enhancer", "Apoie o GOG Enhancer"],
+    ["It is free and has no ads. If it saves you money, you can help keep it going:", "É gratuita e sem anúncios. Se ela economiza seu dinheiro, você pode ajudar a mantê-la:"],
+    ["Everything new in this version", "Tudo o que há de novo nesta versão"],
+    ["🧡 Buy Me a Coffee", "🧡 Pague-me um café"],
   ]);
 })();

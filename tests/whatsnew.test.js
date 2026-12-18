@@ -47,6 +47,30 @@ describe("the what's-new tab", () => {
     expect(document.querySelectorAll("#wnBody li").length).toBeGreaterThan(3);
   });
 
+  it("names the version and groups its lines into new, changed and fixed", async () => {
+    await open("?from=4.5.2", "5.0.0");
+    expect(document.getElementById("wnName").textContent).toBe("5.0.0 “Watchtower”");
+    const kinds = [...document.querySelectorAll("#wnBody .wn-kind")].map((h) => h.textContent);
+    expect(kinds).toEqual(["New", "Changed", "Fixed"]);
+    const api = window.GOGPlusChangelog;
+    expect(api.KINDS["5.0.0"]).toHaveLength(api.CHANGELOG["5.0.0"].length);
+    expect(document.querySelectorAll("#wnBody li")).toHaveLength(api.CHANGELOG["5.0.0"].length);
+    expect(document.getElementById("wnTour").hidden).toBe(true);
+  });
+
+  it("offers the version 4 tour when asked to", async () => {
+    await open("?from=3.0.0&tour=1", "5.0.0");
+    expect(document.getElementById("wnTour").hidden).toBe(false);
+  });
+
+  it("links to the Solvaris site and the three donation pages", async () => {
+    await open("?from=4.5.2", "5.0.0");
+    const hrefs = [...document.querySelectorAll("#wnSupport a")].map((a) => a.href);
+    for (const want of ["https://ko-fi.com/idanlights", "https://buymeacoffee.com/solvaris", "https://www.patreon.com/c/Solvaris", "https://solvaris-website.pages.dev/projects/gog-enhancer/"]) {
+      expect(hrefs).toContain(want);
+    }
+  });
+
   it("closes on Got it and links to the full changelog without any script injection", async () => {
     await open("?from=4.0.0");
     document.getElementById("wnClose").click();

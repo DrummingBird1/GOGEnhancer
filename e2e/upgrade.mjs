@@ -129,6 +129,28 @@ check("every setting and every piece of data the user had is intact", lost.filte
 check("the look the profile had stays, although new installs start quieter", after.sync.theme === "crt" && after.sync.drmFreeBanner === true && after.sync.designInjection === true, JSON.stringify([after.sync.theme, after.sync.drmFreeBanner, after.sync.designInjection]));
 check("nothing the old release stored was dropped", Object.keys(before.local).every((k) => k in after.local) && Object.keys(before.sync).every((k) => k in after.sync));
 
+// The update rule for every extension: a what's-new tab, a short summary in the
+// popup, and the site and the three donation pages on the popup, the settings
+// and the what's-new page.
+const LINKS = ["ko-fi.com/idanlights", "buymeacoffee.com/solvaris", "patreon.com/c/Solvaris", "solvaris-website.pages.dev/"];
+const linksOn = (page) => page.evaluate((want) => want.filter((w) => ![...document.querySelectorAll("a[href]")].some((a) => a.href.includes(w))), LINKS);
+{
+  let tab = null;
+  for (let i = 0; i < 20 && !tab; i++) {
+    tab = h.context.pages().find((p) => p.url().includes(`${extId}/tour/whatsnew.html`));
+    if (!tab) await new Promise((r) => setTimeout(r, 250));
+  }
+  check("the update opened the what's-new page in a tab", !!tab, h.context.pages().map((p) => p.url()).join(" "));
+  if (tab) {
+    await tab.waitForSelector("#wnBody li");
+    const w = await tab.evaluate(() => ({ pill: document.getElementById("wnPill").textContent, intro: document.getElementById("wnIntro").textContent, lines: document.querySelectorAll("#wnBody li").length }));
+    check("it names the new version and the one before, and lists what changed", w.pill.includes(newVersion) && w.intro.includes(oldVersion) && w.lines > 3, JSON.stringify(w));
+    const missing = await linksOn(tab);
+    check("it links to the Solvaris site, Ko-fi, Buy Me a Coffee and Patreon", missing.length === 0, missing.join());
+    await tab.close();
+  }
+}
+
 // 5. Pages still work with that data.
 async function pageErrors(url, wait = 1500) {
   const page = await h.context.newPage();
@@ -147,6 +169,8 @@ async function pageErrors(url, wait = 1500) {
     vat: document.getElementById("vatPercent")?.value,
     quiet: document.getElementById("quietEnabled")?.checked,
   }));
+  const missing = await linksOn(page);
+  check("options page: links to the Solvaris site and the three donation pages", missing.length === 0, missing.join());
   check("options page: loads without errors and shows the old settings", errors.length === 0 && view.currency === "EUR" && view.vat === "17" && view.quiet === true, JSON.stringify({ view, errors }));
   await page.close();
 }
@@ -159,6 +183,15 @@ async function pageErrors(url, wait = 1500) {
 {
   const { page, errors } = await pageErrors(`chrome-extension://${extId}/popup/popup.html`);
   check("popup: loads without errors", errors.length === 0, errors.join(" | "));
+  const p = await page.evaluate(() => ({
+    shown: !document.getElementById("whatsNew").hidden,
+    lines: document.querySelectorAll("#whatsNewList li:not(.whatsnew-more)").length,
+    more: document.querySelector("#whatsNewList .whatsnew-more a")?.getAttribute("href") || "",
+    link: document.getElementById("whatsNewLink")?.getAttribute("href") || "",
+  }));
+  check("popup: a short summary of the update with a link to the what's-new page", p.shown && p.lines >= 3 && p.lines <= 5 && p.more.includes("whatsnew.html") && p.link.includes("whatsnew.html"), JSON.stringify(p));
+  const missing = await linksOn(page);
+  check("popup: links to the Solvaris site and the three donation pages", missing.length === 0, missing.join());
   await page.close();
 }
 {

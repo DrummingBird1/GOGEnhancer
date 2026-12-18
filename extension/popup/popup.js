@@ -133,20 +133,20 @@ function renderWatch(s) {
   $("digestDownload").hidden = !d || !(d.refundClosing.length + d.priceAlertHits.length + d.wishlistDrops.length + (d.endingSoon?.length || 0));
 }
 
-// Shows changelog bullets for every version since the user last dismissed one
-// (see lib/changelog.js#versionsSince). Stays hidden once storage.lastSeenVersion
-// catches up to the installed manifest version.
-const WHATS_NEW_MAX = 6;
+// After an update: the new version's first lines (its headline changes), a link to
+// the what's-new page, and a button that hides it until the next update. The
+// footer keeps a "What's new" link either way.
+const WHATS_NEW_MAX = 4;
+
+/** The extension's own what's-new page, for the version the user came from. @param {string} [from] */
+const whatsNewUrl = (from) => chrome.runtime.getURL(`tour/whatsnew.html${from ? `?from=${encodeURIComponent(from)}` : ""}`);
 
 function renderWhatsNew(s) {
   const panel = $("whatsNew");
   if (!panel || !window.GOGPlusChangelog) return;
 
   const currentVersion = chrome.runtime.getManifest().version;
-  const versions = window.GOGPlusChangelog.versionsSince(
-    s.lastSeenVersion,
-    currentVersion
-  );
+  const versions = window.GOGPlusChangelog.versionsSince(s.lastSeenVersion, currentVersion);
   if (!versions.length) {
     panel.hidden = true;
     return;
@@ -154,33 +154,21 @@ function renderWhatsNew(s) {
 
   const list = $("whatsNewList");
   list.innerHTML = "";
-  versions.forEach((v) => {
-    if (versions.length > 1) {
-      const head = document.createElement("li");
-      head.className = "whatsnew-version-head";
-      head.textContent = `v${v}`;
-      list.appendChild(head);
-    }
-    // The popup is small: the headline changes are listed (the changelog puts
-    // them first) and the rest is one link away.
-    const bullets = window.GOGPlusChangelog.CHANGELOG[v] || [];
-    bullets.slice(0, WHATS_NEW_MAX).forEach((text) => {
-      const li = document.createElement("li");
-      li.textContent = text;
-      list.appendChild(li);
-    });
-    if (bullets.length > WHATS_NEW_MAX) {
-      const li = document.createElement("li");
-      li.className = "whatsnew-more";
-      const a = document.createElement("a");
-      a.href = "https://drummingbird1.github.io/GOGEnhancer/changelog.html";
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = `…and ${bullets.length - WHATS_NEW_MAX} more change${bullets.length - WHATS_NEW_MAX === 1 ? "" : "s"} — see the full changelog`;
-      li.appendChild(a);
-      list.appendChild(li);
-    }
+  const bullets = window.GOGPlusChangelog.CHANGELOG[versions[versions.length - 1]] || [];
+  bullets.slice(0, WHATS_NEW_MAX).forEach((text) => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    list.appendChild(li);
   });
+  const li = document.createElement("li");
+  li.className = "whatsnew-more";
+  const a = document.createElement("a");
+  a.href = whatsNewUrl(s.lastSeenVersion);
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = "Everything new in this version";
+  li.appendChild(a);
+  list.appendChild(li);
   $("whatsNewVersion").textContent = `v${currentVersion}`;
   panel.hidden = false;
 }
@@ -239,6 +227,7 @@ function bind() {
   const openWatching = () => chrome.tabs.create({ url: chrome.runtime.getURL("tags/tags.html#watching") });
   for (const id of ["goodMore", "endingMore", "alertsMore"]) $(id).addEventListener("click", openWatching);
 
+  $("whatsNewLink").href = whatsNewUrl();
   $("whatsNewDismiss").addEventListener("click", async () => {
     const currentVersion = chrome.runtime.getManifest().version;
     await window.GOGPlusStorage.set({ lastSeenVersion: currentVersion });

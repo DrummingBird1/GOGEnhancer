@@ -10,6 +10,11 @@
     .wn-version { margin: 22px 0 0; font-size: 15px; color: var(--cyan); }
     .wn-links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
     .wn-links a { color: var(--cyan); }
+    .wn-name { margin: 4px 0 0; font-size: 15px; opacity: .85; }
+    .wn-kind { margin: 18px 0 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+    .wn-support { margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .14); }
+    .wn-support h2 { margin: 0 0 8px; font-size: 15px; }
+    .wn-support p { margin: 0 0 10px; }
   </style>
 </head>
 <body>
@@ -19,13 +24,25 @@
     </header>
     <section class="slide">
       <h1>GOG Enhancer was updated</h1>
+      <p class="wn-name" id="wnName" hidden></p>
       <p id="wnIntro"></p>
+      <p id="wnTour" hidden><a href="tour.html" rel="noopener">Take the short tour of what came with version 4</a></p>
       <div id="wnBody"></div>
       <p class="tour-note">Your tags, notes, price history and settings were kept as they were.</p>
       <div class="wn-links">
         <a href="https://drummingbird1.github.io/GOGEnhancer/changelog.html" target="_blank" rel="noopener noreferrer">Full changelog</a>
         <a href="https://github.com/DrummingBird1/GOGEnhancer/releases" target="_blank" rel="noopener noreferrer">Releases on GitHub</a>
       </div>
+      <section class="wn-support" aria-labelledby="wnSupportTitle">
+        <h2 id="wnSupportTitle">Support GOG Enhancer</h2>
+        <p>It is free and has no ads. If it saves you money, you can help keep it going:</p>
+        <div class="wn-links" id="wnSupport">
+          <a href="https://ko-fi.com/idanlights" target="_blank" rel="noopener noreferrer">☕ Ko-fi</a>
+          <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener noreferrer">🧡 Buy Me a Coffee</a>
+          <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener noreferrer">💜 Patreon</a>
+          <a href="https://solvaris-website.pages.dev/projects/gog-enhancer/" target="_blank" rel="noopener noreferrer" data-i18n="common.moreFromSolvaris" data-i18n-attr="href:common.moreFromSolvaris.url">More from Solvaris</a>
+        </div>
+      </section>
     </section>
     <footer class="tour-foot">
       <button id="wnClose" class="tour-btn tour-btn--primary" type="button">Got it</button>

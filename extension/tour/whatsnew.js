@@ -22,6 +22,12 @@
     if (!versions.length && api && api.CHANGELOG[current]) versions = [current];
 
     $("wnPill").textContent = `GOG Enhancer ${current}`;
+    const name = api?.TITLES?.[current];
+    if (name) {
+      $("wnName").textContent = `${current} “${name}”`;
+      $("wnName").hidden = false;
+    }
+    $("wnTour").hidden = new URLSearchParams(location.search).get("tour") !== "1";
     $("wnIntro").textContent = from ? `Version ${from} → ${current}. Here is what changed:` : `You now have version ${current}. Here is what changed:`;
 
     const body = $("wnBody");
@@ -32,14 +38,29 @@
         h.textContent = `v${v}`;
         body.appendChild(h);
       }
-      const ul = document.createElement("ul");
-      ul.className = "wn-list";
-      for (const text of (api.CHANGELOG[v] || []).slice(0, MAX_PER_VERSION)) {
-        const li = document.createElement("li");
-        li.textContent = text;
-        ul.appendChild(li);
+      const lines = (api.CHANGELOG[v] || []).slice(0, MAX_PER_VERSION);
+      const kinds = api.KINDS?.[v] || "";
+      // New, then changed, then fixed; a version without kinds is one list.
+      const groups = kinds.length === (api.CHANGELOG[v] || []).length
+        ? [["n", "New"], ["c", "Changed"], ["f", "Fixed"]].map(([k, label]) => [label, lines.filter((_, i) => kinds[i] === k)])
+        : [["", lines]];
+      for (const [label, items] of groups) {
+        if (!items.length) continue;
+        if (label) {
+          const h = document.createElement("h3");
+          h.className = "wn-kind";
+          h.textContent = label;
+          body.appendChild(h);
+        }
+        const ul = document.createElement("ul");
+        ul.className = "wn-list";
+        for (const text of items) {
+          const li = document.createElement("li");
+          li.textContent = text;
+          ul.appendChild(li);
+        }
+        body.appendChild(ul);
       }
-      body.appendChild(ul);
     }
     window.GOGPlusI18n?.apply(lang);
     $("wnClose").addEventListener("click", () => window.close());

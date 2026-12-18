@@ -159,7 +159,15 @@
     ["📈 Opening your wishlist now updates the price history of the games on it", "📈 打开愿望单时，会更新其中游戏的价格历史"],
     ["🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded", "🛠️ 如果 gog.com 改版导致无法读取价格，你会收到提示，且不会记录错误价格"],
     ["🌙 New installs start with a calmer look and a shorter setup. Your own look and settings stay as they were", "🌙 新安装将采用更简洁的外观和更短的设置流程。你的外观和设置保持不变"],
-    ["🔵 After small updates you'll see a dot on the icon instead of a new tab", "🔵 小更新后，图标上会出现一个圆点，而不再打开新标签页"],
+    ["🗞️ Every update now opens a page with what changed, and this popup shows a short summary", "🗞️ 每次更新都会打开一个列出变化的页面，这个弹出窗口也会显示简短摘要"],
     ["🌐 Game pages now show every language a game supports, not only the first one", "🌐 游戏页面现在会显示游戏支持的所有语言，而不只是第一种"],
+    ["Take the short tour of what came with version 4", "查看第 4 版新功能的简短导览"],
+    ["New", "新增"],
+    ["Changed", "变更"],
+    ["Fixed", "修复"],
+    ["Support GOG Enhancer", "支持 GOG Enhancer"],
+    ["It is free and has no ads. If it saves you money, you can help keep it going:", "它免费且无广告。如果它帮你省了钱，你可以支持它继续下去："],
+    ["Everything new in this version", "此版本的全部新内容"],
+    ["🧡 Buy Me a Coffee", "🧡 请我喝杯咖啡"],
   ]);
 })();
