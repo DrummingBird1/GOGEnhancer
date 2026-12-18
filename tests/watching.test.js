@@ -153,6 +153,9 @@ describe("the Watching tools", () => {
     $("watchAllMode").dispatchEvent(new Event("change"));
     expect($("watchAllCurrency").hidden).toBe(true);
     $("watchAllPrice").value = "20";
+    // The browser refuses to submit a value off the step's grid, whose base is the minimum.
+    expect($("watchAllPrice").checkValidity()).toBe(true);
+    expect([$("watchAllPrice").min, $("watchAllPrice").step]).toEqual(["1", "1"]);
     $("watchAllForm").dispatchEvent(new Event("submit", { cancelable: true }));
     await tick();
     const { priceAlerts } = await getLocal(["priceAlerts"]);

@@ -100,6 +100,14 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 - 🔔 **Horários e dias da semana silenciosos**, um modo de **um resumo por dia**, limites, **alertas por tag**, um **radar de temporadas** opcional, um resumo semanal mais completo que você pode salvar como página da web, um cartão da lista de desejos que pode salvar como PNG — e um **webhook opcional para um endereço seu** (veja a tabela de permissões).
 - 🎨 **Recolher / acoplar / reordenar** o painel do jogo, **modo calmo**, uma **aparência simples** com um clique, paletas para daltonismo, escala do texto, perfis de configurações e um breve **tour** após a atualização.
 
+#### Watchtower (v5)
+- ⚖️ **"Comprar agora ou esperar?"** — uma resposta por jogo, com os motivos, o grau de certeza e os preços em que se baseia. A verificação da oferta logo abaixo diz o mesmo.
+- 👀 **Uma janela sobre seus jogos** e uma aba **Acompanhados** no painel: quanto custam agora e pelos menores preços que você viu, ordenados pela melhor oferta, uma meta para muitos jogos (um preço ou uma porcentagem abaixo do preço de cada jogo) e a lista acompanhada como arquivo para exportar e importar, ou como CSV.
+- 📈 **Períodos de promoção no gráfico de preços**, com o preço habitual em promoção das promoções que você viu. Abrir sua lista de desejos também registra os preços dela.
+- 🖥️ **Num relance**: todos os idiomas do jogo, os sistemas em que ele roda e se o seu está entre eles, seus recursos, seus brindes e uma nota de que ele é sem DRM.
+- 🗞️ **Novidades depois de cada atualização**: uma página com as mudanças da nova versão, um breve resumo na janela do ícone e links para o site da Solvaris e para as páginas de doação.
+- ⌨️ **Teclas do painel**: `/` pesquisa, `1` / `2` trocam a visualização, `c` densidade, `?` a lista de teclas.
+
 ### Módulo de melhoria visual
 Ativado pela chave "Design injection" nas opções avançadas. Quando está ligada:
 - Os preços usam em todo lugar uma fonte monoespaçada (`ui-monospace` / Cascadia / JetBrains) com algarismos tabulares.
@@ -161,6 +169,7 @@ O jeito fácil: instale pela [Chrome Web Store](https://chromewebstore.google.co
 | `J` / `K` / `T` (em listas de jogos, opcional) | Jogo anterior/próximo, marcar o jogo em foco com uma tag |
 | `W` / `N` / `A` (na página de um jogo, opcional) | `W` aperta o botão de lista de desejos do site (alterna), `N` vai para a caixa de notas, `A` para a de alerta de preço; `?` lista as teclas |
 | `gog` + `Tab` (barra de endereço) | Buscar na sua própria biblioteca |
+| `/` `1` `2` `c` `?` (painel) | Pesquisa, biblioteca, jogos acompanhados, densidade, lista de teclas |
 
 Os atalhos podem ser alterados em `chrome://extensions/shortcuts`.
 

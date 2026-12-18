@@ -169,5 +169,9 @@
     ["It is free and has no ads. If it saves you money, you can help keep it going:", "它免费且无广告。如果它帮你省了钱，你可以支持它继续下去："],
     ["Everything new in this version", "此版本的全部新内容"],
     ["🧡 Buy Me a Coffee", "🧡 请我喝杯咖啡"],
+    ["📊 The price chart shades sale periods and marks the usual sale price", "📊 价格图表会标出促销期和常见促销价"],
+    ["🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import", "🧮 关注：当前与最低价合计、按最划算排序、按百分比设目标，以及可导出或导入的关注列表文件"],
+    ["🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, and that it is DRM-free", "🖥️ “一览”会列出游戏支持的系统以及是否包括你的系统、它的功能和赠品，并说明它无 DRM"],
+    ["⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them", "⌨️ 面板按键：/ 搜索，1 和 2 切换视图，c 密度，? 列出全部按键"],
   ]);
 })();

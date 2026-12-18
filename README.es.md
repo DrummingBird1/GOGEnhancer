@@ -100,6 +100,14 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 - 🔔 **Horas de silencio y días de la semana en silencio**, un modo de **un resumen al día**, umbrales, **alertas por etiqueta**, un **radar de temporadas** opcional, un resumen semanal más completo que puedes guardar como página web, una tarjeta de la lista de deseos que puedes guardar como PNG — y un **webhook opcional a una dirección tuya** (véase la tabla de permisos).
 - 🎨 **Plegar / acoplar / reordenar** el panel del juego, **modo tranquilo**, un **aspecto simple** con un clic, paletas para daltonismo, escala del texto, perfiles de ajustes y un breve **recorrido** tras la actualización.
 
+#### Watchtower (v5)
+- ⚖️ **«¿Comprar ahora o esperar?»** — una respuesta por juego, con sus motivos, su grado de seguridad y los precios en que se basa. La comprobación de la oferta debajo dice lo mismo.
+- 👀 **Una ventana sobre tus juegos** y una pestaña **Vigilados** en el panel: lo que cuestan ahora y a los precios más bajos que viste, ordenados por mejor oferta, un objetivo para muchos juegos (un precio o un porcentaje por debajo del precio de cada juego) y la lista vigilada como archivo para exportar e importar, o como CSV.
+- 📈 **Periodos de oferta en el gráfico de precios**, con el precio habitual de oferta de las ofertas que viste. Abrir tu lista de deseos también registra sus precios.
+- 🖥️ **De un vistazo**: todos los idiomas del juego, los sistemas en que funciona y si el tuyo está entre ellos, sus funciones, sus extras y una nota sobre que no tiene DRM.
+- 🗞️ **Novedades tras cada actualización**: una página con los cambios de la nueva versión, un breve resumen en la ventana emergente y enlaces al sitio de Solvaris y a las páginas de donación.
+- ⌨️ **Teclas del panel**: `/` buscar, `1` / `2` cambiar de vista, `c` densidad, `?` la lista de teclas.
+
 ### Módulo de mejora visual
 Se activa con el interruptor «Design injection» de las opciones avanzadas. Cuando está activado:
 - Los precios usan en todas partes una fuente monoespaciada (`ui-monospace` / Cascadia / JetBrains) con cifras tabulares.
@@ -161,6 +169,7 @@ Lo más fácil: instálala desde la [Chrome Web Store](https://chromewebstore.go
 | `J` / `K` / `T` (en listados de juegos, opcional) | Juego anterior/siguiente, etiquetar el juego seleccionado |
 | `W` / `N` / `A` (en la página de un juego, opcional) | `W` pulsa el botón de lista de deseos del sitio (alterna), `N` salta al cuadro de notas, `A` al de alerta de precio; `?` lista las teclas |
 | `gog` + `Tab` (barra de direcciones) | Buscar en tu propia biblioteca |
+| `/` `1` `2` `c` `?` (panel) | Buscar, biblioteca, juegos vigilados, densidad, lista de teclas |
 
 Los atajos se pueden cambiar en `chrome://extensions/shortcuts`.
 

@@ -100,6 +100,14 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 - 🔔 **Ruhezeiten und ruhige Wochentage**, ein **Eine-Zusammenfassung-pro-Tag**-Modus, Schwellenwerte, **Alarme nach Tag**, ein optionales **Saison-Radar**, ein reicherer wöchentlicher Digest, den du als Webseite speichern kannst, eine Wunschlistenkarte als PNG — und ein optionaler **Webhook an eine Adresse, die dir gehört** (siehe Berechtigungstabelle).
 - 🎨 **Falten / Andocken / Umsortieren** des Spielepanels, **ruhiger Modus**, ein **schlichtes Aussehen** mit einem Klick, Farbpaletten für Farbsehschwäche, Textgrößenanpassung, Einstellungsprofile und eine kurze **Tour** nach dem Update.
 
+#### Watchtower (v5)
+- ⚖️ **„Jetzt kaufen oder warten?“** — eine Antwort pro Spiel, mit Gründen, wie sicher sie ist und den Preisen, auf denen sie beruht. Der Angebotscheck darunter sagt dasselbe.
+- 👀 **Ein Popup über deine Spiele** und ein Tab **Beobachtet** im Dashboard: was sie jetzt und zu den niedrigsten gesehenen Preisen kosten, sortiert nach bestem Angebot, ein Ziel für viele Spiele (ein Preis oder ein Prozentsatz unter dem Preis jedes Spiels) und die Beobachtungsliste als Datei zum Exportieren und Importieren oder als CSV.
+- 📈 **Angebotszeiträume im Preisdiagramm**, mit dem üblichen Angebotspreis aus den Angeboten, die du gesehen hast. Auch das Öffnen der Wunschliste speichert ihre Preise.
+- 🖥️ **Auf einen Blick**: alle unterstützten Sprachen, die Systeme, auf denen das Spiel läuft, und ob deines dabei ist, seine Funktionen, seine Extras und ein Hinweis auf DRM-Freiheit.
+- 🗞️ **Was ist neu nach jedem Update**: eine Seite mit den Änderungen der neuen Version, eine kurze Zusammenfassung im Popup und Links zur Solvaris-Website und zu den Spendenseiten.
+- ⌨️ **Tasten im Dashboard**: `/` Suche, `1` / `2` Ansicht wechseln, `c` Dichte, `?` die Liste der Tasten.
+
 ### Modul für die optische Aufwertung
 Wird über den Schalter „Design injection“ in den erweiterten Optionen aktiviert. Wenn er an ist:
 - Preise verwenden überall eine Festbreitenschrift (`ui-monospace` / Cascadia / JetBrains) mit tabellarischen Ziffern.
@@ -161,6 +169,7 @@ Der einfache Weg: aus dem [Chrome Web Store](https://chromewebstore.google.com/d
 | `J` / `K` / `T` (in Spielelisten, optional) | Vorheriges/nächstes Spiel, fokussiertes Spiel taggen |
 | `W` / `N` / `A` (auf einer Spieleseite, optional) | `W` drückt den Wunschlisten-Button der Seite (schaltet um), `N` springt zum Notizfeld, `A` zum Preisalarm-Feld; `?` listet die Tasten auf |
 | `gog` + `Tab` (Adressleiste) | Eigene Bibliothek durchsuchen |
+| `/` `1` `2` `c` `?` (Dashboard) | Suche, Bibliothek, beobachtete Spiele, Dichte, Liste der Tasten |
 
 Die Kürzel lassen sich unter `chrome://extensions/shortcuts` ändern.
 

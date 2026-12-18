@@ -296,6 +296,8 @@
     $("watchAllMode").addEventListener("change", (/** @type {any} */ e) => {
       const percent = e.target.value === "percent";
       $("watchAllCurrency").hidden = percent;
+      // The minimum is the base of the step: with min 0.01 and step 1, 10 would not be a valid value.
+      $("watchAllPrice").min = percent ? "1" : "0.01";
       $("watchAllPrice").max = percent ? "95" : "";
       $("watchAllPrice").step = percent ? "1" : "0.01";
     });

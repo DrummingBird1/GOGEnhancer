@@ -168,5 +168,9 @@
     ["It is free and has no ads. If it saves you money, you can help keep it going:", "É gratuita e sem anúncios. Se ela economiza seu dinheiro, você pode ajudar a mantê-la:"],
     ["Everything new in this version", "Tudo o que há de novo nesta versão"],
     ["🧡 Buy Me a Coffee", "🧡 Pague-me um café"],
+    ["📊 The price chart shades sale periods and marks the usual sale price", "📊 O gráfico de preços destaca os períodos de promoção e o preço habitual em promoção"],
+    ["🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import", "🧮 Acompanhados: totais agora e no menor preço, ordem pela melhor oferta, metas em porcentagem e um arquivo da lista para exportar ou importar"],
+    ["🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, and that it is DRM-free", "🖥️ \"Num relance\" mostra os sistemas em que o jogo roda e se o seu está entre eles, seus recursos e brindes, e que ele é sem DRM"],
+    ["⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them", "⌨️ Teclas do painel: / pesquisa, 1 e 2 trocam a visualização, c densidade, ? mostra a lista"],
   ]);
 })();

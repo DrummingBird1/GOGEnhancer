@@ -100,6 +100,14 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 - 🔔 **Godziny ciszy i cichy dni tygodnia**, tryb **„jedno podsumowanie dziennie”**, progi, **alerty według tagów**, opcjonalny **radar sezonów**, bogatszy cotygodniowy przegląd do zapisania jako strona WWW, karta listy życzeń do zapisania jako PNG oraz opcjonalny **webhook na adres, którym dysponujesz** (zob. tabelę uprawnień).
 - 🎨 **Zwijanie / dokowanie / zmiana kolejności** panelu gry, **tryb spokojny**, **prosty wygląd** jednym kliknięciem, palety dla osób z zaburzeniami widzenia barw, skalowanie tekstu, profile ustawień i krótka **wycieczka** po aktualizacji.
 
+#### Watchtower (v5)
+- ⚖️ **„Kupić teraz czy poczekać?”** — jedna odpowiedź dla każdej gry, z powodami, poziomem pewności i cenami, na których się opiera. Sprawdzenie promocji pod nią mówi to samo.
+- 👀 **Okno o Twoich grach** i karta **Obserwowane** w panelu: ile kosztują teraz i po najniższych widzianych cenach, kolejność według najlepszej okazji, jeden cel dla wielu gier (cena albo procent poniżej ceny każdej gry) oraz lista obserwowanych jako plik do eksportu i importu albo jako CSV.
+- 📈 **Okresy promocji na wykresie cen** z typową ceną promocyjną z promocji, które widziałeś(-aś). Otwarcie listy życzeń też zapisuje jej ceny.
+- 🖥️ **W skrócie**: wszystkie języki gry, systemy, na których działa, i czy jest wśród nich Twój, jej funkcje, dodatki i informacja, że jest bez DRM.
+- 🗞️ **Co nowego po każdej aktualizacji**: strona ze zmianami nowej wersji, krótkie podsumowanie w okienku oraz linki do strony Solvaris i stron wsparcia.
+- ⌨️ **Klawisze w panelu**: `/` wyszukiwanie, `1` / `2` przełączanie widoków, `c` gęstość, `?` lista klawiszy.
+
 ### Moduł odświeżenia wyglądu
 Włączany przełącznikiem „Design injection” w opcjach zaawansowanych. Gdy jest włączony:
 - Ceny wszędzie używają czcionki o stałej szerokości (`ui-monospace` / Cascadia / JetBrains) z cyframi tabelarycznymi.
@@ -161,6 +169,7 @@ Najprościej: zainstaluj z [Chrome Web Store](https://chromewebstore.google.com/
 | `J` / `K` / `T` (na listach gier, opcjonalnie) | Poprzednia/następna gra, tagowanie wybranej |
 | `W` / `N` / `A` (na stronie gry, opcjonalnie) | `W` naciska przycisk listy życzeń na stronie (przełącza), `N` przechodzi do pola notatki, `A` do pola alertu cenowego; `?` pokazuje listę klawiszy |
 | `gog` + `Tab` (pasek adresu) | Wyszukiwanie w Twojej bibliotece |
+| `/` `1` `2` `c` `?` (panel) | Wyszukiwanie, biblioteka, obserwowane gry, gęstość, lista klawiszy |
 
 Skróty można zmienić pod adresem `chrome://extensions/shortcuts`.
 

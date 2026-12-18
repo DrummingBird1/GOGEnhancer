@@ -108,6 +108,10 @@
       "⚖️ \"Buy now or wait?\" — one answer per game, with its reasons and the prices it rests on",
       "👀 The popup now opens on the games you follow: good prices, what ends soon, alerts reached. Its switches moved to the settings",
       "📋 A Watching tab in the dashboard: every followed game, with a target for each or one for all",
+      "📊 The price chart shades sale periods and marks the usual sale price",
+      "🧮 Watching: totals now and at the lowest, best-deal order, targets by percentage, and a watch-list file to export or import",
+      "🖥️ At a glance names the systems a game runs on and whether yours is one, its features and goodies, and that it is DRM-free",
+      "⌨️ Dashboard keys: / search, 1 and 2 switch views, c density, ? lists them",
       "🔔 Alerts use only prices you saw in the last two days, speak your language, and open the game when clicked",
       "📈 Opening your wishlist now updates the price history of the games on it",
       "🛠️ If gog.com changes and a price can't be read, you are told, and no wrong price is recorded",
@@ -125,7 +129,7 @@
    * The what's-new page groups by it; a version without one is a plain list.
    * @type {Record<string, string>}
    */
-  const KINDS = { "5.0.0": "nnnfnfccf" };
+  const KINDS = { "5.0.0": "nnnnnnnfnfccf" };
 
   // Dotted-numeric version compare (3.9.0 < 3.10.0, unlike string sort).
   // Returns -1 / 0 / 1 like a standard sort comparator.

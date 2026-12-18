@@ -242,7 +242,16 @@ export function gameV4({ productId = null, title = "Alpha Game", bundle = null }
         <div class="details__languages-row--cell details__languages-row--audio-support">${tick}</div>
         <div class="details__languages-row--cell details__languages-row--text-support">${tick}</div>
       </div></div>
+      <div class="table__row details__rating details__row "><div class="details__category table__row-label"> Works on: </div><div class="details__content table__row-content"> Windows, Linux, Mac OS X </div></div>
+      <div class="table__row details__rating details__row details__row--first "><div class="details__category table__row-label"> Game features </div><div class="details__content table__row-content"><a href="/games?features=achievements" class="details__feature"><svg class="details__feature-icon details__feature-icon--achievements"><use xlink:href="#achievements"></use></svg> Achievements <svg class="details__feature-chevron-icon"><use xlink:href="#chevron-right"></use></svg></a></div></div>
+      <div class="table__row details__rating details__row "><div class="details__category table__row-label"></div><div class="details__content table__row-content"><a href="/games?features=cloud_saves" class="details__feature"><svg class="details__feature-icon details__feature-icon--cloud-saves"><use xlink:href="#cloud-saves"></use></svg> Cloud saves <svg class="details__feature-chevron-icon"><use xlink:href="#chevron-right"></use></svg></a></div></div>
     </div>
+    <div class="productcard-os-support" selenium-id="SupportedOperatingSystems"><svg class="ic-svg productcard-os-support__system productcard-os-support__system--windows"><use xlink:href="#windows"></use></svg><svg class="ic-svg productcard-os-support__system productcard-os-support__system--osx"><use xlink:href="#osx"></use></svg><svg class="ic-svg productcard-os-support__system productcard-os-support__system--linux"><use xlink:href="#linux"></use></svg></div>
+    <div class="goodies goodies--inline"><span class="goodies__item"><svg class="ic-svg goodies__icon goodies__icon--description"><use xlink:href="#audio"></use></svg><span class="goodies__description-text">
+                    soundtrack (MP3)
+                    </span></span><span class="goodies__item"><svg class="ic-svg goodies__icon goodies__icon--description"><use xlink:href="#artworks"></use></svg><span class="goodies__description-text">
+                    artworks
+                    </span></span></div>
     <div class="content-summary-item" id="HowLongToBeatSection"><div class="howlongtobeat-section"><div class="howlongtobeat-wrapper">
       <div class="howlongtobeat-box"><span class="howlongtobeat-box__time">100 h</span><span class="howlongtobeat-box__name">Main</span></div>
     </div></div></div>

@@ -100,6 +100,14 @@ An unofficial third-party extension for GOG.com — live currency conversion, pr
 - 🔔 **Quiet hours and quiet weekdays**, a **one-summary-a-day** mode, thresholds, **alerts by tag**, an optional **season radar**, a richer weekly digest you can save as a web page, a wishlist card you can save as a PNG — and an optional **webhook to an address you own** (see the permissions table).
 - 🎨 **Fold / dock / reorder** the game panel, **calm mode**, a one-click **plain look**, colour-vision palettes, text-size scaling, settings profiles, and a short **tour** after the update.
 
+#### Watchtower (v5)
+- ⚖️ **"Buy now or wait?"** — one answer per game, with its reasons, how sure it is and the prices it rests on. The deal check below it says the same thing.
+- 👀 **A popup about your games** and a **Watching** tab in the dashboard: what they cost now and at the lowest prices you saw, ordered by best deal, one target for many games (a price, or a percentage under each game's own price), and the watch list as a file to export and import, or as CSV.
+- 📈 **Sale periods on the price chart**, with the usual sale price of the sales you saw. Opening your wishlist records its prices too.
+- 🖥️ **At a glance**: every language the game supports, the systems it runs on and whether yours is one of them, its features, its goodies and a DRM-free note.
+- 🗞️ **What's new after every update**: a page with the new version's changes, a short summary in the popup, and links to the Solvaris site and the donation pages.
+- ⌨️ **Dashboard keys**: `/` search, `1` / `2` switch views, `c` density, `?` the list of keys.
+
 ### Visual upgrade module
 Enabled via the "Design injection" toggle in Advanced Options. When on:
 - Prices everywhere use a mono font (`ui-monospace` / Cascadia / JetBrains) with tabular numerals.
@@ -161,6 +169,7 @@ The easy way: install it from the [Chrome Web Store](https://chromewebstore.goog
 | `J` / `K` / `T` (on game grids, opt-in) | Previous/next game, tag the focused game |
 | `W` / `N` / `A` (on a game page, opt-in) | `W` presses the site's wishlist button (it toggles), `N` jumps to the note box, `A` to the price-alert box; `?` lists the keys |
 | `gog` + `Tab` (address bar) | Search your own library |
+| `/` `1` `2` `c` `?` (dashboard) | Search, the library, the watched games, density, the list of keys |
 
 Shortcuts can be changed at `chrome://extensions/shortcuts`.
 

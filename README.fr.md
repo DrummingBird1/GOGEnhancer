@@ -100,6 +100,14 @@ Une extension tierce non officielle pour GOG.com : conversion de devises aux tau
 - 🔔 **Heures calmes et jours de la semaine calmes**, un mode **un résumé par jour**, des seuils, des **alertes par tag**, un **radar des saisons** facultatif, un résumé hebdomadaire plus riche enregistrable comme page web, une carte de liste de souhaits enregistrable en PNG — et un **webhook facultatif vers une adresse qui vous appartient** (voir le tableau des permissions).
 - 🎨 **Replier / ancrer / réordonner** le panneau du jeu, **mode calme**, un **aspect simple** en un clic, des palettes adaptées aux déficiences de la vision des couleurs, une mise à l'échelle du texte, des profils de réglages et une courte **visite guidée** après la mise à jour.
 
+#### Watchtower (v5)
+- ⚖️ **« Acheter maintenant ou attendre ? »** — une réponse par jeu, avec ses raisons, son niveau de confiance et les prix sur lesquels elle repose. La vérification de la promotion en dessous dit la même chose.
+- 👀 **Une fenêtre sur vos jeux** et un onglet **Suivis** dans le tableau de bord : ce qu'ils coûtent maintenant et aux prix les plus bas que vous avez vus, triés par meilleure affaire, une cible pour plusieurs jeux (un prix, ou un pourcentage sous le prix de chaque jeu), et la liste suivie en fichier à exporter et importer, ou en CSV.
+- 📈 **Périodes de promotion sur le graphique des prix**, avec le prix habituel en promotion d'après les promotions que vous avez vues. Ouvrir votre liste de souhaits enregistre aussi ses prix.
+- 🖥️ **En bref** : toutes les langues du jeu, les systèmes sur lesquels il fonctionne et si le vôtre en fait partie, ses fonctionnalités, ses bonus et une note sur l'absence de DRM.
+- 🗞️ **Les nouveautés après chaque mise à jour** : une page avec les changements de la nouvelle version, un court résumé dans la fenêtre et des liens vers le site Solvaris et les pages de dons.
+- ⌨️ **Touches du tableau de bord** : `/` recherche, `1` / `2` changer de vue, `c` densité, `?` la liste des touches.
+
 ### Module de refonte visuelle
 S'active avec l'interrupteur « Design injection » des options avancées. Quand il est activé :
 - Les prix utilisent partout une police à chasse fixe (`ui-monospace` / Cascadia / JetBrains) avec des chiffres tabulaires.
@@ -161,6 +169,7 @@ Le plus simple : l'installer depuis le [Chrome Web Store](https://chromewebstore
 | `J` / `K` / `T` (sur les listes de jeux, facultatif) | Jeu précédent/suivant, taguer le jeu sélectionné |
 | `W` / `N` / `A` (sur une page de jeu, facultatif) | `W` appuie sur le bouton de liste de souhaits du site (il bascule), `N` va au champ de note, `A` au champ d'alerte de prix ; `?` liste les touches |
 | `gog` + `Tab` (barre d'adresse) | Rechercher dans votre propre bibliothèque |
+| `/` `1` `2` `c` `?` (tableau de bord) | Recherche, bibliothèque, jeux suivis, densité, liste des touches |
 
 Les raccourcis se modifient sur `chrome://extensions/shortcuts`.
 
