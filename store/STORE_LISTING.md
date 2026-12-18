@@ -332,7 +332,8 @@ and `09-privacy` are the suggested ones.
 
 ### Promo tile (optional but strongly recommended)
 
-- **`promo-small-440x280.png`** and **`promo-marquee-1400x560.png`** (plus the Hebrew `*.he.png` versions) are drawn by `store/brand/promo.py`; the store logo is `store/logo-128x128.png`. Re-run `uv run --with pillow python store/brand/promo.py` after any design change.
+- **Every store language has its own full set** in `store/screenshots/<locale>/` (`en`, `he`, `de`, `es`, `fr`, `pl`, `pt_BR`, `ru`, `zh_CN`, the folders of `extension/_locales`): the ten screenshots from `node e2e/store-screenshots.mjs`, and **`promo-small-440x280.png`** and **`promo-marquee-1400x560.png`** drawn by `store/brand/promo.py`. Each listing uploads its own language's pictures, never another's. The store logo is `store/logo-128x128.png`. Re-run `uv run --with pillow python store/brand/promo.py` after any design change, and re-shoot a changed screen in every language.
+- **Older versions** (packages, release banners, pictures) move to `archive/<version>/` in the project root, which git ignores; `dist/` and `store/` keep only the current version.
 
 ---
 

@@ -16,7 +16,7 @@
 // shows its "not supported in this browser" note there, everything else is plain
 // WebExtension API.
 
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,8 +53,34 @@ export function firefoxManifest(chrome) {
   return m;
 }
 
+/**
+ * A build of another version is not thrown away: its zip and folder move to
+ * archive/<version>/ in the project root (git-ignored), never over an archived one.
+ * @param {string} out
+ * @param {string} version
+ */
+function archiveOlder(out, version) {
+  let old = null;
+  try {
+    old = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8")).version;
+  } catch {
+    return;
+  }
+  if (!old || old === version) return;
+  const dir = join(ROOT, "archive", old);
+  mkdirSync(dir, { recursive: true });
+  const zipPath = join(ROOT, "dist", "gog-enhancer-firefox.zip");
+  for (const [from, name] of [[zipPath, "gog-enhancer-firefox.zip"], [out, "firefox"]]) {
+    if (!existsSync(from)) continue;
+    const to = existsSync(join(dir, name)) ? join(dir, `${name}.${Date.now()}`) : join(dir, name);
+    renameSync(from, to);
+    console.log(`Archived the ${old} build: ${name} -> archive/${old}/`);
+  }
+}
+
 function build({ zip }) {
   const out = join(ROOT, "dist", "firefox");
+  archiveOlder(out, JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8")).version);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const name of INCLUDE) {

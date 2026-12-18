@@ -1,8 +1,13 @@
 // Regenerates the Chrome Web Store / website screenshots (1280x800) from the real
 // extension:
 //
-//   node e2e/store-screenshots.mjs [outDir] [en|he]   default: store/screenshots/<lang>/NN-name.png for both
-//                                                     languages; the English ones also feed docs/assets/screenshots
+//   node e2e/store-screenshots.mjs [outDir] [locale]   default: store/screenshots/<locale>/NN-name.png for every
+//                                                     locale in extension/_locales (en, he, de, es, fr, pl, pt_BR,
+//                                                     ru, zh_CN); the English ones also feed docs/assets/screenshots
+//
+// Every language gets its own real screens: the extension's interface in that language, demo tags and
+// notes a user of that language would have typed, its usual currency, right to left in Hebrew. A
+// picture is never borrowed from another language. gog.com's own pages stay what the site shows.
 //
 // Ten shots per language: the buy-or-wait answer on a game page, the popup, the Watching tab, the
 // catalog, the store comparison, the library (two scrolls), exchange rates, privacy, "what's new".
@@ -23,9 +28,41 @@ import { startHarness } from "./harness.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8")).version;
-const OUT = process.argv[2] && !["en", "he"].includes(process.argv[2]) ? resolve(process.argv[2]) : join(ROOT, "store", "screenshots");
-const ONLY = process.argv.find((a) => a === "en" || a === "he");
-const LANGS = ONLY ? [ONLY] : ["en", "he"];
+/**
+ * Per store locale: the extension's interface code, the browser's language, the currency shown,
+ * the tag names and the two notes. Tag names and notes are machine-translated demo text.
+ */
+const LOCALES = {
+  en: { ui: "en", browser: "en-US", currency: "EUR" },
+  he: { ui: "he", browser: "he-IL", currency: "ILS",
+    tags: { rpg: "תפקידים", favourite: "אהוב", "co-op later": "שיתופי לאחר כך", story: "סיפור", "co-op": "שיתופי", metroidvania: "מטרואידווניה", indie: "אינדי", roguelike: "רוגלייק", cozy: "נעים" },
+    notes: ["לחכות למחיר של חבילת Blood and Wine.", "לשחק עם דנה — להתחיל בנובמבר."] },
+  de: { ui: "de", browser: "de-DE", currency: "EUR",
+    tags: { rpg: "Rollenspiel", favourite: "Lieblingsspiel", "co-op later": "Koop später", story: "Story", "co-op": "Koop", metroidvania: "Metroidvania", indie: "Indie", roguelike: "Roguelike", cozy: "gemütlich" },
+    notes: ["Auf den Preis des Blood-and-Wine-Bundles warten.", "Mit Dana spielen — im November anfangen."] },
+  es: { ui: "es", browser: "es-ES", currency: "EUR",
+    tags: { rpg: "rol", favourite: "favorito", "co-op later": "cooperativo después", story: "historia", "co-op": "cooperativo", metroidvania: "metroidvania", indie: "indie", roguelike: "roguelike", cozy: "relajante" },
+    notes: ["Esperar al precio del paquete Blood and Wine.", "Jugar con Dana — empezar en noviembre."] },
+  fr: { ui: "fr", browser: "fr-FR", currency: "EUR",
+    tags: { rpg: "jeu de rôle", favourite: "favori", "co-op later": "coop plus tard", story: "histoire", "co-op": "coop", metroidvania: "metroidvania", indie: "indé", roguelike: "roguelike", cozy: "cosy" },
+    notes: ["Attendre le prix du pack Blood and Wine.", "Jouer avec Dana — commencer en novembre."] },
+  pl: { ui: "pl", browser: "pl-PL", currency: "PLN",
+    tags: { rpg: "RPG", favourite: "ulubiona", "co-op later": "co-op później", story: "fabuła", "co-op": "co-op", metroidvania: "metroidvania", indie: "indie", roguelike: "roguelike", cozy: "przytulna" },
+    notes: ["Poczekać na cenę pakietu Blood and Wine.", "Zagrać z Daną — zacząć w listopadzie."] },
+  pt_BR: { ui: "pt", browser: "pt-BR", currency: "BRL",
+    tags: { rpg: "RPG", favourite: "favorito", "co-op later": "cooperativo depois", story: "história", "co-op": "cooperativo", metroidvania: "metroidvania", indie: "indie", roguelike: "roguelike", cozy: "aconchegante" },
+    notes: ["Esperar o preço do pacote Blood and Wine.", "Jogar com a Dana — começar em novembro."] },
+  ru: { ui: "ru", browser: "ru-RU", currency: "RUB",
+    tags: { rpg: "ролевая", favourite: "любимая", "co-op later": "кооп потом", story: "сюжет", "co-op": "кооп", metroidvania: "метроидвания", indie: "инди", roguelike: "рогалик", cozy: "уютная" },
+    notes: ["Дождаться цены набора Blood and Wine.", "Играть с Даной — начать в ноябре."] },
+  zh_CN: { ui: "zh", browser: "zh-CN", currency: "CNY",
+    tags: { rpg: "角色扮演", favourite: "最爱", "co-op later": "以后合作", story: "剧情", "co-op": "合作", metroidvania: "银河恶魔城", indie: "独立", roguelike: "肉鸽", cozy: "休闲" },
+    notes: ["等 Blood and Wine 合集降价。", "和 Dana 一起玩——十一月开始。"] },
+};
+const ALL = Object.keys(LOCALES);
+const OUT = process.argv[2] && !ALL.includes(process.argv[2]) ? resolve(process.argv[2]) : join(ROOT, "store", "screenshots");
+const ONLY = process.argv.find((a) => ALL.includes(a));
+const LANGS = ONLY ? [ONLY] : ALL;
 
 /** The game page's real slug — resolved from the live site before anything is seeded. */
 let GAME = "the_witcher_3_wild_hunt";
@@ -34,7 +71,6 @@ const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10
 const series = (base, dips, c = "USD") => dips.map(([ago, pct]) => ({ d: day(ago), p: Math.round(base * (1 - pct / 100) * 100) / 100, c }));
 
 let PAGE = { base: 39.99, currency: "USD" };
-const HE_TAGS = { rpg: "תפקידים", favourite: "אהוב", "co-op later": "שיתופי לאחר כך", story: "סיפור", "co-op": "שיתופי", metroidvania: "מטרואידווניה", indie: "אינדי", roguelike: "רוגלייק", cozy: "נעים" };
 const demoLocal = (lang = "en") => localize({
   tags: {
     [GAME]: ["rpg", "favourite", "co-op later"],
@@ -82,19 +118,22 @@ const demoLocal = (lang = "en") => localize({
   achievements: { "first-tag": day(30), curator: day(20), "note-taker": day(18), finisher: day(18), tripwire: day(9), "streak-3": day(3) },
 }, lang);
 
-/** Hebrew screenshots get Hebrew tag names and notes (what a Hebrew user would have typed). */
+/** Each language's screenshots get its own tag names and notes (what a user of it would have typed). */
 function localize(data, lang) {
-  if (lang !== "he") return data;
-  const t = (x) => HE_TAGS[x] ?? x;
+  const loc = LOCALES[lang];
+  if (!loc.tags) return data;
+  const t = (x) => loc.tags[x] ?? x;
   data.tags = Object.fromEntries(Object.entries(data.tags).map(([k, v]) => [k, v.map(t)]));
   data.tagColors = Object.fromEntries(Object.entries(data.tagColors).map(([k, v]) => [t(k), v]));
-  data.notes = { [GAME]: "לחכות למחיר של חבילת Blood and Wine.", baldurs_gate_3: "לשחק עם דנה — להתחיל בנובמבר." };
+  data.notes = { [GAME]: loc.notes[0], baldurs_gate_3: loc.notes[1] };
   return data;
 }
 
 const syncFor = (lang) => ({
-  uiLanguage: lang, theme: "native", targetCurrency: lang === "he" ? "ILS" : "EUR", currencyConverter: true, designInjection: false, taxEstimator: false, onboardingComplete: true, lastSeenVersion: VERSION,
-  rates: { ILS: 3.6, EUR: 0.92, GBP: 0.79, PLN: 4.0 }, ratesUpdatedAt: Date.now() - 3600000, preferredLanguages: ["English", "Hebrew"],
+  uiLanguage: LOCALES[lang].ui, theme: "native", targetCurrency: LOCALES[lang].currency, currencyConverter: true, designInjection: false, taxEstimator: false, onboardingComplete: true, lastSeenVersion: VERSION,
+  rates: { ILS: 3.6, EUR: 0.92, GBP: 0.79, PLN: 4.0, RUB: 92, BRL: 5.4, CNY: 7.2 }, ratesUpdatedAt: Date.now() - 3600000,
+  // English and Hebrew keep the pair the original shots used; the others look for their own language.
+  preferredLanguages: lang === "en" || lang === "he" ? ["English", "Hebrew"] : [],
   catalogTools: true, ownedDisplay: "dim", monthlyBudget: { amount: 60, currency: "USD" }, monthlyGoal: 2,
 });
 
@@ -107,7 +146,7 @@ async function run(LANG) {
     live: true,
     extPath: join(ROOT, "extension"),
     viewport: { width: 1280, height: 800 },
-    extraArgs: [`--lang=${LANG === "he" ? "he-IL" : "en-US"}`],
+    extraArgs: [`--lang=${LOCALES[LANG].browser}`],
   });
   const done = [];
   await context.route("https://www.cheapshark.com/**", (route) => route.continue());

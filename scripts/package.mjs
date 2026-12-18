@@ -25,12 +25,14 @@ function run(bin, args) {
 
 function main() {
   const { version } = JSON.parse(readFileSync(join(ROOT, "extension", "manifest.json"), "utf8"));
-  const archive = join(DIST, "archive");
-  mkdirSync(archive, { recursive: true });
+  // Older packages move to archive/<version>/ in the project root (git-ignored), never overwritten.
   for (const name of readdirSync(DIST).filter((n) => isOldPackage(n, version))) {
-    if (existsSync(join(archive, name))) throw new Error(`dist/archive/${name} already exists: move one of the two by hand`);
+    const old = /^gog-enhancer-v(\d+\.\d+\.\d+)-/.exec(name)[1];
+    const archive = join(ROOT, "archive", old);
+    mkdirSync(archive, { recursive: true });
+    if (existsSync(join(archive, name))) throw new Error(`archive/${old}/${name} already exists: move one of the two by hand`);
     renameSync(join(DIST, name), join(archive, name));
-    console.log(`Archived ${name}`);
+    console.log(`Archived ${name} -> archive/${old}/`);
   }
   run("pwsh", ["-NoProfile", "-File", "build.ps1"]);
   run(process.execPath, ["scripts/build-firefox.mjs"]);

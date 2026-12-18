@@ -82,11 +82,52 @@ const before = {
   sync: await h.sw.evaluate(() => new Promise((r) => chrome.storage.sync.get(null, r))),
   local: await h.sw.evaluate(() => new Promise((r) => chrome.storage.local.get(null, r))),
 };
-await h.cleanup();
 
-// 4. Swap in the current files and start again on the same profile.
+// 4a. Update in place, the way the browser updates an installed extension: the new
+// files replace the old ones and the extension reloads in the running browser, so
+// onInstalled fires with reason "update" and the old version. (A browser restarted
+// with --load-extension on changed files reports a fresh install instead.)
+// The update rule for every extension: a what's-new tab, a short summary in the
+// popup, and the site and the three donation pages on the popup, the settings
+// and the what's-new page.
+const LINKS = ["ko-fi.com/idanlights", "buymeacoffee.com/solvaris", "patreon.com/c/Solvaris", "solvaris-website.pages.dev/"];
+const linksOn = (page) => page.evaluate((want) => want.filter((w) => ![...document.querySelectorAll("a[href]")].some((a) => a.href.includes(w))), LINKS);
+const updateLog = [];
+h.context.on("serviceworker", (w) => w.on("console", (m) => updateLog.push(m.text().slice(0, 160))));
 rmSync(extDir, { recursive: true, force: true });
 cpSync(join(ROOT, "extension"), extDir, { recursive: true });
+{
+  // What the Reload button on chrome://extensions does for an unpacked extension.
+  const ext = await h.context.newPage();
+  await ext.goto("chrome://extensions/");
+  // Developer mode on, as for anyone loading an unpacked extension by hand; off, a reload turns it off.
+  await ext.evaluate(() => new Promise((r) => chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }, r)));
+  updateLog.push(String(await ext.evaluate((id) => new Promise((r) => chrome.developerPrivate.reload(id, { failQuietly: true }, () => r(chrome.runtime.lastError?.message || "reloaded"))), extId).catch((e) => e.message.slice(0, 80))));
+  await new Promise((r) => setTimeout(r, 3000));
+  // If no tab opens, say what state the browser left the extension in.
+  updateLog.push(JSON.stringify(await ext.evaluate((id) => new Promise((r) => chrome.developerPrivate.getExtensionsInfo({ includeDisabled: true }, (all) => r(all.filter((e) => e.id === id).map((e) => ({ v: e.version, state: e.state, why: Object.keys(e.disableReasons || {}).filter((k) => e.disableReasons[k]) }))))), extId).catch((e) => e.message.slice(0, 80))));
+  await ext.close();
+}
+{
+  let tab = null;
+  for (let i = 0; i < 20 && !tab; i++) {
+    tab = h.context.pages().find((p) => p.url().includes(`${extId}/tour/whatsnew.html`));
+    if (!tab) await new Promise((r) => setTimeout(r, 250));
+  }
+  check("the update opened the what's-new page in a tab", !!tab, `${h.context.pages().map((p) => p.url()).join(" ")} | ${updateLog.join(" | ")}`);
+  if (tab) {
+    await tab.waitForSelector("#wnBody li");
+    const w = await tab.evaluate(() => ({ pill: document.getElementById("wnPill").textContent, intro: document.getElementById("wnIntro").textContent, lines: document.querySelectorAll("#wnBody li").length }));
+    check("it names the new version and the one before, and lists what changed", w.pill.includes(newVersion) && w.intro.includes(oldVersion) && w.lines > 3, JSON.stringify(w));
+    const missing = await linksOn(tab);
+    check("it links to the Solvaris site, Ko-fi, Buy Me a Coffee and Patreon", missing.length === 0, missing.join());
+    await tab.close();
+  }
+}
+
+await h.cleanup();
+
+// 4b. Start again on the same profile, as after a browser restart.
 // A store update replaces the extension's service worker script; a browser that
 // merely sees changed files under an unpacked folder keeps running the cached
 // old one, so drop that cache to get what an update really does.
@@ -128,28 +169,6 @@ for (const [area, seed] of [["sync", sync], ["local", local]]) {
 check("every setting and every piece of data the user had is intact", lost.filter((k) => !k.startsWith("sync.rates")).length === 0, lost.join(" || "));
 check("the look the profile had stays, although new installs start quieter", after.sync.theme === "crt" && after.sync.drmFreeBanner === true && after.sync.designInjection === true, JSON.stringify([after.sync.theme, after.sync.drmFreeBanner, after.sync.designInjection]));
 check("nothing the old release stored was dropped", Object.keys(before.local).every((k) => k in after.local) && Object.keys(before.sync).every((k) => k in after.sync));
-
-// The update rule for every extension: a what's-new tab, a short summary in the
-// popup, and the site and the three donation pages on the popup, the settings
-// and the what's-new page.
-const LINKS = ["ko-fi.com/idanlights", "buymeacoffee.com/solvaris", "patreon.com/c/Solvaris", "solvaris-website.pages.dev/"];
-const linksOn = (page) => page.evaluate((want) => want.filter((w) => ![...document.querySelectorAll("a[href]")].some((a) => a.href.includes(w))), LINKS);
-{
-  let tab = null;
-  for (let i = 0; i < 20 && !tab; i++) {
-    tab = h.context.pages().find((p) => p.url().includes(`${extId}/tour/whatsnew.html`));
-    if (!tab) await new Promise((r) => setTimeout(r, 250));
-  }
-  check("the update opened the what's-new page in a tab", !!tab, h.context.pages().map((p) => p.url()).join(" "));
-  if (tab) {
-    await tab.waitForSelector("#wnBody li");
-    const w = await tab.evaluate(() => ({ pill: document.getElementById("wnPill").textContent, intro: document.getElementById("wnIntro").textContent, lines: document.querySelectorAll("#wnBody li").length }));
-    check("it names the new version and the one before, and lists what changed", w.pill.includes(newVersion) && w.intro.includes(oldVersion) && w.lines > 3, JSON.stringify(w));
-    const missing = await linksOn(tab);
-    check("it links to the Solvaris site, Ko-fi, Buy Me a Coffee and Patreon", missing.length === 0, missing.join());
-    await tab.close();
-  }
-}
 
 // 5. Pages still work with that data.
 async function pageErrors(url, wait = 1500) {
