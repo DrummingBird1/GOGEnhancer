@@ -1,6 +1,6 @@
 # GOG Enhancer
 
-Single source of truth for any AI agent working in this repository (Claude, Codex, Copilot, Cursor, Gemini, ChatGPT, Grok, OpenCode). `CLAUDE.md` only imports this file. Keep it self-contained: do not point to files outside the repository. For how the extension is put together, read the part of [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md) that covers the area you change; [`CONTRIBUTING.md`](CONTRIBUTING.md) is the short version of the working rules.
+Single source of truth for any AI agent working in this repository (Claude, Codex, Copilot, Cursor, Gemini, ChatGPT, Grok, OpenCode). `CLAUDE.md` only imports this file. Keep it self-contained: do not point to files outside the repository. For how the extension is put together, read the part of [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) that covers the area you change; [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) is the short version of the working rules.
 
 <!-- BEGIN core-rules v1 (generated from the shared core-rules.md; do not edit by hand) -->
 ## Core rules (apply to every agent)
@@ -23,14 +23,14 @@ GOG Enhancer is an unofficial, privacy-first Chromium extension (Manifest V3) th
 
 - Browser extension in vanilla JavaScript and CSS, no framework and no bundler. The shippable code is entirely under `extension/` (`_locales/`, `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`, `manifest.json`).
 - Tooling around it: Vitest with happy-dom, ESLint, `tsc --noEmit` over JSDoc-annotated modules, and Playwright-driven end-to-end checks in `tests/e2e/` (local only: CI has no browser).
-- Other folders: `store-assets/` (every store asset: listings, screenshots per language, promo tiles, logo, brand scripts, release banners; not shipped), `docs/` (the GitHub Pages site, served from `main`/`docs`), `documentation/` (every other document: `ARCHITECTURE.md`, `PRIVACY.md`, `ROADMAP.md`, and the translated READMEs in `documentation/readme/`), `scripts/` (`build.ps1`, `package.mjs`, `verify.mjs`, `release.mjs`, `build-firefox.mjs`), `tests/` (unit tests, and the browser checks in `tests/e2e/`), `config/` (the page tsconfig files and `config/types/`). The root keeps only what tools or GitHub look for there: `README.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, the agent files, `package.json` with its lockfile, `tsconfig.json`, `vitest.config.js` and `eslint.config.js`. Local working files go in the git-ignored `.artifacts/`. An experimental Firefox build is produced by `npm run build:firefox`.
+- Other folders: `store-assets/` (every store asset: listings, screenshots per language, promo tiles, logo, brand scripts, release banners; not shipped), `site/` (the GitHub Pages site, deployed by `.github/workflows/pages.yml`), `docs/` (every document other than `README.md`: `ARCHITECTURE.md`, `CONTRIBUTING.md`, `PRIVACY.md`, `ROADMAP.md`, `SECURITY.md`, and the translated READMEs in `docs/readme/`), `scripts/` (`build.ps1`, `package.mjs`, `verify.mjs`, `release.mjs`, `build-firefox.mjs`), `tests/` (unit tests, the browser checks in `tests/e2e/`, and the page tsconfig files and type declarations in `tests/typecheck/`). The root keeps only what tools or GitHub look for there: `README.md`, `LICENSE`, the agent files, `package.json` with its lockfile, `tsconfig.json`, `vitest.config.js` and `eslint.config.js`. Local working files go in the git-ignored `.artifacts/`. An experimental Firefox build is produced by `npm run build:firefox`.
 
 ## Run
 
 - `npm install` once. Load unpacked: `chrome://extensions` -> Developer mode -> Load unpacked -> pick the `extension/` folder, not the repository root.
 - Reload the extension on `chrome://extensions` after an edit, then refresh the gog.com tab.
-- Pack for the stores: `npm run package` writes `dist/chrome/`, `dist/edge/` and `dist/firefox/` (one versioned zip each) and `dist/SHA256SUMS.txt`; only `extension/` ships. `dist/` holds nothing else: the build steps (`.\scripts\build.ps1`, `scripts/build-firefox.mjs`) write to `build/`.
-- Debugging tips (verbose logging, service-worker console, forcing background jobs) are in the "Running and debugging" section of `documentation/ARCHITECTURE.md`.
+- Pack for the stores: `npm run package` writes `dist/chrome/`, `dist/edge/` and `dist/firefox/` (one versioned zip each, with its `SHA256SUMS.txt` beside it); only `extension/` ships. `dist/` holds nothing else: the build steps (`.\scripts\build.ps1`, `scripts/build-firefox.mjs`) write to `build/`.
+- Debugging tips (verbose logging, service-worker console, forcing background jobs) are in the "Running and debugging" section of `docs/ARCHITECTURE.md`.
 
 ## Test
 
@@ -38,7 +38,7 @@ GOG Enhancer is an unofficial, privacy-first Chromium extension (Manifest V3) th
 - Single steps: `npm test`, `npm run lint`, `npm run typecheck`.
 - `npm run verify:e2e` adds the browser suite and the zips; `npm run verify:full` adds the deep checks. They need a Chromium that honours `--load-extension` (branded Chrome 137+ does not) and run locally only.
 - Reproduce a reported bug before fixing it, and add a test that fails without the fix. Before saying "done": `npm run verify` is green, the docs that describe what you changed are updated, and you say what you did not verify.
-- Not verified while writing this file: the commands above come from `package.json`, `documentation/ARCHITECTURE.md` and `CONTRIBUTING.md`, they were not run.
+- Not verified while writing this file: the commands above come from `package.json`, `docs/ARCHITECTURE.md` and `docs/CONTRIBUTING.md`, they were not run.
 
 ## Rules
 
@@ -48,10 +48,10 @@ GOG Enhancer is an unofficial, privacy-first Chromium extension (Manifest V3) th
 - Do not describe an unfixed security problem in a public issue, PR or commit message; describe a fix neutrally.
 - Do not turn a failing check into a passing one by loosening it (a threshold, a timeout, an expectation). Find the cause; if the check is wrong, say why in the commit.
 - Stored data belongs to real users. Never rename an internal identifier (`gog-plus` / `GOGPlus`), and never change a storage shape without a migration and a test with the old shape.
-- Network and permissions are a promise. A new host, permission or request means updating `lib/net.js` (the allow-list), `documentation/PRIVACY.md`, `docs/privacy.html`, `store-assets/STORE_LISTING.md` and `tests/privacy-audit.test.js` together. The default answer to a new permission is no.
+- Network and permissions are a promise. A new host, permission or request means updating `lib/net.js` (the allow-list), `docs/PRIVACY.md`, `site/privacy.html`, `store-assets/STORE_LISTING.md` and `tests/privacy-audit.test.js` together. The default answer to a new permission is no.
 - Every new visible string needs a row in every translation file (`tests/i18n-pages-data.test.js` tells you what is missing).
 - Only `content/gog-dom*.js` may look for gog.com's class names.
-- Documentation moves together: `README.md` and all its translations (`tests/readme-languages.test.js` keeps their structure identical), `documentation/PRIVACY.md` and `store-assets/STORE_LISTING.md`, `extension/lib/changelog.js` and `docs/changelog.html` (a user-facing change gets an entry in both).
+- Documentation moves together: `README.md` and all its translations (`tests/readme-languages.test.js` keeps their structure identical), `docs/PRIVACY.md` and `store-assets/STORE_LISTING.md`, `extension/lib/changelog.js` and `site/changelog.html` (a user-facing change gets an entry in both).
 - Brand and store images are generated, not hand-edited (`store-assets/brand/`, `store-assets/release-images/`, `tests/e2e/store-screenshots.mjs`). Do not hand-edit `dist/`, `build/`, `coverage/` or `node_modules/`.
 - The maintainer cuts releases (`scripts/release.mjs`). Never merge a release, tag, publish or submit to a store without the owner's explicit go-ahead in the current conversation.
 - If you use a git identity for commits, use the one configured in the repository; never a personal e-mail address.

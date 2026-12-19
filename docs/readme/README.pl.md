@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../docs/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
+  <img src="../../site/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>
@@ -28,17 +28,17 @@ Nieoficjalne rozszerzenie dla GOG.com: przeliczanie cen po bieżących kursach, 
 | Plik / folder | Przeznaczenie |
 |---|---|
 | **`extension/`** | **Samo rozszerzenie** — `manifest.json` oraz `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Ten folder wczytujesz jako „Załaduj rozpakowane” i to on trafia do pliku zip. |
-| **`store-assets/`** | Materiały dla sklepu, które **nie należą** do rozszerzenia: `STORE_LISTING.md` (teksty do panelu), `listings/` (opis sklepu, po jednym pliku na język), `screenshots/` (po dziesięć na język, generowane przez `tests/e2e/store-screenshots.mjs`), `brand/` (logo i grafiki promocyjne), `release-images/` (banery wydań, zob. `documentation/ARCHITECTURE.md`). Wysyłane osobno, nigdy nie trafiają do zip. |
-| **`docs/`** | Strona rozszerzenia na GitHub Pages — strona główna, przewodnik, polityka prywatności, lista zmian. |
-| `documentation/PRIVACY.md` | Polityka prywatności (dostępna też pod publicznym adresem `docs/privacy.html`) |
-| `documentation/readme/README.he.md`, `documentation/readme/README.ru.md`, `documentation/readme/README.pl.md`, `documentation/readme/README.de.md`, `documentation/readme/README.fr.md`, `documentation/readme/README.es.md`, `documentation/readme/README.zh-CN.md`, `documentation/readme/README.pt-BR.md` | Pełne tłumaczenia tego pliku — po jednym na język interfejsu |
+| **`store-assets/`** | Materiały dla sklepu, które **nie należą** do rozszerzenia: `STORE_LISTING.md` (teksty do panelu), `listings/` (opis sklepu, po jednym pliku na język), `screenshots/` (po dziesięć na język, generowane przez `tests/e2e/store-screenshots.mjs`), `brand/` (logo i grafiki promocyjne), `release-images/` (banery wydań, zob. `docs/ARCHITECTURE.md`). Wysyłane osobno, nigdy nie trafiają do zip. |
+| **`site/`** | Strona rozszerzenia na GitHub Pages — strona główna, przewodnik, polityka prywatności, lista zmian. |
+| `docs/PRIVACY.md` | Polityka prywatności (dostępna też pod publicznym adresem `site/privacy.html`) |
+| `docs/readme/README.he.md`, `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | Pełne tłumaczenia tego pliku — po jednym na język interfejsu |
 | `LICENSE` | Licencja MIT |
 | `scripts/build.ps1` | Skrypt budowania — pakuje `extension/` do `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` buduje eksperymentalny zip dla Firefoksa) |
 | `scripts/`, `tests/e2e/` | Skrypt wydania (`release.mjs`), kompilacja dla Firefoksa i testy end-to-end: zestaw Playwright (fixtures, żywa strona, z logowaniem), budżet wydajności, rejestrator struktury strony, porównywanie zrzutów ekranu, narzędzie do zbierania tekstów do tłumaczeń i generator zrzutów dla sklepu. Tylko lokalnie, nic z tego nie trafia do rozszerzenia. |
-| `dist/` | Tylko paczki do wysłania, jeden folder na przeglądarkę (`chrome/`, `edge/`, `firefox/`) i `SHA256SUMS.txt`, tworzone przez `npm run package` (w gitignore). Kroki budowania zapisują do `build/` |
-| `tests/`, `config/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest i ESLint dla czystych modułów pomocniczych. Nie trafiają do zip rozszerzenia. |
+| `dist/` | Tylko paczki do wysłania, jeden folder na przeglądarkę (`chrome/`, `edge/`, `firefox/`) każdy z własnym `SHA256SUMS.txt`, tworzone przez `npm run package` (w gitignore). Kroki budowania zapisują do `build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest i ESLint dla czystych modułów pomocniczych. Nie trafiają do zip rozszerzenia. |
 | `.github/workflows/` | GitHub Actions: `test.yml` uruchamia lint i testy przy push/PR, `release.yml` buduje zip i publikuje wydanie po wypchnięciu tagu `v*.*.*`, `canary.yml` to cykliczne sprawdzanie żywej strony |
-| `documentation/ARCHITECTURE.md` | Notatki o architekturze — układ, przechowywanie, kolejność ładowania, granice prywatności |
+| `docs/ARCHITECTURE.md` | Notatki o architekturze — układ, przechowywanie, kolejność ładowania, granice prywatności |
 | `README.md` | Angielska wersja tego pliku |
 
 ---

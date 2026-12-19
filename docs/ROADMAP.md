@@ -1,6 +1,6 @@
 # Roadmap
 
-A status list for **GOG Enhancer**, an unofficial, privacy-first extension for gog.com. It shows what has shipped, what is being finished, and what is still an idea. There are no dates, and items can change or be dropped. The detailed history is in [`docs/changelog.html`](../docs/changelog.html) and in the extension's in-app "What's new" panel.
+A status list for **GOG Enhancer**, an unofficial, privacy-first extension for gog.com. It shows what has shipped, what is being finished, and what is still an idea. There are no dates, and items can change or be dropped. The detailed history is in [`site/changelog.html`](../site/changelog.html) and in the extension's in-app "What's new" panel.
 
 Last updated for **v5.0.0**.
 

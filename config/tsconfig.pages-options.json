@@ -1,8 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "include": [
-    "../extension/options/*.js",
-    "../extension/tour/*.js",
-    "types/**/*.d.ts"
-  ]
-}

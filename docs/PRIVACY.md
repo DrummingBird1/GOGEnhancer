@@ -210,7 +210,7 @@ process data from anyone under 13. It also does not collect age information.
 
 If we change what data the extension handles, this file will be updated and
 the version number at the top will change. Significant changes will also
-appear in the changelog (docs/changelog.html and the What's new panel in the popup).
+appear in the changelog (site/changelog.html and the What's new panel in the popup).
 
 ---
 

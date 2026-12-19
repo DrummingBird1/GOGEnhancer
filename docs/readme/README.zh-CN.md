@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../docs/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
+  <img src="../../site/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>
@@ -28,17 +28,17 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 | 文件 / 文件夹 | 用途 |
 |---|---|
 | **`extension/`** | **可发布的扩展本体**——`manifest.json` 以及 `background/`、`content/`、`lib/`、`popup/`、`options/`、`onboarding/`、`tags/`、`tour/`、`icons/`。“加载已解压的扩展程序”选的就是它，打包成 zip 的也是它。 |
-| **`store-assets/`** | **不属于**扩展的商店素材：`STORE_LISTING.md`（后台所需文案）、`listings/`（商店描述，每种语言一个文件）、`screenshots/`（每种语言十张，由 `tests/e2e/store-screenshots.mjs` 生成）、`brand/`（标志与宣传图）、`release-images/`（每个版本的横幅，见 `documentation/ARCHITECTURE.md`）。单独上传，绝不打包进 zip。 |
-| **`docs/`** | 扩展的网站，托管在 GitHub Pages——首页、使用指南、隐私政策、更新日志。 |
-| `documentation/PRIVACY.md` | 隐私政策（也托管在公开地址 `docs/privacy.html`） |
-| `documentation/readme/README.he.md`、`documentation/readme/README.ru.md`、`documentation/readme/README.pl.md`、`documentation/readme/README.de.md`、`documentation/readme/README.fr.md`、`documentation/readme/README.es.md`、`documentation/readme/README.zh-CN.md`、`documentation/readme/README.pt-BR.md` | 本文件的完整译本，每种界面语言一个 |
+| **`store-assets/`** | **不属于**扩展的商店素材：`STORE_LISTING.md`（后台所需文案）、`listings/`（商店描述，每种语言一个文件）、`screenshots/`（每种语言十张，由 `tests/e2e/store-screenshots.mjs` 生成）、`brand/`（标志与宣传图）、`release-images/`（每个版本的横幅，见 `docs/ARCHITECTURE.md`）。单独上传，绝不打包进 zip。 |
+| **`site/`** | 扩展的网站，托管在 GitHub Pages——首页、使用指南、隐私政策、更新日志。 |
+| `docs/PRIVACY.md` | 隐私政策（也托管在公开地址 `site/privacy.html`） |
+| `docs/readme/README.he.md`、`docs/readme/README.ru.md`、`docs/readme/README.pl.md`、`docs/readme/README.de.md`、`docs/readme/README.fr.md`、`docs/readme/README.es.md`、`docs/readme/README.zh-CN.md`、`docs/readme/README.pt-BR.md` | 本文件的完整译本，每种界面语言一个 |
 | `LICENSE` | MIT 许可证 |
 | `scripts/build.ps1` | 构建脚本——把 `extension/` 打包为 `build/gog-enhancer-webstore.zip`（`node scripts/build-firefox.mjs` 构建实验性的 Firefox zip） |
 | `scripts/`、`tests/e2e/` | 发布脚本（`release.mjs`）、Firefox 构建，以及端到端工具：Playwright 套件（固定页面、真实网站、已登录）、性能预算、结构记录器、截图回归、翻译字符串收集器和商店截图生成器。仅在本地使用，不会随扩展发布。 |
-| `dist/` | 只放要上传的安装包，每个浏览器一个文件夹（`chrome/`、`edge/`、`firefox/`）加 `SHA256SUMS.txt`，由 `npm run package` 生成（已加入 gitignore）。构建步骤写入 `build/` |
-| `tests/`、`config/`、`package.json`、`tsconfig.json`、`vitest.config.js`、`eslint.config.js` | 用于纯工具模块的 Vitest 与 ESLint。不包含在扩展 zip 中。 |
+| `dist/` | 只放要上传的安装包，每个浏览器一个文件夹（`chrome/`、`edge/`、`firefox/`）每个文件夹里各有一个 `SHA256SUMS.txt`，由 `npm run package` 生成（已加入 gitignore）。构建步骤写入 `build/` |
+| `tests/`、`package.json`、`tsconfig.json`、`vitest.config.js`、`eslint.config.js` | 用于纯工具模块的 Vitest 与 ESLint。不包含在扩展 zip 中。 |
 | `.github/workflows/` | GitHub Actions：`test.yml` 在推送/PR 时运行 lint 与测试，`release.yml` 在推送 `v*.*.*` 标签时构建 zip 并发布 Release，`canary.yml` 是对真实网站的定时检查 |
-| `documentation/ARCHITECTURE.md` | 架构说明——结构、存储、加载顺序、隐私边界 |
+| `docs/ARCHITECTURE.md` | 架构说明——结构、存储、加载顺序、隐私边界 |
 | `README.md` | 本文件的英文版 |
 
 ---

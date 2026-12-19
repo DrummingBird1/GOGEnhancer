@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../docs/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
+  <img src="../../site/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>
@@ -28,17 +28,17 @@ Uma extensão de terceiros não oficial para o GOG.com: conversão de moedas em 
 | Arquivo / pasta | Finalidade |
 |---|---|
 | **`extension/`** | **A extensão distribuída** — `manifest.json` mais `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. É a pasta que você carrega com "Carregar sem compactação" e a que vai para o zip. |
-| **`store-assets/`** | Material da loja que **não faz parte** da extensão: `STORE_LISTING.md` (textos do painel), `listings/` (descrição da loja, um arquivo por idioma), `screenshots/` (dez por idioma, geradas por `tests/e2e/store-screenshots.mjs`), `brand/` (logo e imagens promocionais), `release-images/` (banners de versão, veja `documentation/ARCHITECTURE.md`). Enviado separadamente, nunca incluído no zip. |
-| **`docs/`** | O site da extensão no GitHub Pages — página inicial, guia, política de privacidade, registro de alterações. |
-| `documentation/PRIVACY.md` | Política de privacidade (também disponível em um endereço público: `docs/privacy.html`) |
-| `documentation/readme/README.he.md`, `documentation/readme/README.ru.md`, `documentation/readme/README.pl.md`, `documentation/readme/README.de.md`, `documentation/readme/README.fr.md`, `documentation/readme/README.es.md`, `documentation/readme/README.zh-CN.md`, `documentation/readme/README.pt-BR.md` | Traduções completas deste arquivo, uma por idioma de interface |
+| **`store-assets/`** | Material da loja que **não faz parte** da extensão: `STORE_LISTING.md` (textos do painel), `listings/` (descrição da loja, um arquivo por idioma), `screenshots/` (dez por idioma, geradas por `tests/e2e/store-screenshots.mjs`), `brand/` (logo e imagens promocionais), `release-images/` (banners de versão, veja `docs/ARCHITECTURE.md`). Enviado separadamente, nunca incluído no zip. |
+| **`site/`** | O site da extensão no GitHub Pages — página inicial, guia, política de privacidade, registro de alterações. |
+| `docs/PRIVACY.md` | Política de privacidade (também disponível em um endereço público: `site/privacy.html`) |
+| `docs/readme/README.he.md`, `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | Traduções completas deste arquivo, uma por idioma de interface |
 | `LICENSE` | Licença MIT |
 | `scripts/build.ps1` | Script de build — compacta `extension/` em `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` gera o zip experimental para Firefox) |
 | `scripts/`, `tests/e2e/` | Script de publicação (`release.mjs`), o build para Firefox e as ferramentas de ponta a ponta: a suíte do Playwright (fixtures, site real, com login), um orçamento de desempenho, um gravador de estrutura, regressão de capturas, um coletor de textos para as traduções e o gerador de capturas da loja. Apenas local; nada disso é distribuído. |
-| `dist/` | Só os pacotes enviados às lojas, uma pasta por navegador (`chrome/`, `edge/`, `firefox/`) e `SHA256SUMS.txt`, gerados por `npm run package` (ignorados pelo git). As etapas de build gravam em `build/` |
-| `tests/`, `config/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest e ESLint para os módulos utilitários puros. Não incluídos no zip da extensão. |
+| `dist/` | Só os pacotes enviados às lojas, uma pasta por navegador (`chrome/`, `edge/`, `firefox/`) cada uma com seu `SHA256SUMS.txt`, gerados por `npm run package` (ignorados pelo git). As etapas de build gravam em `build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest e ESLint para os módulos utilitários puros. Não incluídos no zip da extensão. |
 | `.github/workflows/` | GitHub Actions: `test.yml` executa lint e testes em push/PR, `release.yml` gera o zip e publica uma versão ao enviar uma tag `v*.*.*`, `canary.yml` é uma verificação agendada do site real |
-| `documentation/ARCHITECTURE.md` | Notas de arquitetura — estrutura, armazenamento, ordem de carga, limites de privacidade |
+| `docs/ARCHITECTURE.md` | Notas de arquitetura — estrutura, armazenamento, ordem de carga, limites de privacidade |
 | `README.md` | Versão em inglês deste arquivo |
 
 ---

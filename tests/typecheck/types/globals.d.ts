@@ -3,7 +3,7 @@
 // `self` (service worker). Used by `npm run typecheck` (tsc --noEmit) to
 // typecheck lib/ against real call sites.
 //
-// Lives in config/ (not inside extension/) so scripts/build.ps1's wholesale
+// Lives in tests/typecheck/ (not inside extension/) so scripts/build.ps1's wholesale
 // `lib` folder copy never sweeps this dev-only file into the shipped zip —
 // same reasoning as tests/, tsconfig.json, and package.json staying out.
 //

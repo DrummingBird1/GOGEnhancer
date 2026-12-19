@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../docs/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
+  <img src="../../site/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>
@@ -28,17 +28,17 @@ Une extension tierce non officielle pour GOG.com : conversion de devises aux tau
 | Fichier / dossier | Rôle |
 |---|---|
 | **`extension/`** | **L'extension livrable** — `manifest.json` plus `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. C'est ce dossier que vous chargez avec « Charger l'extension non empaquetée » et ce qui est compressé en zip. |
-| **`store-assets/`** | Matériel pour la boutique qui **ne fait pas partie** de l'extension : `STORE_LISTING.md` (textes pour le tableau de bord), `listings/` (description de la boutique, un fichier par langue), `screenshots/` (dix par langue, générées par `tests/e2e/store-screenshots.mjs`), `brand/` (logo et visuels promotionnels), `release-images/` (bannières de version, voir `documentation/ARCHITECTURE.md`). Envoyé séparément, jamais inclus dans le zip. |
-| **`docs/`** | Le site de l'extension sur GitHub Pages — page d'accueil, guide, politique de confidentialité, journal des modifications. |
-| `documentation/PRIVACY.md` | Politique de confidentialité (aussi disponible à une adresse publique : `docs/privacy.html`) |
-| `documentation/readme/README.he.md`, `documentation/readme/README.ru.md`, `documentation/readme/README.pl.md`, `documentation/readme/README.de.md`, `documentation/readme/README.fr.md`, `documentation/readme/README.es.md`, `documentation/readme/README.zh-CN.md`, `documentation/readme/README.pt-BR.md` | Traductions complètes de ce fichier, une par langue d'interface |
+| **`store-assets/`** | Matériel pour la boutique qui **ne fait pas partie** de l'extension : `STORE_LISTING.md` (textes pour le tableau de bord), `listings/` (description de la boutique, un fichier par langue), `screenshots/` (dix par langue, générées par `tests/e2e/store-screenshots.mjs`), `brand/` (logo et visuels promotionnels), `release-images/` (bannières de version, voir `docs/ARCHITECTURE.md`). Envoyé séparément, jamais inclus dans le zip. |
+| **`site/`** | Le site de l'extension sur GitHub Pages — page d'accueil, guide, politique de confidentialité, journal des modifications. |
+| `docs/PRIVACY.md` | Politique de confidentialité (aussi disponible à une adresse publique : `site/privacy.html`) |
+| `docs/readme/README.he.md`, `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | Traductions complètes de ce fichier, une par langue d'interface |
 | `LICENSE` | Licence MIT |
 | `scripts/build.ps1` | Script de build — compresse `extension/` en `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` construit le zip Firefox expérimental) |
 | `scripts/`, `tests/e2e/` | Script de publication (`release.mjs`), le build Firefox et les outils de bout en bout : la suite Playwright (fixtures, site réel, connecté), un budget de performance, un enregistreur de structure, la régression de captures, un collecteur de chaînes pour les traductions et le générateur de captures pour la boutique. En local uniquement, rien de tout cela n'est livré. |
-| `dist/` | Uniquement les paquets à envoyer, un dossier par navigateur (`chrome/`, `edge/`, `firefox/`) et `SHA256SUMS.txt`, produits par `npm run package` (ignorés par git). Les étapes de build écrivent dans `build/` |
-| `tests/`, `config/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest et ESLint pour les modules utilitaires purs. Non inclus dans le zip de l'extension. |
+| `dist/` | Uniquement les paquets à envoyer, un dossier par navigateur (`chrome/`, `edge/`, `firefox/`) chacun avec son `SHA256SUMS.txt`, produits par `npm run package` (ignorés par git). Les étapes de build écrivent dans `build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest et ESLint pour les modules utilitaires purs. Non inclus dans le zip de l'extension. |
 | `.github/workflows/` | GitHub Actions : `test.yml` lance lint et tests à chaque push/PR, `release.yml` construit le zip et publie une version lors du push d'un tag `v*.*.*`, `canary.yml` est une vérification planifiée du site réel |
-| `documentation/ARCHITECTURE.md` | Notes d'architecture — structure, stockage, ordre de chargement, frontière de confidentialité |
+| `docs/ARCHITECTURE.md` | Notes d'architecture — structure, stockage, ordre de chargement, frontière de confidentialité |
 | `README.md` | Version anglaise de ce fichier |
 
 ---

@@ -40,7 +40,7 @@ Each description ends with the same links: the extension's page on the Solvaris 
 |---|---|---|---|
 | Website / homepage | Homepage URL: https://solvaris-website.pages.dev/projects/gog-enhancer/ | Website: same | Homepage: same |
 | Support | Support URL: https://github.com/DrummingBird1/GOGEnhancer/issues | Support contact: same | Support site: same |
-| Privacy policy | Privacy policy URL: https://drummingbird1.github.io/GOGEnhancer/privacy.html | Privacy policy URL: same | Privacy policy: paste the text of `documentation/PRIVACY.md`, or link the same URL in the description |
+| Privacy policy | Privacy policy URL: https://drummingbird1.github.io/GOGEnhancer/privacy.html | Privacy policy URL: same | Privacy policy: paste the text of `docs/PRIVACY.md`, or link the same URL in the description |
 | Publisher | Solvaris | Solvaris | Solvaris |
 
 ---

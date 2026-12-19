@@ -23,13 +23,13 @@ describe("store pictures", () => {
   });
 
   // dist/ is local only (git-ignored), so these check a packed checkout and pass on a fresh one.
-  it("keeps dist/ to the upload packages: one folder per browser and the checksums", () => {
+  it("keeps dist/ to the upload packages: one folder per browser, each with its checksum", () => {
     const dist = join(ROOT, "dist");
     if (!existsSync(dist)) return;
-    expect(readdirSync(dist).filter((n) => !["chrome", "edge", "firefox", "SHA256SUMS.txt"].includes(n))).toEqual([]);
+    expect(readdirSync(dist).filter((n) => !["chrome", "edge", "firefox"].includes(n))).toEqual([]);
     for (const b of ["chrome", "edge", "firefox"]) {
       if (!existsSync(join(dist, b))) continue;
-      expect(readdirSync(join(dist, b)), `dist/${b}`).toEqual([`gog-enhancer-v${version}-${b}.zip`]);
+      expect(readdirSync(join(dist, b)).filter((n) => n !== "SHA256SUMS.txt"), `dist/${b}`).toEqual([`gog-enhancer-v${version}-${b}.zip`]);
     }
   });
 

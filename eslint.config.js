@@ -35,7 +35,7 @@ export default [
         GOGPlusTooltips: "readonly",
         GOGPlusToasts: "readonly",
         // content/state.js, content/utils.js, content/features/*.js — the
-        // v2.8.0 content.js module split (see documentation/ARCHITECTURE.md).
+        // v2.8.0 content.js module split (see docs/ARCHITECTURE.md).
         GOGPlusContentState: "readonly",
         GOGPlusContentUtils: "readonly",
         GOGPlusCurrencyFeature: "readonly",

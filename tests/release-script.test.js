@@ -26,7 +26,7 @@ describe("versions", () => {
 
 describe("changelog stubs, against the real files", () => {
   const js = readFileSync(resolve(ROOT, "extension/lib/changelog.js"), "utf8");
-  const html = readFileSync(resolve(ROOT, "docs/changelog.html"), "utf8");
+  const html = readFileSync(resolve(ROOT, "site/changelog.html"), "utf8");
 
   it("adds a js entry that the popup's version helper would find, once", () => {
     const next = addChangelogJsStub(js, "9.9.9");
@@ -52,6 +52,6 @@ describe("changelog stubs, against the real files", () => {
     const todos = leftoverTodos(addChangelogJsStub(js, "9.9.9"), addChangelogHtmlStub(html, "9.9.9", "t"));
     expect(todos.length).toBeGreaterThanOrEqual(3);
     expect(todos.some((t) => t.startsWith("lib/changelog.js"))).toBe(true);
-    expect(todos.some((t) => t.startsWith("docs/changelog.html"))).toBe(true);
+    expect(todos.some((t) => t.startsWith("site/changelog.html"))).toBe(true);
   });
 });

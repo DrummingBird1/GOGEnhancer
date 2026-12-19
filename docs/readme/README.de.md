@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../docs/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
+  <img src="../../site/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>
@@ -28,17 +28,17 @@ Eine inoffizielle Erweiterung für GOG.com von Dritten: Währungsumrechnung zu a
 | Datei / Ordner | Zweck |
 |---|---|
 | **`extension/`** | **Die auslieferbare Erweiterung** — `manifest.json` plus `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Diesen Ordner lädst du mit „Entpackte Erweiterung laden“, und er wird auch zur ZIP-Datei gepackt. |
-| **`store-assets/`** | Store-Material, das **nicht** zur Erweiterung gehört: `STORE_LISTING.md` (Texte für das Dashboard), `listings/` (Store-Beschreibung, eine Datei pro Sprache), `screenshots/` (zehn pro Sprache, erzeugt von `tests/e2e/store-screenshots.mjs`), `brand/` (Logo und Werbebilder), `release-images/` (Release-Banner, siehe `documentation/ARCHITECTURE.md`). Wird separat hochgeladen und nie in die ZIP-Datei gepackt. |
-| **`docs/`** | Die Website der Erweiterung auf GitHub Pages — Startseite, Anleitung, Datenschutzerklärung, Änderungsprotokoll. |
-| `documentation/PRIVACY.md` | Datenschutzerklärung (auch unter einer öffentlichen Adresse erreichbar: `docs/privacy.html`) |
-| `documentation/readme/README.he.md`, `documentation/readme/README.ru.md`, `documentation/readme/README.pl.md`, `documentation/readme/README.de.md`, `documentation/readme/README.fr.md`, `documentation/readme/README.es.md`, `documentation/readme/README.zh-CN.md`, `documentation/readme/README.pt-BR.md` | Vollständige Übersetzungen dieser Datei, je eine pro Oberflächensprache |
+| **`store-assets/`** | Store-Material, das **nicht** zur Erweiterung gehört: `STORE_LISTING.md` (Texte für das Dashboard), `listings/` (Store-Beschreibung, eine Datei pro Sprache), `screenshots/` (zehn pro Sprache, erzeugt von `tests/e2e/store-screenshots.mjs`), `brand/` (Logo und Werbebilder), `release-images/` (Release-Banner, siehe `docs/ARCHITECTURE.md`). Wird separat hochgeladen und nie in die ZIP-Datei gepackt. |
+| **`site/`** | Die Website der Erweiterung auf GitHub Pages — Startseite, Anleitung, Datenschutzerklärung, Änderungsprotokoll. |
+| `docs/PRIVACY.md` | Datenschutzerklärung (auch unter einer öffentlichen Adresse erreichbar: `site/privacy.html`) |
+| `docs/readme/README.he.md`, `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | Vollständige Übersetzungen dieser Datei, je eine pro Oberflächensprache |
 | `LICENSE` | MIT-Lizenz |
 | `scripts/build.ps1` | Build-Skript — packt `extension/` in `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` baut die experimentelle Firefox-ZIP) |
 | `scripts/`, `tests/e2e/` | Release-Skript (`release.mjs`), der Firefox-Build und die End-to-End-Werkzeuge: die Playwright-Suite (Fixtures, Live-Seite, angemeldet), ein Performance-Budget, ein Struktur-Rekorder, Screenshot-Regression, ein Textsammler für die Übersetzungen und der Store-Screenshot-Generator. Nur lokal, nichts davon wird ausgeliefert. |
-| `dist/` | Nur die Upload-Pakete, ein Ordner pro Browser (`chrome/`, `edge/`, `firefox/`) und `SHA256SUMS.txt`, erzeugt von `npm run package` (in gitignore). Die Build-Schritte schreiben nach `build/` |
-| `tests/`, `config/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest und ESLint für die reinen Hilfsmodule. Nicht in der ZIP der Erweiterung enthalten. |
+| `dist/` | Nur die Upload-Pakete, ein Ordner pro Browser (`chrome/`, `edge/`, `firefox/`) jeweils mit `SHA256SUMS.txt`, erzeugt von `npm run package` (in gitignore). Die Build-Schritte schreiben nach `build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest und ESLint für die reinen Hilfsmodule. Nicht in der ZIP der Erweiterung enthalten. |
 | `.github/workflows/` | GitHub Actions: `test.yml` führt Lint und Tests bei Push/PR aus, `release.yml` baut die ZIP und veröffentlicht ein Release beim Push eines `v*.*.*`-Tags, `canary.yml` ist eine geplante Prüfung der Live-Seite |
-| `documentation/ARCHITECTURE.md` | Architekturnotizen — Aufbau, Speicher, Ladereihenfolge, Datenschutzgrenzen |
+| `docs/ARCHITECTURE.md` | Architekturnotizen — Aufbau, Speicher, Ladereihenfolge, Datenschutzgrenzen |
 | `README.md` | Englische Fassung dieser Datei |
 
 ---
