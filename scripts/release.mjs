@@ -11,7 +11,7 @@
 // (the stubs say TODO and --commit refuses to go on while a TODO remains), and
 // refuses to start from a dirty tree or a version that isn't newer.
 //
-// See CONTRIBUTING.md for what the tag triggers (the release workflow publishes a GitHub Release with the zips).
+// See docs/CONTRIBUTING.md for what the tag triggers (the release workflow publishes a GitHub Release with the zips).
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -54,7 +54,7 @@ export function addChangelogJsStub(js, version) {
 }
 
 /**
- * Adds an entry for `version` to docs/changelog.html, above the current one,
+ * Adds an entry for `version` to site/changelog.html, above the current one,
  * and demotes that one.
  * @param {string} html @param {string} version @param {string} title
  */
@@ -62,7 +62,7 @@ export function addChangelogHtmlStub(html, version, title) {
   if (html.includes(`>v${version}<`)) return html;
   const marker = '<div class="cl-entry is-current">';
   const at = html.indexOf(marker);
-  if (at < 0) throw new Error('docs/changelog.html has no <div class="cl-entry is-current">');
+  if (at < 0) throw new Error('site/changelog.html has no <div class="cl-entry is-current">');
   const entry = `${marker}
       <div class="cl-version-row"><span class="cl-version">v${version}</span><span class="cl-badge-current">Current</span></div>
       <p class="cl-title">${title}</p>
@@ -80,7 +80,7 @@ export function addChangelogHtmlStub(html, version, title) {
 
 /** Lines of text that still say TODO in the two changelogs. */
 export function leftoverTodos(js, html) {
-  return [...js.split("\n").map((l, i) => [`lib/changelog.js:${i + 1}`, l]), ...html.split("\n").map((l, i) => [`docs/changelog.html:${i + 1}`, l])]
+  return [...js.split("\n").map((l, i) => [`lib/changelog.js:${i + 1}`, l]), ...html.split("\n").map((l, i) => [`site/changelog.html:${i + 1}`, l])]
     .filter(([, l]) => /\bTODO\b/.test(l))
     .map(([where, l]) => `${where}  ${l.trim().slice(0, 100)}`);
 }
@@ -123,14 +123,14 @@ function main(argv) {
     if (!tagline) throw new Error('--apply needs --tagline "short headline" (it becomes the banner and the changelog title)');
     write(manifestPath, setManifestVersion(read(manifestPath), version));
     write("extension/lib/changelog.js", addChangelogJsStub(read("extension/lib/changelog.js"), version));
-    write("docs/changelog.html", addChangelogHtmlStub(read("docs/changelog.html"), version, tagline));
+    write("site/changelog.html", addChangelogHtmlStub(read("site/changelog.html"), version, tagline));
     run("uv", ["run", "--with", "pillow", "python", "generate_release_banner.py", "--version", version, "--tagline", tagline, ...(highlights ? ["--highlights", highlights] : [])], { cwd: join(ROOT, "store-assets", "release-images") });
-    console.log(`\nDone. Now:\n  1. replace every TODO in extension/lib/changelog.js and docs/changelog.html\n  2. update README.md / documentation/readme/README.he.md / documentation/PRIVACY.md / store-assets/STORE_LISTING.md if features or permissions changed\n  3. node scripts/release.mjs ${version} --commit`);
+    console.log(`\nDone. Now:\n  1. replace every TODO in extension/lib/changelog.js and site/changelog.html\n  2. update README.md / docs/readme/README.he.md / docs/PRIVACY.md / store-assets/STORE_LISTING.md if features or permissions changed\n  3. node scripts/release.mjs ${version} --commit`);
     return 0;
   }
 
   if (flag("commit")) {
-    const todos = leftoverTodos(read("extension/lib/changelog.js"), read("docs/changelog.html"));
+    const todos = leftoverTodos(read("extension/lib/changelog.js"), read("site/changelog.html"));
     if (todos.length) {
       console.error(`The changelogs still have TODOs:\n  ${todos.join("\n  ")}`);
       return 1;

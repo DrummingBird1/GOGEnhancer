@@ -107,8 +107,8 @@ def main():
         "extension/icons/icon48.png": 48,
         "extension/icons/icon16.png": 16,
         "store-assets/logo-128x128.png": 128,
-        "docs/assets/favicon.png": 48,
-        "docs/assets/hero-icon.png": 1024,
+        "site/assets/favicon.png": 48,
+        "site/assets/hero-icon.png": 1024,
     }
     for rel, s in targets.items():
         img = big.resize((s, s), Image.LANCZOS) if s != BASE else big

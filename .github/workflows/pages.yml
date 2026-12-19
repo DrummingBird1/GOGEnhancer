@@ -1,0 +1,52 @@
+name: pages
+
+# Publishes site/ (the extension's website) to GitHub Pages, as it is: no Jekyll, no build
+# step. The public addresses stay https://drummingbird1.github.io/GOGEnhancer/<page>.html,
+# and the store listings link to privacy.html there.
+#
+# Needs the repository's Pages source set to "GitHub Actions" (Settings -> Pages ->
+# Build and deployment -> Source). Until then the old branch build (main, /docs) is the one
+# that publishes, and docs/ no longer holds the site.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: The pages the store listings and the extension link to are there
+        run: |
+          for f in index.html guide.html privacy.html changelog.html; do
+            test -s "site/$f" || { echo "site/$f is missing"; exit 1; }
+          done
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

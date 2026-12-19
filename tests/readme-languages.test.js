@@ -4,9 +4,9 @@ import { resolve } from "node:path";
 
 // The repository front page exists in every interface language; the translations must keep the
 // English structure (sections, tables, bullets, links) so a change to one is easy to port.
-// README.md stays at the root; the translations live in documentation/readme/.
+// README.md stays at the root; the translations live in docs/readme/.
 const ROOT = resolve(__dirname, "..");
-const DIR = "documentation/readme";
+const DIR = "docs/readme";
 const read = (f) => readFileSync(resolve(ROOT, f), "utf8").replace(/\r\n/g, "\n");
 const CODES = ["he", "ru", "pl", "de", "fr", "es", "zh-CN", "pt-BR"];
 const en = read("README.md");

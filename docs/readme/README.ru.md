@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../docs/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
+  <img src="../../site/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>
@@ -28,17 +28,17 @@
 | Файл / папка | Назначение |
 |---|---|
 | **`extension/`** | **Само расширение** — `manifest.json` и `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Эту папку вы загружаете через «Загрузить распакованное расширение», и именно она упаковывается в zip. |
-| **`store-assets/`** | Материалы для магазина, которые **не входят** в расширение: `STORE_LISTING.md` (тексты для панели разработчика), `listings/` (описание магазина по файлу на язык), `screenshots/` (по десять на язык, создаются `tests/e2e/store-screenshots.mjs`), `brand/` (логотип и промо-изображения), `release-images/` (баннеры релизов, см. `documentation/ARCHITECTURE.md`). Загружаются отдельно и никогда не попадают в zip. |
-| **`docs/`** | Сайт расширения на GitHub Pages — главная страница, руководство, политика конфиденциальности, список изменений. |
-| `documentation/PRIVACY.md` | Политика конфиденциальности (также доступна по публичному адресу `docs/privacy.html`) |
-| `documentation/readme/README.he.md`, `documentation/readme/README.ru.md`, `documentation/readme/README.pl.md`, `documentation/readme/README.de.md`, `documentation/readme/README.fr.md`, `documentation/readme/README.es.md`, `documentation/readme/README.zh-CN.md`, `documentation/readme/README.pt-BR.md` | Полные переводы этого файла — по одному на язык интерфейса |
+| **`store-assets/`** | Материалы для магазина, которые **не входят** в расширение: `STORE_LISTING.md` (тексты для панели разработчика), `listings/` (описание магазина по файлу на язык), `screenshots/` (по десять на язык, создаются `tests/e2e/store-screenshots.mjs`), `brand/` (логотип и промо-изображения), `release-images/` (баннеры релизов, см. `docs/ARCHITECTURE.md`). Загружаются отдельно и никогда не попадают в zip. |
+| **`site/`** | Сайт расширения на GitHub Pages — главная страница, руководство, политика конфиденциальности, список изменений. |
+| `docs/PRIVACY.md` | Политика конфиденциальности (также доступна по публичному адресу `site/privacy.html`) |
+| `docs/readme/README.he.md`, `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | Полные переводы этого файла — по одному на язык интерфейса |
 | `LICENSE` | Лицензия MIT |
 | `scripts/build.ps1` | Скрипт сборки — упаковывает `extension/` в `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` собирает экспериментальный zip для Firefox) |
 | `scripts/`, `tests/e2e/` | Скрипт релиза (`release.mjs`), сборка для Firefox и сквозные проверки: набор Playwright (фикстуры, живой сайт, с входом в аккаунт), бюджет производительности, запись структуры сайта, сравнение скриншотов, сборщик строк для переводов и генератор скриншотов для магазина. Только локально, в расширение не попадает. |
-| `dist/` | Только пакеты для загрузки, по папке на браузер (`chrome/`, `edge/`, `firefox/`) и `SHA256SUMS.txt`, создаются `npm run package` (в gitignore). Шаги сборки пишут в `build/` |
-| `tests/`, `config/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest и ESLint для чистых вспомогательных модулей. В zip расширения не входят. |
+| `dist/` | Только пакеты для загрузки, по папке на браузер (`chrome/`, `edge/`, `firefox/`) в каждой свой `SHA256SUMS.txt`, создаются `npm run package` (в gitignore). Шаги сборки пишут в `build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest и ESLint для чистых вспомогательных модулей. В zip расширения не входят. |
 | `.github/workflows/` | GitHub Actions: `test.yml` запускает линтер и тесты при push/PR, `release.yml` собирает zip и публикует релиз при push тега `v*.*.*`, `canary.yml` — плановая проверка живого сайта |
-| `documentation/ARCHITECTURE.md` | Заметки об архитектуре — структура, хранение, порядок загрузки, границы приватности |
+| `docs/ARCHITECTURE.md` | Заметки об архитектуре — структура, хранение, порядок загрузки, границы приватности |
 | `README.md` | Английская версия этого файла |
 
 ---

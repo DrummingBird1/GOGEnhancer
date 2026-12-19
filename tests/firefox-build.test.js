@@ -41,14 +41,17 @@ describe("the Firefox build", () => {
       for (const s of ["chrome", "edge", "firefox"]) {
         mkdirSync(join(dist, s), { recursive: true });
         writeFileSync(join(dist, s, packageName("5.0.0", s)), s);
+        writeFileSync(join(dist, s, "SHA256SUMS.txt"), s);
       }
       writeFileSync(join(dist, "firefox", "notes.txt"), "x");
       mkdirSync(join(dist, "unpacked"));
       // the old flat layout, and the build steps' own zips
       for (const n of ["SHA256SUMS.txt", "gog-enhancer-webstore.zip", "gog-enhancer-v5.0.0-chrome.zip"]) writeFileSync(join(dist, n), n);
-      expect(shelveStrays(root, "5.0.0", "t1").sort()).toEqual(["firefox/notes.txt", "gog-enhancer-v5.0.0-chrome.zip", "gog-enhancer-webstore.zip", "unpacked"]);
-      expect(readdirSync(dist).sort()).toEqual(["SHA256SUMS.txt", "chrome", "edge", "firefox"]);
-      for (const s of ["chrome", "edge", "firefox"]) expect(readdirSync(join(dist, s))).toEqual([`gog-enhancer-v5.0.0-${s}.zip`]);
+      expect(shelveStrays(root, "5.0.0", "t1").sort()).toEqual(["SHA256SUMS.txt", "firefox/notes.txt", "gog-enhancer-v5.0.0-chrome.zip", "gog-enhancer-webstore.zip", "unpacked"]);
+      expect(readdirSync(dist).sort()).toEqual(["chrome", "edge", "firefox"]);
+      // each browser folder keeps its package and the checksum beside it
+      for (const s of ["chrome", "edge", "firefox"]) expect(readdirSync(join(dist, s)).sort()).toEqual(["SHA256SUMS.txt", `gog-enhancer-v5.0.0-${s}.zip`]);
+      expect(existsSync(join(root, "archive", "5.0.0", "dist-strays", "t1", "SHA256SUMS.txt"))).toBe(true);
       const shelf = join(root, "archive", "5.0.0", "dist-strays", "t1");
       expect(existsSync(join(shelf, "firefox", "notes.txt"))).toBe(true);
       expect(existsSync(join(shelf, "unpacked"))).toBe(true);

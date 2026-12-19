@@ -335,7 +335,7 @@ describe("wording and site", () => {
     }
   });
   it("the website no longer says the extension is missing from the Chrome Web Store", () => {
-    expect(read("docs/index.html")).not.toContain("Not on the Chrome Web Store yet");
+    expect(read("site/index.html")).not.toContain("Not on the Chrome Web Store yet");
   });
   it("the storage card uses the browser's own quota", () => {
     expect(read("extension/tags/features/stats.js")).toContain("QUOTA_BYTES");

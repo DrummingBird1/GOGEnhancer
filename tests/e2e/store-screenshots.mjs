@@ -3,7 +3,7 @@
 //
 //   node tests/e2e/store-screenshots.mjs [outDir] [locale]   default: store-assets/screenshots/<locale>/NN-name.png for every
 //                                                     locale in extension/_locales (en, he, de, es, fr, pl, pt_BR,
-//                                                     ru, zh_CN); the English ones also feed docs/assets/screenshots
+//                                                     ru, zh_CN); the English ones also feed site/assets/screenshots
 //
 // Every language gets its own real screens: the extension's interface in that language, demo tags and
 // notes a user of that language would have typed, its usual currency, right to left in Hebrew. A
@@ -288,6 +288,6 @@ if (OUT === join(ROOT, "store-assets", "screenshots") && LANGS.includes("en")) {
   const docs = join(ROOT, "docs", "assets", "screenshots");
   const map = { "04-currency": "currency-banner", "01-verdict": "game-page-panel", "06-library": "tag-dashboard", "02-popup": "popup-settings", "09-privacy": "advanced-settings" };
   for (const [from, to] of Object.entries(map)) cpSync(join(OUT, "en", `${from}.png`), join(docs, `${to}.png`));
-  console.log("Copied 5 English shots to docs/assets/screenshots");
+  console.log("Copied 5 English shots to site/assets/screenshots");
 }
 console.log(`Wrote ${written.join(", ")} to ${OUT}`);

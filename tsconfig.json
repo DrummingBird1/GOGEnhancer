@@ -19,6 +19,6 @@
     "extension/lib/**/*.js",
     "extension/content/**/*.js",
     "extension/tags/**/*.js",
-    "config/types/**/*.d.ts"
+    "tests/typecheck/types/**/*.d.ts"
   ]
 }

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../docs/assets/hero-icon.png" width="96" height="96" alt="לוגו GOG Enhancer" />
+  <img src="../../site/assets/hero-icon.png" width="96" height="96" alt="לוגו GOG Enhancer" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>
@@ -28,18 +28,18 @@
 | קובץ / תיקייה | תפקיד |
 |---|---|
 | **`extension/`** | **התוסף עצמו** — `manifest.json` + `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. זו התיקייה שטוענים דרך "Load unpacked", וזו התיקייה היחידה שנארזת ל-zip. |
-| **`store-assets/`** | חומרי Web-Store שהם **לא** חלק מהתוסף: `STORE_LISTING.md` (טקסט ללוח הבקרה), `screenshots/` (5 תמונות למסך החנות, נוצרות מחדש על ידי `tests/e2e/store-screenshots.mjs`), `release-images/` (סקריפט ליצירת תמונת באנר לכל גרסה, ראו `documentation/ARCHITECTURE.md`). מועלים/משמשים בנפרד, לא נכללים ב-zip. |
-| **`docs/`** | אתר התדמית של התוסף, מתארח ב-GitHub Pages — עמוד נחיתה, מדריך, מדיניות פרטיות, יומן שינויים. |
-| `documentation/PRIVACY.md` | מדיניות הפרטיות — מתארחת גם בכתובת ציבורית (`docs/privacy.html`) לפני הגשה לחנות הרחבות |
-| `documentation/readme/README.he.md` | הקובץ הזה |
-| `documentation/readme/README.ru.md`, `documentation/readme/README.pl.md`, `documentation/readme/README.de.md`, `documentation/readme/README.fr.md`, `documentation/readme/README.es.md`, `documentation/readme/README.zh-CN.md`, `documentation/readme/README.pt-BR.md` | תרגומים מלאים של הקובץ, אחד לכל שפת ממשק |
+| **`store-assets/`** | חומרי Web-Store שהם **לא** חלק מהתוסף: `STORE_LISTING.md` (טקסט ללוח הבקרה), `screenshots/` (5 תמונות למסך החנות, נוצרות מחדש על ידי `tests/e2e/store-screenshots.mjs`), `release-images/` (סקריפט ליצירת תמונת באנר לכל גרסה, ראו `docs/ARCHITECTURE.md`). מועלים/משמשים בנפרד, לא נכללים ב-zip. |
+| **`site/`** | אתר התדמית של התוסף, מתארח ב-GitHub Pages — עמוד נחיתה, מדריך, מדיניות פרטיות, יומן שינויים. |
+| `docs/PRIVACY.md` | מדיניות הפרטיות — מתארחת גם בכתובת ציבורית (`site/privacy.html`) לפני הגשה לחנות הרחבות |
+| `docs/readme/README.he.md` | הקובץ הזה |
+| `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | תרגומים מלאים של הקובץ, אחד לכל שפת ממשק |
 | `LICENSE` | רישיון MIT |
 | `scripts/build.ps1` | סקריפט build — אורז את `extension/` ל-`build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` בונה את ה-zip הניסיוני של Firefox) |
 | `scripts/`, `tests/e2e/` | סקריפט release (`release.mjs`), בניית Firefox, וכלי ה-end-to-end: חבילת Playwright (fixtures, חי, מחובר), תקציב ביצועים, מקליט מבנה, רגרסיית צילומי מסך, אוסף מחרוזות לתרגומים ומחולל צילומי החנות. מקומי בלבד; שום דבר מזה לא נשלח. |
-| `dist/` | רק החבילות שמעלים, תיקייה לכל דפדפן (`chrome/`, `edge/`, `firefox/`) ו-`SHA256SUMS.txt`, נוצרות על ידי `npm run package` (לא נכללות ב-git). שלבי ה-build כותבים ל-`build/` |
-| `tests/`, `config/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | סביבת Vitest + ESLint למודולי utility. לא נשלח בתוך ה-zip של התוסף. |
+| `dist/` | רק החבילות שמעלים, תיקייה לכל דפדפן (`chrome/`, `edge/`, `firefox/`) ובכל אחת `SHA256SUMS.txt` משלה, נוצרות על ידי `npm run package` (לא נכללות ב-git). שלבי ה-build כותבים ל-`build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | סביבת Vitest + ESLint למודולי utility. לא נשלח בתוך ה-zip של התוסף. |
 | `.github/workflows/` | GitHub Actions: `test.yml` מריץ lint+tests על כל push/PR, `release.yml` בונה את ה-zip ומפרסם Release בכל push של tag בפורמט `v*.*.*`, `canary.yml` בדיקה מתוזמנת של האתר החי |
-| `documentation/ARCHITECTURE.md` | הערות ארכיטקטורה — מבנה, אחסון, סדר טעינה וגבולות פרטיות |
+| `docs/ARCHITECTURE.md` | הערות ארכיטקטורה — מבנה, אחסון, סדר טעינה וגבולות פרטיות |
 | `README.md` | הגרסה האנגלית של הקובץ הזה |
 
 ---

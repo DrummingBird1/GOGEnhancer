@@ -36,7 +36,7 @@ jobs:
         run: |
           # Two independent changelog sources of truth exist: extension/lib/changelog.js's
           # CHANGELOG object (read by the popup's What's New panel, and also used below
-          # to build the GitHub Release body) and docs/changelog.html (the website's
+          # to build the GitHub Release body) and site/changelog.html (the website's
           # full version-history page). Nothing else keeps them in sync — this is that
           # check, run once per release so a forgotten entry fails the release instead
           # of shipping a silent gap. (README.md no longer carries per-version sections —
@@ -50,13 +50,13 @@ jobs:
             exit 1
           }
 
-          $changelogHtml = Get-Content docs/changelog.html -Raw
+          $changelogHtml = Get-Content site/changelog.html -Raw
           if (-not $changelogHtml.Contains(">v$tagVersion<")) {
-            Write-Error "No 'v$tagVersion' entry found in docs/changelog.html — add one before tagging."
+            Write-Error "No 'v$tagVersion' entry found in site/changelog.html — add one before tagging."
             exit 1
           }
 
-          Write-Output "Found changelog entries for v$tagVersion in both lib/changelog.js and docs/changelog.html — proceeding."
+          Write-Output "Found changelog entries for v$tagVersion in both lib/changelog.js and site/changelog.html — proceeding."
 
       - name: Build extension zip
         shell: pwsh
@@ -94,7 +94,7 @@ jobs:
 
           # Optional per-release banner — generated via
           # store-assets/release-images/generate_release_banner.py and committed
-          # before tagging (see CONTRIBUTING.md, "Releases, banners and store material"). Only
+          # before tagging (see docs/CONTRIBUTING.md, "Releases, banners and store material"). Only
           # prepended if it exists for this exact tag; older releases and
           # any release someone forgets to generate one for just don't get
           # an image, no failure either way.
