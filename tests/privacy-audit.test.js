@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, relative, join } from "node:path";
+import { privacyHtml } from "../scripts/build-site.mjs";
 
 // The privacy promise is only as good as the check that keeps it true. These
 // tests fail when the code, the manifest and the documents stop agreeing:
 //   • a permission or host added to manifest.json without docs/PRIVACY.md,
-//     site/privacy.html and store-assets/STORE_LISTING.md saying so,
+//     the website's privacy page (built from it) and store-assets/STORE_LISTING.md saying so,
 //   • a network destination added to lib/net.js without the same,
 //   • a network call that bypasses lib/net.js (and so its allow-list and log),
 //   • anything that could load or run remote code.
@@ -33,7 +34,7 @@ const rel = (p) => relative(ROOT, p).replace(/\\/g, "/");
 const ofType = (...exts) => files.filter((f) => exts.some((e) => f.endsWith(e)));
 
 const PRIVACY = read("docs/PRIVACY.md");
-const PRIVACY_HTML = read("site/privacy.html");
+const PRIVACY_HTML = privacyHtml(); // what the website's privacy.html shows (scripts/build-site.mjs)
 const STORE = read("store-assets/STORE_LISTING.md");
 const CLAUDE = read("docs/ARCHITECTURE.md");
 

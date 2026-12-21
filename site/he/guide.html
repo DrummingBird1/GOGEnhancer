@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>איך זה עובד ושאלות נפוצות — GOG Enhancer</title>
+<meta name="description" content="איך GOG Enhancer עובד, מה הוא שולח ושומר, איך מסנכרנים, ותשובות לשאלות הנפוצות." />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+
+<meta property="og:title" content="איך זה עובד ושאלות נפוצות — GOG Enhancer" />
+<meta property="og:description" content="איך GOG Enhancer עובד, מה הוא שולח ושומר, איך מסנכרנים, ותשובות לשאלות הנפוצות." />
+<meta property="og:image" content="../assets/hero-icon.png" />
+<meta property="og:type" content="website" />
+
+<link rel="alternate" hreflang="en" href="../guide.html" />
+<link rel="alternate" hreflang="he" href="guide.html" />
+<link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <img src="../assets/favicon.png" alt="" />
+      <span>GOG Enhancer</span>
+    </a>
+    <nav class="links">
+      <a href="index.html#features">יכולות</a>
+      <a href="index.html#screenshots">צילומי מסך</a>
+      <a href="index.html#install">התקנה</a>
+      <a class="active" href="guide.html">מדריך</a>
+      <a href="changelog.html">מה חדש</a>
+      <a href="privacy.html">פרטיות</a>
+      <a class="nav-lang" href="../guide.html" hreflang="en" lang="en">English</a>
+      <a class="nav-gh" href="https://github.com/DrummingBird1/GOGEnhancer" target="_blank" rel="noopener">
+        ★ GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="policy-hero wrap">
+    <span class="eyebrow">מדריך</span>
+    <h1>איך זה עובד ושאלות נפוצות</h1>
+    <p class="policy-lede">
+      GOG Enhancer הוא תוסף לא רשמי שמוסיף ל־GOG.com דברים שאין בו: המרת מטבע, היסטוריית
+      מחירים, תגיות והערות, רשימת משאלות וקטלוג חכמים יותר וסטטיסטיקות על הספרייה. הדף הזה
+      מסביר איך הוא עושה את זה, ועונה על השאלות שעולות הכי הרבה.
+    </p>
+  </div>
+
+  <article class="policy-article wrap">
+
+    <h2 id="how">איך זה עובד</h2>
+    <p>
+      התוסף רץ בדפים של <code>www.gog.com</code>. הוא <strong>קורא</strong> את מה שהדף כבר
+      מציג (כרטיסים, מחירים, שם המשחק, דירוגים, התווית "IN LIBRARY") <strong>ומוסיף</strong>
+      לידו רכיבים משלו: מחיר מומר, תג, לוח התובנות בדף המשחק, סרגל מעל הקטלוג. הוא לא מתחבר
+      בשמכם, לא משנה את החשבון שלכם ולא פונה ל־API החשבון של GOG.
+    </p>
+    <p>
+      כל מה שמסתכל על מבנה הדף של GOG.com עובר דרך מודול אחד, <em>מתאם האתר</em>, שמנסה כמה
+      דרכים בלתי תלויות למצוא כל פריט (הכתובת, המטא־נתונים של הדף, תגיות סמנטיות, שמות מחלקות
+      ולבסוף צורת הטקסט של מחיר). כש־GOG.com משנה את העיצוב, בדרך כלל דרך אחת עדיין עובדת,
+      כך ששינוי באתר פוגע ביכולת אחת ולא מכבה הכול. כל יכולת רצה לבד, כך שחיפוש אחד שנשבר לא
+      מפיל את האחרות. <strong>אפשרויות מתקדמות ← בדוק את הדף הזה</strong> מראה אילו חיפושים
+      עדיין עובדים בדף הפתוח.
+    </p>
+    <p>
+      מה שהתוסף לומד (אילו משחקים שלכם, דירוגים, שפות, מחירים, היסטוריית מחירים) מגיע רק
+      <strong>מדפים שאתם פותחים בעצמכם</strong>, ונשמר במכשיר שלכם. שום בקשה לא נשלחת כדי
+      לאסוף את זה.
+    </p>
+
+    <h2 id="network">מה נשלח, ולאן</h2>
+    <p>
+      חמש כתובות ולא יותר: <code>www.gog.com</code> (הדף שאתם בו, ורשימת המודים הציבורית
+      פעם ביום), <code>api.frankfurter.dev</code> (שערי מטבע), <code>www.cheapshark.com</code>
+      (טבלת השוואת המחירים, שאפשר לכבות: רק שם המשחק), <code>api.gog.com</code> (פעם אחת לכל
+      דף משחק, כדי לדעת מה יש בחבילה: רק המזהה המספרי שלה) ו־<code>catalog.gog.com</code> (רק
+      אם הפעלתם גלילה אינסופית). בלי עוגיות, בלי referrer ובלי פרטי חשבון. היעד האפשרי היחיד
+      מעבר לזה הוא כתובת webhook ש<em>אתם</em> מקלידים, כבויה כברירת מחדל. כל בקשה מופיעה
+      באפשרויות המתקדמות תחת <em>פרטיות ושקיפות</em>, יחד עם מה שהתוסף שומר במכשיר. הפירוט
+      המלא נמצא ב<a href="privacy.html">מדיניות הפרטיות</a>.
+    </p>
+
+    <h2 id="start">מתחילים</h2>
+    <ol>
+      <li>מוסיפים את התוסף מ<a href="https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm" target="_blank" rel="noopener">חנות האינטרנט של Chrome</a>. כדי להריץ את הגרסה הלא ארוזה, מורידים את קובץ ה־zip של Chrome מ<a href="https://github.com/DrummingBird1/GOGEnhancer/releases/latest" target="_blank" rel="noopener">הגרסה האחרונה</a>, פורסים אותו וממשיכים לשלב הבא.</li>
+      <li>רק לגרסה הלא ארוזה: ב־Chrome,‏ Edge או Brave פותחים את <code>chrome://extensions</code>, מפעילים את <strong>מצב מפתח</strong> ובוחרים <strong>טעינת פריט לא ארוז</strong>.</li>
+      <li>נפתח אשף קצר: המטבע שלכם, והאם אתם רוצים התראות. לכל השאר יש ברירת מחדל רגועה שאפשר לשנות אחר כך.</li>
+      <li>פותחים את <a href="https://www.gog.com" target="_blank" rel="noopener">GOG.com</a>. לחיצה על סמל התוסף (או <kbd>Alt</kbd>+<kbd>G</kbd>) מציגה את המשחקים שבמעקב; <strong>כל ההגדרות</strong> פותח את כל ההגדרות; <strong>לוח התגיות</strong> פותח את התגיות, ההערות, הסטטיסטיקות וההישגים.</li>
+    </ol>
+
+    <h2 id="faq">שאלות נפוצות</h2>
+    <div class="faq">
+
+      <details>
+        <summary>צריך את פרטי ההתחברות שלי ל־GOG? התוסף רואה את החשבון שלי?</summary>
+        <p>לא. הוא אף פעם לא מתחבר, לא קורא את היסטוריית ההזמנות ולא פונה ל־API החשבון של GOG. הוא יודע אילו משחקים שלכם רק כי GOG.com עצמו מסמן אותם <em>IN LIBRARY</em> בדפים שאתם פותחים כשאתם מחוברים, והוא זוכר את הסימון הזה במכשיר. דפי קטלוג יכולים רק להוסיף לרשימה (כרטיס בלי הסימון יכול לנבוע מזה שאתם לא מחוברים), ומשחק שהוחזר יוסר רק כשתפתחו את הדף שלו כשאתם מחוברים.</p>
+      </details>
+
+      <details>
+        <summary>איפה הנתונים שלי, ואפשר לקחת אותם איתי?</summary>
+        <p>במכשיר שלכם, באחסון של הדפדפן. ההעדפות (אילו יכולות פועלות, המטבע) עוברות עם הסנכרון של הדפדפן אם אתם משתמשים בו; תגיות, הערות, היסטוריית מחירים וכל מה שנלמד על הספרייה לא עוברים. <strong>אפשרויות מתקדמות ← הנתונים שלכם</strong> מייצא הכול כ־JSON (אפשר מוצפן בסיסמה) ומייבא בחזרה; הלוח מייצא ל־CSV, ל־Markdown, לכספת Obsidian, לקובץ חבילה שאפשר לשתף ועוד. <em>אפס הכול</em> מוחק הכול.</p>
+      </details>
+
+      <details>
+        <summary>איך משתמשים בו בשני מחשבים?</summary>
+        <p>בוחרים תיקייה ש־Dropbox,‏ OneDrive,‏ Google Drive או Syncthing כבר מסנכרנים: <strong>אפשרויות מתקדמות ← סנכרון בין מכשירים ← בחירת תיקייה</strong>, ועושים אותו דבר בדפדפן השני. התוסף קורא וכותב קובץ אחד, <code>gog-enhancer-sync.json</code>, וממזג שינויים רשומה אחר רשומה; אם שני הצדדים שינו את אותה רשומה, העריכה החדשה יותר גוברת, והישנה מופיעה ברשימה כדי שתוכלו להחליט אחרת. אפשר להצפין את הקובץ בסיסמה, להפעיל סנכרון אוטומטי וגיבויים מתוארכים, ושום דבר מזה לא עובר דרך שרת שלנו. נדרש דפדפן עם File System Access API: Chrome,‏ Edge או Brave.</p>
+      </details>
+
+      <details>
+        <summary>משהו הפסיק לעבוד אחרי ש־GOG.com השתנה. מה עושים?</summary>
+        <p>פותחים את הדף שלא מתנהג כמו שצריך, ואז <strong>אפשרויות מתקדמות ← בדוק את הדף הזה</strong>. מופיעה רשימה של החיפושים (כרטיסים, מחירים, שם, מיקום הלוח) שעדיין מוצאים את מה שהם צריכים ואיזו דרך מצאה כל אחד, עם נתיב הדף וטקסט ציבורי מהחנות בלבד, בלי שום דבר אישי. אם יכולת נכשלה, גם החלון הקופץ מציג שלט עם <em>העתק דוח</em> ו<em>דווחו ב־GitHub</em>; הדוח לא כולל כתובות אינטרנט או מידע אישי, ו<em>דווחו ב־GitHub</em> רק פותח דף שהדוח כבר כתוב בו. אתם מחליטים אם לשלוח.</p>
+      </details>
+
+      <details>
+        <summary>המחירים לא מומרים.</summary>
+        <p>בודקים שנבחר מטבע יעד בחלון הקופץ ושהממיר פועל. בדף שבו GOG כבר מציג את המטבע שלכם, התוסף משאיר את המחיר כמו שהוא בכוונה. ההמרה עוברת דרך הדולר, ולכן צריך שער לשני המטבעות; השערים מתעדכנים כל 12 שעות ואפשר לערוך אותם ידנית תחת <em>שערי חליפין</em>. אם הכול נראה תקין, משתמשים ב<em>בדוק את הדף הזה</em>: בדף המשחק בפרט, GOG מצייר את המחירים ב־CSS, והתוסף קורא אותם בדרך מיוחדת.</p>
+      </details>
+
+      <details>
+        <summary>מה זו גלילה אינסופית, ולמה היא כבויה?</summary>
+        <p>כשמגיעים לסוף 48 המשחקים בעמוד קטלוג, העמוד הבא נוסף מתחת, ככרטיסים של התוסף. בשביל זה התוסף מבקש מ־API הקטלוג של GOG עצמה (<code>catalog.gog.com</code>) את אותה רשימה שהאתר כבר מציג, באותה בקשה שהאתר שולח. היא כבויה כברירת מחדל כי היא מוסיפה יעד רשת; מפעילים אותה תחת <em>קטלוג, רשימת משאלות וספרייה</em>. היא ממשיכה רק רשימה שהיא יכולה להתאים לזו שעל המסך.</p>
+      </details>
+
+      <details>
+        <summary>על מה נשען "בחבילה הזו יש משחקים שכבר שלכם"?</summary>
+        <p>דף של באנדל מפרט את המשחקים שלו, כך שקריאתם לא עולה כלום. בחבילות אחרות התוסף שואל את API המוצרים של GOG פעם אחת לכל דף משחק, שולח רק את המזהה המספרי של המוצר, וזוכר את התשובה ל־30 יום. אפשר לכבות את זה תחת <em>קטלוג, רשימת משאלות וספרייה</em>.</p>
+      </details>
+
+      <details>
+        <summary>למה צריך להקליד את תאריך הקנייה בשביל טיימר ההחזר?</summary>
+        <p>GOG לא מציג תאריך קנייה בדף המשחק, ולכן הספירה של 30 הימים מתחילה מתאריך שאתם מזינים בלוח. בלי תאריך, אין ספירה.</p>
+      </details>
+
+      <details>
+        <summary>באילו שפות הוא מדבר?</summary>
+        <p>לוח התגיות, האפשרויות המתקדמות, החלון הקופץ ואשף ההתקנה זמינים באנגלית, בעברית (מימין לשמאל), ברוסית, בפולנית, בגרמנית, בצרפתית, בספרדית, בסינית מפושטת ובפורטוגזית ברזילאית. בוחרים תחת <em>שפת הממשק</em>. מה שכתבתם בעצמכם (שמות תגיות, הערות) לא מתורגם. בנפרד, <em>שכבת התרגום לעברית</em>, שאפשר להפעיל, מתרגמת את הניווט והממשק של GOG.com עצמו. התרגומים שאינם לאנגלית לא נבדקו על ידי דוברי השפה; ספרו לנו מה נשמע לא נכון.</p>
+      </details>
+
+      <details>
+        <summary>זה עובד ב־Firefox,‏ Edge,‏ Brave או Opera?</summary>
+        <p>Edge,‏ Brave ו־Opera מריצים את אותה גרסה של Chrome. לכל גרסה מצורפת גם גרסה ל־Firefox; היא עוברת את בודק התוספים, אבל <strong>לא הורצה ב־Firefox אמיתי</strong>, וסנכרון התיקייה לא זמין בה. התייחסו אליה כניסיונית.</p>
+      </details>
+
+      <details>
+        <summary>קיצורי מקלדת?</summary>
+        <p><kbd>Alt</kbd>+<kbd>G</kbd> פותח את החלון הקופץ, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> מפעיל ומכבה את התוסף, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> מפעיל ומכבה את שכבת העברית, ו־<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> ב־GOG.com פותח לוח פקודות. אפשר להפעיל גם (כבוי כברירת מחדל): <kbd>J</kbd>/<kbd>K</kbd>/<kbd>T</kbd> ברשתות משחקים ו־<kbd>W</kbd>/<kbd>N</kbd>/<kbd>A</kbd> בדף משחק. בלוח התגיות, <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> מזיז את התגית שבפוקוס. מקלידים <code>gog</code> ו־<kbd>Tab</kbd> בשורת הכתובת כדי לחפש בספרייה שלכם. ב־<code>chrome://extensions/shortcuts</code> אפשר לשנות את הקיצורים הכלליים.</p>
+      </details>
+
+      <details>
+        <summary>איך מסירים אותו?</summary>
+        <p>מסירים אותו מ־<code>chrome://extensions</code>, והדפדפן מוחק את האחסון שלו. אם השתמשתם בסנכרון תיקייה, הקובץ בתיקייה נשאר עד שתמחקו אותו. <em>אפשרויות מתקדמות ← אפס הכול</em> מוחק את הנתונים בלי להסיר את התוסף.</p>
+      </details>
+
+      <details>
+        <summary>זה רשמי? זה עולה כסף?</summary>
+        <p>זה תוסף לא רשמי, חינמי וקוד פתוח (MIT), בלי פרסומות, בלי אנליטיקס ובלי גרסה בתשלום, והוא לא קשור ל־GOG sp. z o.o. או ל־CD Projekt S.A. אם הוא חוסך לכם כסף או זמן, אפשר לתמוך בו ב־<a href="https://ko-fi.com/solvaris1" target="_blank" rel="noopener">Ko-fi</a>,‏ <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener">Buy Me a Coffee</a> או <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener">Patreon</a>. לגמרי לא חובה.</p>
+      </details>
+
+      <details>
+        <summary>איפה מדווחים על באג או מבקשים יכולת?</summary>
+        <p>ב־<a href="https://github.com/DrummingBird1/GOGEnhancer/issues" target="_blank" rel="noopener">GitHub Issues</a>. צירוף הפלט של <em>בדוק את הדף הזה</em> מקצר מאוד את התיקון של בעיה שנגרמה משינוי באתר.</p>
+      </details>
+
+    </div>
+
+  </article>
+
+</main>
+
+<footer class="wrap">
+  <div class="footer-inner">
+    <a class="brand" href="index.html">
+      <img src="../assets/favicon.png" alt="" />
+      <span>GOG Enhancer</span>
+    </a>
+    <div class="footer-links">
+      <a href="https://github.com/DrummingBird1/GOGEnhancer" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/DrummingBird1/GOGEnhancer/releases" target="_blank" rel="noopener">גרסאות להורדה</a>
+      <a href="guide.html">מדריך</a>
+      <a href="changelog.html">מה חדש</a>
+      <a href="privacy.html">מדיניות פרטיות</a>
+      <a href="https://github.com/DrummingBird1/GOGEnhancer/blob/main/LICENSE" target="_blank" rel="noopener">רישיון MIT</a>
+      <a href="https://ko-fi.com/solvaris1" target="_blank" rel="noopener">Ko-fi</a>
+      <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener">Buy Me a Coffee</a>
+      <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener">Patreon</a>
+    </div>
+  </div>
+  <p class="disclaimer">נוצר על ידי Solvaris · <a href="https://solvaris-website.pages.dev/projects/gog-enhancer/">GOG Enhancer באתר Solvaris</a> · <a href="https://solvaris-website.pages.dev/">עוד משחקים, תוספים וכלים</a></p>
+  <p class="disclaimer">
+    GOG Enhancer הוא תוסף דפדפן לא רשמי של צד שלישי. הוא אינו קשור ל־GOG sp. z o.o.
+    או ל־CD Projekt S.A., ואינו מאושר או ממומן על ידן. השם "GOG" משמש רק כדי לציין את
+    האתר שהתוסף עובד בו. כל הסימנים המסחריים שייכים לבעליהם.
+  </p>
+</footer>
+
+</body>
+</html>

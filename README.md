@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/hero-icon.png" width="96" height="96" alt="GOG Enhancer logo" />
+  <img src="store-assets/logo-128x128.png" width="96" height="96" alt="GOG Enhancer logo" />
 </p>
 
 <h1 align="center">GOG Enhancer</h1>

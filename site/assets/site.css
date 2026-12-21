@@ -108,8 +108,9 @@ nav.links a.active { color: var(--accent-cyan); }
   font-size: 13px !important;
 }
 .nav-gh:hover { border-color: var(--accent-cyan); }
+.nav-lang { font-weight: 700; }
 @media (max-width: 720px) {
-  nav.links a:not(.nav-gh) { display: none; }
+  nav.links a:not(.nav-gh):not(.nav-lang) { display: none; }
 }
 
 /* Hero */
@@ -268,7 +269,7 @@ section { padding: 72px 0; }
 }
 .feature-card .badge-new {
   display: inline-block;
-  margin-left: 8px;
+  margin-inline-start: 8px;
   font-family: var(--mono);
   font-size: 10px;
   color: var(--bg-base);
@@ -452,7 +453,7 @@ footer {
 }
 .policy-article p { color: var(--text-secondary); font-size: 14.5px; margin: 0 0 14px; }
 .policy-article strong { color: var(--text-primary); }
-.policy-article ul { margin: 0 0 14px; padding-left: 22px; color: var(--text-secondary); font-size: 14.5px; }
+.policy-article ul { margin: 0 0 14px; padding-inline-start: 22px; color: var(--text-secondary); font-size: 14.5px; }
 .policy-article li { margin-bottom: 8px; }
 .policy-article a { color: var(--accent-cyan); text-decoration: none; }
 .policy-article a:hover { text-decoration: underline; }
@@ -464,7 +465,7 @@ footer {
   font-size: 13.5px;
 }
 .policy-table th, .policy-table td {
-  text-align: left;
+  text-align: start;
   padding: 11px 14px;
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
@@ -529,3 +530,92 @@ footer {
   border-radius: 5px;
   background: var(--bg-surface);
 }
+
+/* ---------- Changelog ---------- */
+  .cl-hero { padding: 56px 0 24px; text-align: center; }
+  .cl-hero h1 { font-family: var(--display); font-size: clamp(28px, 5vw, 42px); margin: 0 0 14px; }
+  .cl-hero p { max-width: 620px; margin: 0 auto; color: var(--text-secondary); font-size: 15px; }
+
+  .cl-list { max-width: 780px; margin: 0 auto; padding: 8px 0 80px; }
+  .cl-entry {
+    position: relative;
+    padding: 0 0 40px 30px;
+    border-left: 2px solid var(--border);
+  }
+  .cl-entry:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .cl-entry::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg-base);
+    border: 2px solid var(--accent-cyan);
+  }
+  .cl-entry.is-current::before {
+    background: var(--accent-magenta);
+    border-color: var(--accent-magenta);
+    box-shadow: 0 0 0 4px rgba(198, 79, 255, 0.18);
+  }
+  .cl-version-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .cl-version {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--text-primary);
+  }
+  .cl-badge-current {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--bg-base);
+    background: var(--accent-magenta);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .cl-title {
+    font-size: 14.5px;
+    color: var(--text-secondary);
+    margin: 0 0 14px;
+  }
+  .cl-entry ul { margin: 0; padding-left: 20px; }
+  .cl-entry li { font-size: 13.8px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.55; }
+  .cl-entry li strong { color: var(--text-primary); }
+  .cl-entry li code {
+    font-family: var(--mono);
+    background: rgba(244, 234, 255, 0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12.5px;
+  }
+  .cl-entry h4 {
+    font-family: var(--display);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    margin: 16px 0 8px;
+  }
+  .cl-entry h4:first-of-type { margin-top: 0; }
+  .cl-release-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--accent-cyan);
+    text-decoration: none;
+  }
+  .cl-release-link:hover { text-decoration: underline; }
+
+/* ---------- Pages built from Markdown (privacy.html) ---------- */
+.policy-article hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
+.policy-article ol { margin: 0 0 14px; padding-inline-start: 22px; color: var(--text-secondary); font-size: 14.5px; }
+.policy-article code { overflow-wrap: anywhere; }
