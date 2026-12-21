@@ -78,13 +78,24 @@ describe("the built site", () => {
   });
 
   it("makes no request of its own: no outside scripts, styles, fonts, frames or pictures, and no fetch", () => {
+    const remote = (url) => /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(url.trim());
     for (const f of files.filter((x) => /\.(html|css)$/.test(x))) {
       const text = page(f);
-      expect(text, f).not.toMatch(/<script[^>]*\bsrc=/i);
-      expect(text, f).not.toMatch(/<(link|img|iframe|source|video|audio)\b[^>]*\b(?:src|href)="(?:https?:)?\/\//i);
-      const scripts = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
-      expect(scripts, f).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\(/);
-      expect(text, f).not.toMatch(/@import|url\(\s*["']?(?:https?:)?\/\//i);
+      // Inline styles and site.css alike: no imported sheet and no outside url().
+      expect(text, f).not.toMatch(/@import|url\(\s*["']?(?:[a-z][a-z0-9+.-]*:)?\/\//i);
+      if (!f.endsWith(".html")) continue;
+      // Parsed as a browser would, so no spelling of a tag slips past a pattern.
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      for (const s of doc.querySelectorAll("script")) {
+        expect(s.hasAttribute("src"), `${f}: <script src>`).toBe(false);
+        expect(s.textContent, f).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\bimport\s*\(/);
+      }
+      for (const el of doc.querySelectorAll("link, img, iframe, frame, embed, object, source, track, video, audio, image, use")) {
+        for (const attr of ["src", "href", "srcset", "data", "poster", "xlink:href"]) {
+          const value = el.getAttribute(attr);
+          if (value) expect(remote(value), `${f}: <${el.tagName.toLowerCase()} ${attr}="${value}">`).toBe(false);
+        }
+      }
     }
   });
 
