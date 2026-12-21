@@ -43,7 +43,7 @@ GOG Enhancer dodaje do GOG.com ceny w Twojej walucie, historię cen, radę „ku
 🔄 Synchronizacja, kopie zapasowe i eksport
 • Synchronizacja między przeglądarkami przez folder, który wybierzesz (Dropbox, OneDrive, Google Drive, Syncthing). Bez naszego serwera
 • Kopie zapasowe, opcjonalnie szyfrowane hasłem
-• Eksport do CSV, Markdown, Obsidian, Notion, plików kalendarza i obrazów, wszystko tworzone na Twoim urządzeniu
+• Eksport biblioteki do arkusza, notatek lub pliku kalendarza, wszystko tworzone na Twoim urządzeniu
 • Szukanie w bibliotece z paska adresu: wpisz gog, naciśnij Tab, a potem nazwę gry
 
 🎨 Wygląd, języki i dostępność

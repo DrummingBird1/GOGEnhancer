@@ -43,7 +43,7 @@ GOG Enhancer adds prices in your currency, price history, buy-or-wait advice, pe
 🔄 Sync, backup and export
 • Sync between browsers through a folder you choose (Dropbox, OneDrive, Google Drive, Syncthing). No server of ours
 • Backups, optionally encrypted with a password
-• Export to CSV, Markdown, Obsidian, Notion, calendar files and images, all made on your device
+• Export your library as a spreadsheet, notes or a calendar file, all made on your device
 • Search your library from the address bar: type gog, press Tab, then a game name
 
 🎨 Look, languages and accessibility
