@@ -43,7 +43,7 @@ GOG Enhancer 为 GOG.com 加入以你的货币显示的价格、价格历史、�
 🔄 同步、备份和导出
 • 通过你选择的文件夹（Dropbox、OneDrive、Google Drive、Syncthing）在浏览器之间同步。不经过我们的服务器
 • 备份，可选用密码加密
-• 导出为 CSV、Markdown、Obsidian、Notion、日历文件和图片，全部在你的设备上生成
+• 将你的游戏库导出为表格、笔记或日历文件，全部在你的设备上生成
 • 在地址栏搜索游戏库：输入 gog，按 Tab，再输入游戏名称
 
 🎨 外观、语言和无障碍

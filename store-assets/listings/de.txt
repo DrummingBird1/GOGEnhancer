@@ -43,7 +43,7 @@ GOG Enhancer ergänzt GOG.com um Preise in Ihrer Währung, Preisverlauf, einen R
 🔄 Sync, Backup und Export
 • Sync zwischen Browsern über einen Ordner Ihrer Wahl (Dropbox, OneDrive, Google Drive, Syncthing). Ohne eigenen Server
 • Backups, auf Wunsch mit einem Passwort verschlüsselt
-• Export als CSV, Markdown, Obsidian, Notion, Kalenderdatei und Bild, alles auf Ihrem Gerät erstellt
+• Export Ihrer Bibliothek als Tabelle, Notizen oder Kalenderdatei, alles auf Ihrem Gerät erstellt
 • Die Bibliothek aus der Adressleiste durchsuchen: gog eingeben, Tab drücken, dann einen Spielnamen
 
 🎨 Aussehen, Sprachen und Barrierefreiheit

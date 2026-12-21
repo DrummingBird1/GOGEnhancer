@@ -43,7 +43,7 @@ GOG Enhancer ajoute à GOG.com les prix dans votre devise, l'historique des prix
 🔄 Synchronisation, sauvegarde et export
 • Synchronisation entre navigateurs par un dossier de votre choix (Dropbox, OneDrive, Google Drive, Syncthing). Aucun serveur à nous
 • Sauvegardes, chiffrées par mot de passe si vous le souhaitez
-• Export en CSV, Markdown, Obsidian, Notion, fichiers d'agenda et images, le tout créé sur votre appareil
+• Export de votre bibliothèque en tableur, en notes ou en fichier d'agenda, le tout créé sur votre appareil
 • Chercher dans votre bibliothèque depuis la barre d'adresse : tapez gog, appuyez sur Tab, puis le nom d'un jeu
 
 🎨 Apparence, langues et accessibilité
