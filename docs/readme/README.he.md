@@ -13,6 +13,8 @@
 
 <p align="center">דפדפנים מבוססי-Chromium (Chrome, Edge, Brave, Opera)</p>
 
+<p align="center"><a href="https://drummingbird1.github.io/GOGEnhancer/he/">🌐 אתר התוסף</a></p>
+
 <p align="center"><a href="../../README.md">English</a> · <a href="README.he.md">עברית</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
 תוסף third-party (לא רשמי) ל-GOG.com — המרת מטבע חיה, מעקב היסטוריית מחירים, השוואת מחירים בין חנויות, תגיות אישיות, שדרוג עיצובי מלא, עברית ו-RTL — והכל ללא Google Fonts וללא analytics.

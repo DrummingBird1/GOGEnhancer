@@ -13,6 +13,8 @@
 
 <p align="center">Chromium-based browsers (Chrome, Edge, Brave, Opera)</p>
 
+<p align="center"><a href="https://drummingbird1.github.io/GOGEnhancer/">🌐 Site web</a></p>
+
 <p align="center"><a href="../../README.md">English</a> · <a href="README.he.md">עברית</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
 Une extension tierce non officielle pour GOG.com : conversion de devises aux taux du jour, historique des prix, comparaison avec d'autres boutiques, tags personnels, une refonte visuelle complète, hébreu + RTL — sans Google Fonts et sans analytique.
