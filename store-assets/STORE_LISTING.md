@@ -38,7 +38,7 @@ Each description ends with the same links: the extension's page on the Solvaris 
 
 | Field | Chrome Web Store | Edge Add-ons | addons.mozilla.org |
 |---|---|---|---|
-| Website / homepage | Homepage URL: https://solvaris-website.pages.dev/projects/gog-enhancer/ | Website: same | Homepage: same |
+| Website / homepage | Homepage URL: https://drummingbird1.github.io/GOGEnhancer/ (the extension's own site; where a form takes a URL per language, Hebrew: https://drummingbird1.github.io/GOGEnhancer/he/) | Website: same | Homepage: same |
 | Support | Support URL: https://github.com/DrummingBird1/GOGEnhancer/issues | Support contact: same | Support site: same |
 | Privacy policy | Privacy policy URL: https://drummingbird1.github.io/GOGEnhancer/privacy.html | Privacy policy URL: same | Privacy policy: paste the text of `docs/PRIVACY.md`, or link the same URL in the description |
 | Publisher | Solvaris | Solvaris | Solvaris |
