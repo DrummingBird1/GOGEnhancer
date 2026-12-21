@@ -13,6 +13,8 @@
 
 <p align="center">Chromium-based browsers (Chrome, Edge, Brave, Opera)</p>
 
+<p align="center"><a href="https://drummingbird1.github.io/GOGEnhancer/">🌐 网站</a></p>
+
 <p align="center"><a href="../../README.md">English</a> · <a href="README.he.md">עברית</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
 GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商店比价、个人标签、全面的视觉升级、希伯来语 + RTL——不使用 Google 字体，也没有任何统计分析。

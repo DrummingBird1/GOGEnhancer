@@ -13,6 +13,8 @@
 
 <p align="center">Chromium-based browsers (Chrome, Edge, Brave, Opera)</p>
 
+<p align="center"><a href="https://drummingbird1.github.io/GOGEnhancer/">🌐 Сайт</a></p>
+
 <p align="center"><a href="../../README.md">English</a> · <a href="README.he.md">עברית</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
 Неофициальное стороннее расширение для GOG.com: пересчёт цен по актуальным курсам, история цен, сравнение цен в других магазинах, личные теги, полное визуальное обновление, иврит и RTL — без Google Fonts и без аналитики.
