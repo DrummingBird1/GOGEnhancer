@@ -1,18 +1,27 @@
 name: pages
 
-# Publishes site/ (the extension's website) to GitHub Pages, as it is: no Jekyll, no build
-# step. The public addresses stay https://drummingbird1.github.io/GOGEnhancer/<page>.html,
-# and the store listings link to privacy.html there.
+# Builds the extension's website and publishes it to GitHub Pages. The pages are written in
+# site/ (English at its root, Hebrew in site/he/); scripts/build-site.mjs puts them in
+# build/site/ with the privacy policy from docs/PRIVACY.md, the version from the manifest and
+# the pictures from store-assets/. No Jekyll. The public addresses stay
+# https://drummingbird1.github.io/GOGEnhancer/<page>.html, and the store listings link to
+# privacy.html there.
 #
 # Needs the repository's Pages source set to "GitHub Actions" (Settings -> Pages ->
-# Build and deployment -> Source). Until then the old branch build (main, /docs) is the one
-# that publishes, and docs/ no longer holds the site.
+# Build and deployment -> Source).
 
 on:
   push:
     branches: [main]
     paths:
       - "site/**"
+      - "docs/PRIVACY.md"
+      - "extension/manifest.json"
+      - "extension/icons/icon48.png"
+      - "store-assets/brand/logo-1024.png"
+      - "store-assets/screenshots/en/**"
+      - "store-assets/screenshots/he/**"
+      - "scripts/build-site.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -36,17 +45,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: The pages the store listings and the extension link to are there
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "20"
+
+      - name: Build the site
+        run: node scripts/build-site.mjs
+
+      - name: The pages the store listings and the extension link to are there, in both languages
         run: |
-          for f in index.html guide.html privacy.html changelog.html; do
-            test -s "site/$f" || { echo "site/$f is missing"; exit 1; }
+          for f in index.html guide.html privacy.html changelog.html he/index.html he/guide.html he/privacy.html he/changelog.html; do
+            test -s "build/site/$f" || { echo "build/site/$f is missing"; exit 1; }
           done
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: site
+          path: build/site
 
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

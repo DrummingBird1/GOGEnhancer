@@ -26,6 +26,7 @@
     "e2e:structure": "node tests/e2e/structure.mjs",
     "package": "node scripts/package.mjs",
     "build:firefox": "node scripts/build-firefox.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "lint:firefox": "node scripts/build-firefox.mjs --no-zip && npx --yes web-ext@latest lint -s build/firefox"
   },
   "devDependencies": {

@@ -12,6 +12,8 @@
 <meta property="og:image" content="assets/hero-icon.png" />
 <meta property="og:type" content="website" />
 
+<link rel="alternate" hreflang="en" href="privacy.html" />
+<link rel="alternate" hreflang="he" href="he/privacy.html" />
 <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body>
@@ -31,6 +33,7 @@
       <a href="guide.html">Guide</a>
       <a href="changelog.html">Changelog</a>
       <a class="active" href="privacy.html">Privacy</a>
+      <a class="nav-lang" href="he/privacy.html" hreflang="he" lang="he">עברית</a>
       <a class="nav-gh" href="https://github.com/DrummingBird1/GOGEnhancer" target="_blank" rel="noopener">
         ★ GitHub
       </a>
@@ -43,294 +46,10 @@
   <div class="policy-hero wrap">
     <span class="eyebrow">Trust</span>
     <h1>Privacy Policy</h1>
-    <div class="policy-meta">
-      <span>Last updated: October 3, 2026</span>
-      <span>Extension version: 4.5.1+</span>
-      <span><a href="https://github.com/DrummingBird1/GOGEnhancer/issues" target="_blank" rel="noopener" style="color:var(--accent-cyan)">Contact / file an issue</a></span>
-    </div>
-    <p class="policy-lede">
-      GOG Enhancer is an unofficial third-party browser extension that enhances
-      the shopping experience on GOG.com. It is not affiliated with, endorsed
-      by, or sponsored by GOG sp. z o.o. or CD Projekt S.A.
-    </p>
-    <p class="policy-lede">
-      This page describes, in plain language, exactly what data the extension
-      handles, where it goes, and what it does <strong>not</strong> do. It is
-      the source of truth for our data practices — if anything in the code
-      contradicts what's written here, that's a bug, please
-      <a href="https://github.com/DrummingBird1/GOGEnhancer/issues" target="_blank" rel="noopener">file an issue</a>.
-    </p>
   </div>
 
   <article class="policy-article wrap">
-
-    <h2 id="summary">1. Summary in one paragraph</h2>
-    <p>
-      GOG Enhancer stores all of your data on your own device. It does not
-      have a server, does not log anything, does not use analytics, does not
-      show ads, and does not share your data with anyone. It makes a small, fixed set of
-      network requests, all to public unauthenticated endpoints, none of which
-      transmit information about <strong>you</strong>:
-      (a) currency exchange rates from <code>api.frankfurter.dev</code>,
-      (b) a periodic read of the public GOG mods page at <code>gog.com/en/mods</code>, and
-      (c), if you leave the "Price comparison table" feature on, a per-game
-      title search against <code>cheapshark.com</code>'s public deals API when
-      you open a game page. One further request exists only if <em>you</em> set it
-      up: an optional webhook to an <code>https://</code> address that you type
-      yourself (section 3.7); it is off, and has no permission, until you do.
-      Two more go to GOG's own public APIs and exist only for features you can
-      switch off: <code>api.gog.com</code>, asked once per game page which games
-      a pack contains (only its numeric product id is sent), and
-      <code>catalog.gog.com</code>, asked for the next page of a catalog list
-      only if you turn on endless scrolling (off by default) — section 3.8.
-      Every request is listed on the Advanced Options page (Privacy &amp;
-      transparency).
-    </p>
-
-    <h2 id="stored-data">2. Data stored on your device</h2>
-    <p>
-      All of the following is kept locally on your device using the Chromium
-      storage API. Nothing in this list ever leaves your computer through
-      this extension:
-    </p>
-    <div class="policy-table-wrap">
-      <table class="policy-table">
-        <thead>
-          <tr><th>What</th><th>Where</th><th>Why</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Your feature toggles (which UI pieces are on, including the refund timer and desktop notifications switches)</td><td><code>chrome.storage.sync</code></td><td>So your preferences survive across devices if you are signed into Chrome with sync enabled</td></tr>
-          <tr><td>Your currency choice, VAT rate, region preset, and selected theme</td><td><code>chrome.storage.sync</code></td><td>Same — small preferences that should travel with you</td></tr>
-          <tr><td>Tags, per-tag colors, your custom tag ordering, and notes you add to games</td><td><code>chrome.storage.local</code></td><td>Personal organization on the GOG store</td></tr>
-          <tr><td>Price snapshots from game pages you visit</td><td><code>chrome.storage.local</code></td><td>Personal price-history charts (100 snapshots per game by default, adjustable from 10 to 500; duplicates of the same price are collapsed; if the total grows past about 4 MB, the games updated least recently are dropped first, and games you watch or wrote a note about last)</td></tr>
-          <tr><td>Manual purchase dates you enter for the refund-window timer</td><td><code>chrome.storage.local</code></td><td>Local-only countdown of GOG's 30-day refund window</td></tr>
-          <tr><td>Dedup log for desktop notifications you've already received</td><td><code>chrome.storage.local</code></td><td>So we don't fire the same alert twice</td></tr>
-          <tr><td>Cached list of moddable games</td><td><code>chrome.storage.local</code></td><td>To show the "★ MOD" badge without re-fetching constantly</td></tr>
-          <tr><td>The prices your wishlist page shows, read from that page when you open it (only while "Price history tracking" is on)</td><td><code>chrome.storage.local</code> (the price history)</td><td>So the popup, the Watching tab and your alerts know the latest price you saw without opening every game</td></tr>
-          <tr><td>The games you chose to stop watching, and the day you did</td><td><code>chrome.storage.local</code></td><td>So the popup and the alerts skip them</td></tr>
-          <tr><td>Cached count of discounted wishlist items</td><td><code>chrome.storage.local</code></td><td>To set the toolbar badge counter</td></tr>
-          <tr><td>Cached currency exchange rates and the last fetch error (if any)</td><td><code>chrome.storage.sync</code></td><td>So we don't refetch on every page; the error string lets the popup tell you when the rate refresh failed</td></tr>
-          <tr><td>Onboarding completion flag and the verbose-logging toggle</td><td><code>chrome.storage.sync</code></td><td>So we don't show the welcome wizard twice; the debug toggle is yours to flip in Advanced Options</td></tr>
-          <tr><td>Tag-dashboard density preference (comfortable / compact)</td><td><code>chrome.storage.local</code></td><td>Per-device UI preference — the dashboard remembers your choice between visits</td></tr>
-          <tr><td>Your custom theme colors, dyslexia-friendly font choice, and unlocked achievements</td><td><code>chrome.storage.sync</code> / <code>chrome.storage.local</code></td><td>Same categories as above — preferences sync, personal progress stays local</td></tr>
-          <tr><td>One optional photo you attach to a game's note in the tag dashboard</td><td><code>IndexedDB</code> (a separate local database, not <code>chrome.storage</code>)</td><td>Images are downscaled on your device before saving; <code>chrome.storage</code>'s ~5&nbsp;MB quota is too small for photos, so this uses its own local storage bucket. Still never leaves your device, and "Reset everything" deletes it too</td></tr>
-          <tr><td>Per-record "last edited" timestamps for tags, notes, status, purchases and alerts</td><td><code>chrome.storage.local</code></td><td>Only used to merge changes correctly if you turn on folder sync (below); stamped locally, never sent anywhere by this extension</td></tr>
-          <tr><td>A browser-held reference to the sync folder you picked, its display name, and when you last synced</td><td><code>IndexedDB</code> (the reference) and <code>chrome.storage.local</code> (name, time)</td><td>So you don't have to pick the folder again each time. The reference is only usable by this extension, and only for the one folder you chose</td></tr>
-          <tr><td>Which games the site showed you as <strong>already in your library</strong> (a list of game slugs and the date first seen)</td><td><code>chrome.storage.local</code></td><td>Read from the "IN LIBRARY" label and owned status that gog.com itself displays on pages <strong>you</strong> open — see the note below. Powers hiding owned games, library statistics and the language / "similar games you own" features</td></tr>
-          <tr><td>Facts a game page states when you open it: ratings, languages, time to beat, tags, release year, the price shown and when its offer ends (for up to 800 games), plus the previous visit's price and rating</td><td><code>chrome.storage.local</code></td><td>To show "what changed since your last visit", the language check and the offer countdown without fetching anything</td></tr>
-          <tr><td>Games you marked "not interested", saved catalog filter presets, price-drop rules by tag, status-change dates, a monthly "games to finish" goal, and earlier versions of your notes</td><td><code>chrome.storage.local</code></td><td>Your own library tools, kept on this device</td></tr>
-          <tr><td>What a pack contains (game ids, slugs and titles), per game page you opened, for 30 days</td><td><code>chrome.storage.local</code></td><td>The answer GOG's product API gave (section 3.8), so the "you already own part of this pack" warning doesn't ask again</td></tr>
-          <tr><td>The date each game is released on GOG, read from the game page you opened</td><td><code>chrome.storage.local</code> (inside the game facts above)</td><td>Only to build the optional wishlist release-date calendar you can download</td></tr>
-          <tr><td>A list of the extension's own recent network requests: when, which address and path (never the query), and whether it worked — at most 120 entries</td><td><code>chrome.storage.local</code></td><td>So you can see exactly what it contacted (Advanced Options → Privacy &amp; transparency). Cleared by "Clear the request list" and "Reset everything"</td></tr>
-          <tr><td>A short list of features that failed on a gog.com page: the feature's name, an error message, the page path without its query, how often and when — at most 40 entries</td><td><code>chrome.storage.local</code></td><td>So the popup can tell you something stopped working after a site change and offer a report you copy or open on GitHub. The report has no web addresses or personal data and is never sent by the extension: "Report on GitHub" only opens a page with it filled in, and you decide whether to submit it</td></tr>
-          <tr><td>The days you looked at gog.com in a row (last day, current run, best run), and which monthly challenges you completed</td><td><code>chrome.storage.local</code></td><td>Only for the streak, the monthly challenges and the achievements in the tag dashboard — local progress, never sent anywhere</td></tr>
-          <tr><td>Your computer description if you choose to type one (operating system, processor, graphics card)</td><td><code>chrome.storage.local</code></td><td>Compared as plain text with a game's requirements; never read from your machine automatically and never sent anywhere</td></tr>
-          <tr><td>Notification rules (quiet hours and quiet weekdays, a one-summary-a-day mode, thresholds, season radar), notifications held back until their time, and display preferences (calm mode, plain look, palette, text size, panel order and fold state, profiles, the tour-seen flag)</td><td><code>chrome.storage.sync</code> / <code>chrome.storage.local</code></td><td>So the extension behaves the way you asked and notifications arrive when you wanted them</td></tr>
-          <tr><td>The address of your own webhook, and whether it is switched on</td><td><code>chrome.storage.local</code></td><td>Only if you set one up (3.7). It is a secret: it is <strong>never</strong> written to a backup, an export or the sync file, and is ignored if found in one</td></tr>
-          <tr><td>Which conflicts the last folder sync had to resolve, the timestamps it compared them to, and whether auto-sync and dated backups are switched on</td><td><code>chrome.storage.local</code></td><td>So the options page can tell you what was overwritten. Per-browser: never exported or synced</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>
-      <strong>What "already in your library" means.</strong> GOG Enhancer does
-      <strong>not</strong> log in to your GOG account, call GOG's account API or
-      read your order history. gog.com itself marks games you own ("IN LIBRARY")
-      on the pages it shows you. The extension notices that mark while you
-      browse and remembers it locally, so it can hide or dim games you own. It
-      is never sent anywhere by this extension, it is not transmitted to
-      CheapShark or to a webhook, and catalog pages can only ever <em>add</em> to
-      it (a tile without the mark might just mean you are logged out); a
-      refunded game is removed only when you open its own page while logged in.
-      "Reset everything" deletes it.
-    </p>
-    <p>
-      <strong>Folder sync (optional, off until you pick a folder).</strong> If
-      you choose a sync folder, the extension reads and writes one file in it,
-      <code>gog-enhancer-sync.json</code>, containing your tags, notes, play
-      status, purchase dates and prices, price alerts and price history (and, if
-      you enable them, dated backup copies of your data in the same folder). It
-      can do so automatically — when you open the tag dashboard and every 30
-      minutes in the background — but only while your browser still remembers the
-      permission you gave for that folder, and only if the file isn't
-      passphrase-encrypted (the extension never stores your passphrase);
-      otherwise it waits until you press "Sync now". That
-      file is <strong>in a folder you control</strong>: if that folder is inside
-      Dropbox, OneDrive, Google Drive or similar, that service's own policy then
-      applies to the file. GOG Enhancer itself makes no network request for this
-      and never receives the file. You can encrypt it with a passphrase
-      (AES-256-GCM, on-device; the passphrase is never stored). Without a folder
-      chosen, nothing is written outside the browser.
-    </p>
-    <p>
-      The <strong>address-bar keyword</strong> (<code>gog</code>) searches the
-      same local data and sends it nowhere. The <strong>calendar (.ics) files</strong>
-      (refund deadlines, and the release dates of wishlisted games), the
-      <strong>Markdown, Obsidian (.zip) and CSV exports</strong>, the <strong>watch-list file</strong> (your price targets and the games you stopped watching; importing one reads only that file), the <strong>weekly digest
-      saved as a web page</strong> and the <strong>Wrapped, collector and wishlist
-      cards saved as PNG</strong> are all built on your device and saved as files you
-      download; nothing is uploaded to make them.
-    </p>
-    <p>
-      You can wipe all of this at any time from the <strong>Advanced Settings</strong>
-      page (toolbar icon → Advanced → Reset everything). You can also back it all
-      up to a file — plain JSON, or password-encrypted (AES-256-GCM, entirely
-      on-device) — from the same page.
-    </p>
-    <p>
-      If you sign out of Chrome sync, the <code>chrome.storage.sync</code>
-      portion is removed from Google's servers per Google's Chrome Sync
-      policy, which is independent of this extension.
-    </p>
-
-    <h2 id="network">3. Background jobs and network requests</h2>
-    <p>
-      The extension runs several background jobs on a schedule. Two make network
-      requests (to two destinations only — both public, both unauthenticated);
-      the others are entirely local (the notification-delivery job, the
-      30-minute folder auto-sync and the weekly digest included). A further,
-      non-scheduled request happens directly from the game-page content script
-      itself — see 3.3 below — and one more exists only if you set up your own
-      webhook (3.7).
-    </p>
-
-    <h3>3.1 api.frankfurter.dev — currency exchange rates</h3>
-    <ul>
-      <li><strong>What is sent:</strong> A simple <code>GET https://api.frankfurter.dev/v2/rates?base=USD&amp;quotes=ILS,EUR,GBP,PLN,RUB,BRL,AUD,CAD,CHF,SEK,NOK,DKK,CZK,HUF,RON,TRY,CNY,JPY,MXN,ZAR,NZD,SGD,THB,IDR</code>. No headers identifying you, no cookies, no referrer linking back to you, no User-Agent uniqueness.</li>
-      <li><strong>What is received:</strong> A small JSON object with the day's published exchange rates from the European Central Bank.</li>
-      <li><strong>Frequency:</strong> Once every 12 hours, plus once when you press the refresh button (the popup's "↻ rates" or "Refresh now" in Advanced Options).</li>
-      <li><strong>Why frankfurter.dev:</strong> They are a public, unauthenticated, ad-free, ECB-backed rate service that requires no API key. Their privacy policy is at <a href="https://frankfurter.dev/" target="_blank" rel="noopener">frankfurter.dev</a>.</li>
-      <li><strong>What this could reveal:</strong> Your IP address (as with any HTTP request from a browser). The service has no way to associate that IP with your identity, your GOG account, or any of your data inside this extension.</li>
-    </ul>
-
-    <h3>3.2 www.gog.com/en/mods — moddable games list</h3>
-    <ul>
-      <li><strong>What is sent:</strong> A standard <code>GET https://www.gog.com/en/mods</code> with <code>credentials: "omit"</code> (no cookies). This is the same request anyone gets when visiting that public page.</li>
-      <li><strong>What is received:</strong> The HTML of the public mods catalog page, which we parse to extract game slugs.</li>
-      <li><strong>Frequency:</strong> Once every 24 hours, plus when you press the mods list's "force run" in Advanced Options.</li>
-      <li><strong>Why:</strong> To keep the list of "★ MOD" badges accurate without your having to visit /mods yourself.</li>
-      <li><strong>What this could reveal:</strong> That you visited a public page. GOG cannot tie this request to your account because we explicitly omit your cookies.</li>
-    </ul>
-
-    <h3>3.3 www.cheapshark.com — cross-store price comparison</h3>
-    <ul>
-      <li><strong>What is sent:</strong> A <code>GET https://www.cheapshark.com/api/1.0/deals?title=&lt;game title&gt;&amp;limit=30</code>, then — when CheapShark knows that exact title — a <code>GET https://www.cheapshark.com/api/1.0/games?id=&lt;CheapShark's id of the game&gt;</code>. Both are sent directly from the game-page content script (not the background service worker). No cookies, no API key (CheapShark's deals endpoint is keyless), no header identifying you beyond what your browser always sends on every request.</li>
-      <li><strong>What is received:</strong> A JSON list of that title's listings across other storefronts (Steam, Epic, Humble Store, Fanatical, GreenManGaming), used to render the "Compare prices" table on the game page; and the lowest price CheapShark ever recorded for the game, with its date.</li>
-      <li><strong>Frequency:</strong> Once per game page you open (the lowest-ever price at most once a week per game; it is remembered in <code>chrome.storage.local</code>), only while the "Price comparison table" toggle (on by default) is enabled in Advanced Options.</li>
-      <li><strong>Why CheapShark:</strong> A free, keyless, public deal-aggregation API — no account or paid tier required, so no shared secret ships inside the extension.</li>
-      <li><strong>What this could reveal:</strong> Your IP address and the title of the game page you're viewing, to CheapShark's servers, the same as visiting any public website. CheapShark has no way to tie that to your GOG account or any other data this extension holds.</li>
-    </ul>
-
-    <h3>3.4 Wishlist badge refresh — no network request</h3>
-    <ul>
-      <li><strong>What happens:</strong> Every 6 hours we read the locally-cached count of discounted wishlist items (last seen when you visited /account/wishlist) and update the toolbar badge text. If the cache is older than 24 hours, the badge is cleared and the tooltip tells you to revisit your wishlist.</li>
-      <li><strong>Why it's not a network request:</strong> GOG's wishlist page is an Angular app — the items only render in the live page DOM. We can't fetch it server-side meaningfully, so we don't try. The content script reports the count next time you actually visit the page.</li>
-    </ul>
-
-    <h3>3.5 Daily refund-window check — no network request</h3>
-    <ul>
-      <li><strong>What happens:</strong> Once a day, we walk the purchase log you've entered manually and compare each entry to today's date. If your opt-in "Desktop notifications" toggle is on AND any entry has 1–2 days left of GOG's 30-day refund window, we fire a local <code>chrome.notifications.create</code> so you know to decide on the refund. We also dedupe so the same alert never fires twice.</li>
-      <li><strong>Why it's not a network request:</strong> Everything happens inside the browser. <code>chrome.notifications</code> is local to your machine. No data goes anywhere.</li>
-    </ul>
-
-    <h3>3.6 Sync through a folder you choose — no network request by us</h3>
-    <ul>
-      <li><strong>What happens:</strong> Only when you press "Sync now" on the options page, the extension reads <code>gog-enhancer-sync.json</code> from the folder you picked, merges it with your local data, and writes back whichever side changed. Folder access is granted by you through the browser's own folder picker, one folder at a time, and can be revoked in the browser or by pressing "Stop syncing".</li>
-      <li><strong>Why it's not a network request:</strong> Everything happens against files on your own disk. If your folder is synced by a cloud client, that client — not this extension — does the uploading.</li>
-      <li><strong>Automatic runs (since v4):</strong> if you switch on "Sync automatically", the same read-merge-write also runs when you open the tag dashboard and every 30 minutes in the background, and "Keep dated backups" additionally writes timestamped copies into the same folder (at most once a day, when you open the tag dashboard — not by the background timer) (keeping the number you choose). The background run cannot show a permission prompt or ask for a passphrase, so it simply does nothing when either is needed.</li>
-    </ul>
-
-    <h3>3.7 Your own webhook — optional, off by default, requires your approval</h3>
-    <ul>
-      <li><strong>What happens:</strong> If you enable "Also send notifications to my own webhook" in Advanced Options and type an <code>https://</code> address (a Discord webhook, an IFTTT/Zapier hook, your own server…), the extension sends each notification — in addition to, or instead of, the on-screen one, depending on whether you also enabled desktop notifications — to that address as a small JSON <code>POST</code> (no cookies, no referrer).</li>
-      <li><strong>What is sent:</strong> Only the notification's title and text (for example "A Witcher game dropped 40%"). Not your library, not your tags or notes, not your settings, not an identifier.</li>
-      <li><strong>Permission:</strong> Nothing is requested at install. When you save the address, the browser asks you — once — to allow access to <strong>that one origin</strong> (this is the manifest's <code>optional_host_permissions</code>; it is never granted in advance, and you can revoke it in the browser at any time). The address is stored only on this device and is never included in a backup, an export or the sync file.</li>
-      <li><strong>Who receives it:</strong> Whoever runs the address you typed. That service's own policy applies; GOG Enhancer has no say in, and no visibility of, what it does with the text. A "Send a test" button in the same place sends a fixed test message.</li>
-    </ul>
-
-    <h3>3.8 GOG's own APIs — api.gog.com and catalog.gog.com</h3>
-    <ul>
-      <li><strong>What they are:</strong> the same public, unauthenticated endpoints gog.com's own pages call. They are requested from the gog.com page itself, so the browser applies to them the same cross-origin rules as to the site; they need <strong>no additional permission</strong>, and every request is sent without cookies and without a referrer.</li>
-      <li><strong>api.gog.com — pack contents.</strong> <code>GET https://api.gog.com/v2/games/&lt;numeric product id&gt;?locale=en-US</code>, once per game page you open (the answer is remembered for 30 days) and, when the page is a pack, once more for each game it includes (at most 12). Only the numeric product id — which is in the page's own address and markup — is sent. It is used to tell you when a pack contains games you already own. Switch it off with "Warn about packs that overlap my library" (on by default).</li>
-      <li><strong>catalog.gog.com — endless scrolling.</strong> <code>GET https://catalog.gog.com/v1/catalog?…</code> with the same filter and sort parameters the catalog page you are looking at already uses, plus a page number — only while "Endless scrolling" is on (off by default), once each time you scroll to the end of the list. It continues the list you are already viewing and appends nothing it cannot match to it.</li>
-      <li><strong>What this could reveal:</strong> your IP address and the product id or catalog filters of pages you are already viewing, to GOG — the company whose site you are on, not a new third party.</li>
-      <li><strong>Frequency and visibility:</strong> only as described; each request appears in the list under Advanced Options → Privacy &amp; transparency.</li>
-      <li><strong>Cover images.</strong> The insights panel samples a game's cover colour, and appended endless-scrolling cards show covers, by loading the same image address the page itself shows. The extension loads such an image only if it is an <code>https</code> address on GOG's own domains (<code>gog.com</code>, <code>gog-statics.com</code>); any other address is ignored. These are image loads by the browser, not requests of the extension's own, so they are not in the request list.</li>
-    </ul>
-
-    <h2 id="permissions">4. Permissions we request and why</h2>
-    <div class="policy-table-wrap">
-      <table class="policy-table">
-        <thead>
-          <tr><th>Permission</th><th>Why we need it</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>storage</code></td><td>To save your settings, tags, notes, and price history on your device</td></tr>
-          <tr><td><code>alarms</code></td><td>To schedule seven periodic background jobs: exchange-rate refresh (12h), mods-catalog refresh (24h), wishlist sale-count badge update (6h), a once-daily local check for refund windows and price alerts, the weekly digest, releasing held-back notifications (hourly) and the optional folder auto-sync (30 min). Only the first two make a network request</td></tr>
-          <tr><td><code>notifications</code></td><td><strong>Opt-in only.</strong> When you enable "Desktop notifications" in Advanced Options, the extension can show a system notification when a refund window has 1–2 days left, when a price alert or a per-tag alert fires, when wishlisted games go on sale, when a sale you follow is about to end, and as a weekly digest. Uses <code>chrome.notifications</code>, local to the browser — nothing is transmitted off-device. Off by default.</td></tr>
-          <tr><td>Host permission for <code>https://www.gog.com/*</code></td><td>To run the content script on GOG pages and to fetch the public /en/mods page in the background</td></tr>
-          <tr><td>Optional host permission for <code>https://*/*</code></td><td><strong>Optional and never granted at install.</strong> Declared as <code>optional_host_permissions</code> so that, <em>only if you enter your own webhook address</em>, the browser can ask you to allow that single origin. Without it nothing can be sent anywhere new.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>
-      GOG's own APIs (3.8), folder sync (including its automatic and backup
-      modes) and the address-bar keyword need <strong>no additional
-      permission</strong>: folder access is granted per folder by you through the
-      browser's folder picker, and the omnibox keyword is declared in the
-      manifest without a permission.
-    </p>
-    <p>
-      We do not request any other permissions. In particular we do not
-      request <code>tabs</code> (full tab access), <code>webRequest</code>
-      (network interception), <code>cookies</code> (cookie reading),
-      <code>history</code> (browsing history), or <code>&lt;all_urls&gt;</code> host access.
-    </p>
-
-    <h2 id="do-not">5. Things we do not do</h2>
-    <ul>
-      <li>We do <strong>not</strong> run analytics. There is no Google Analytics, no Mixpanel, no Sentry, no PostHog, no first-party telemetry, nothing.</li>
-      <li>We do <strong>not</strong> show ads or accept payments from publishers/storefronts to highlight or hide products.</li>
-      <li>We do <strong>not</strong> load any code from a remote source. All JavaScript that runs is shipped inside the extension and reviewed by Chrome at install time.</li>
-      <li>We do <strong>not</strong> log in to, call or scrape your GOG account: no order history, no payment methods, no messages. The only library information the extension holds is the "already in your library" marks that gog.com itself shows on pages you open, remembered <strong>on your device</strong> (see section 2).</li>
-      <li>We do <strong>not</strong> send which games you view, search for, own or wishlist to any server — including the optional webhook, which receives notification text only.</li>
-      <li>We do <strong>not</strong> receive your synced library: the sync file lives only in a folder you chose, and we have no server it could be sent to.</li>
-      <li>We do <strong>not</strong> sell, trade, or rent data, because we have no data to sell.</li>
-      <li>We do <strong>not</strong> load any third-party fonts (no Google Fonts requests). All fonts are system fonts.</li>
-    </ul>
-
-    <h2 id="children">6. Children</h2>
-    <p>
-      The extension is not directed at children under 13 and does not
-      knowingly process data from anyone under 13. It also does not collect
-      age information.
-    </p>
-
-    <h2 id="changes">7. Changes to this policy</h2>
-    <p>
-      If we change what data the extension handles, this page will be
-      updated and the "Last updated" date at the top will change.
-      Significant changes will also appear in the
-      <a href="changelog.html">changelog</a>.
-    </p>
-
-    <h2 id="open-source">8. Open source</h2>
-    <p>
-      The full source code of this extension is open. You can verify
-      everything this page claims by reading the
-      <a href="https://github.com/DrummingBird1/GOGEnhancer" target="_blank" rel="noopener">code on GitHub</a>.
-    </p>
-
-    <div class="policy-callout" style="margin-top:36px;">
-      This page mirrors <a href="https://github.com/DrummingBird1/GOGEnhancer/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener">PRIVACY.md</a>
-      in the repository, which is the canonical, version-controlled source —
-      check there for the full edit history.
-    </div>
-
-    <p class="policy-footnote">
-      This privacy policy is written by the developer and reflects current
-      behavior of the extension. It is not legal advice.
-    </p>
-
+<!-- build:privacy -->
   </article>
 
 </main>
@@ -353,6 +72,7 @@
       <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener">Patreon</a>
     </div>
   </div>
+  <p class="disclaimer">Made by Solvaris · <a href="https://solvaris-website.pages.dev/projects/gog-enhancer/">GOG Enhancer on the Solvaris site</a> · <a href="https://solvaris-website.pages.dev/">More games, extensions and tools</a></p>
   <p class="disclaimer">
     GOG Enhancer is an unofficial, third-party browser extension. It is not
     affiliated with, endorsed by, or sponsored by GOG sp. z o.o. or CD Projekt

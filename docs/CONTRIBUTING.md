@@ -19,7 +19,7 @@ Use **npm** here, not pnpm: `package-lock.json` is what CI installs from.
 
 - `npm run verify` is green. For changes to what runs on gog.com, also `npm run verify:e2e` (a real Chromium against recorded page shapes; local only, CI has no browser). `npm run verify:full` adds the deeper checks (upgrade from earlier releases, backups, accessibility, resilience…).
 - A bug fix comes with a test that fails without it. Reproduce first.
-- **Network, permissions, hosts:** adding any means updating `lib/net.js`, `docs/PRIVACY.md`, `site/privacy.html`, `store-assets/STORE_LISTING.md` and `tests/privacy-audit.test.js` together. The default answer to a new permission is no.
+- **Network, permissions, hosts:** adding any means updating `lib/net.js`, `docs/PRIVACY.md` (the website's privacy page is built from it), `store-assets/STORE_LISTING.md` and `tests/privacy-audit.test.js` together. The default answer to a new permission is no.
 - **Stored data:** never rename an internal `gog-plus` / `GOGPlus` identifier, and never change a storage shape without a migration and a test with the old shape.
 - **Visible text:** every new string in the extension's own pages needs a row in all six translation files (`tests/i18n-pages-data.test.js` tells you what is missing).
 - **gog.com markup:** nothing outside `content/gog-dom*.js` looks for gog.com's class names.
