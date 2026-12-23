@@ -13,9 +13,23 @@
 
 <p align="center">Chromium-based browsers (Chrome, Edge, Brave, Opera)</p>
 
-<p align="center"><a href="https://drummingbird1.github.io/GOGEnhancer/">🌐 网站</a></p>
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm"><img src="https://img.shields.io/badge/%E6%B7%BB%E5%8A%A0%E5%88%B0%E6%B5%8F%E8%A7%88%E5%99%A8-Chrome_Web_Store-C64FFF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+  <a href="https://drummingbird1.github.io/GOGEnhancer/"><img src="https://img.shields.io/badge/%E7%BD%91%E7%AB%99-GOG_Enhancer-2B1B4D?style=for-the-badge" alt="网站" /></a>
+</p>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.he.md">עברית</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
+
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="游戏页面上的购买建议" /></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/zh_CN/02-popup.png" width="49%" alt="显示你的游戏的弹出窗口" />
+  <img src="../../store-assets/screenshots/zh_CN/03-watching.png" width="49%" alt="正在关注的游戏和目标价格" />
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/zh_CN/06-library.png" width="49%" alt="带标签的游戏库" />
+  <img src="../../store-assets/screenshots/zh_CN/07-library-stats.png" width="49%" alt="游戏库统计" />
+</p>
 
 GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商店比价、个人标签、全面的视觉升级、希伯来语 + RTL——不使用 Google 字体，也没有任何统计分析。
 
@@ -25,37 +39,17 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 
 ---
 
-## 📂 仓库内容
-
-| 文件 / 文件夹 | 用途 |
-|---|---|
-| **`extension/`** | **可发布的扩展本体**——`manifest.json` 以及 `background/`、`content/`、`lib/`、`popup/`、`options/`、`onboarding/`、`tags/`、`tour/`、`icons/`。“加载已解压的扩展程序”选的就是它，打包成 zip 的也是它。 |
-| **`store-assets/`** | **不属于**扩展的商店素材：`STORE_LISTING.md`（后台所需文案）、`listings/`（商店描述，每种语言一个文件）、`screenshots/`（每种语言十张，由 `tests/e2e/store-screenshots.mjs` 生成）、`brand/`（标志与宣传图）、`release-images/`（每个版本的横幅，见 `docs/ARCHITECTURE.md`）。单独上传，绝不打包进 zip。 |
-| **`site/`** | 扩展的网站，托管在 GitHub Pages——首页、使用指南、隐私政策、更新日志。 |
-| `docs/PRIVACY.md` | 隐私政策（也托管在公开地址 `site/privacy.html`） |
-| `docs/readme/README.he.md`、`docs/readme/README.ru.md`、`docs/readme/README.pl.md`、`docs/readme/README.de.md`、`docs/readme/README.fr.md`、`docs/readme/README.es.md`、`docs/readme/README.zh-CN.md`、`docs/readme/README.pt-BR.md` | 本文件的完整译本，每种界面语言一个 |
-| `LICENSE` | MIT 许可证 |
-| `scripts/build.ps1` | 构建脚本——把 `extension/` 打包为 `build/gog-enhancer-webstore.zip`（`node scripts/build-firefox.mjs` 构建实验性的 Firefox zip） |
-| `scripts/`、`tests/e2e/` | 发布脚本（`release.mjs`）、Firefox 构建，以及端到端工具：Playwright 套件（固定页面、真实网站、已登录）、性能预算、结构记录器、截图回归、翻译字符串收集器和商店截图生成器。仅在本地使用，不会随扩展发布。 |
-| `dist/` | 只放要上传的安装包，每个浏览器一个文件夹（`chrome/`、`edge/`、`firefox/`）每个文件夹里各有一个 `SHA256SUMS.txt`，由 `npm run package` 生成（已加入 gitignore）。构建步骤写入 `build/` |
-| `tests/`、`package.json`、`tsconfig.json`、`vitest.config.js`、`eslint.config.js` | 用于纯工具模块的 Vitest 与 ESLint。不包含在扩展 zip 中。 |
-| `.github/workflows/` | GitHub Actions：`test.yml` 在推送/PR 时运行 lint 与测试，`release.yml` 在推送 `v*.*.*` 标签时构建 zip 并发布 Release，`canary.yml` 是对真实网站的定时检查 |
-| `docs/ARCHITECTURE.md` | 架构说明——结构、存储、加载顺序、隐私边界 |
-| `README.md` | 本文件的英文版 |
-
----
-
 ## ✨ 功能概览
 
-### 架构
-- **统一的存储层**——偏好设置放在 `storage.sync`（轻量，跨设备同步），较大的数据（标签、历史、缓存）放在 `storage.local`。两种配额都不会超出。
-- **设置版本管理与迁移**——从 v1 升级时，标签和笔记会自动从 sync 迁移到 local。
-- **只用系统字体**——不依赖 Google 字体，没有远程代码，没有统计分析。
-- **唯一的网络层**（`lib/net.js`）——扩展发出的每个请求都经过它：五个主机的白名单、不带 Cookie、不带 Referer、有超时，并在本地记录“主机 + 路径”（绝不记录查询参数），可在高级设置页面查看。如果权限或主机变动而隐私文档没有相应更新，测试会让构建失败。
-- **唯一的网站适配器**（`content/gog-dom.js`）——对 gog.com 页面标记的每一次查找（卡片、价格、标题、面板位置）都会尝试多种策略，因此网站改版时功能是平稳降级，而不是悄悄失效。高级设置中的“检查此页面”会显示哪些查找仍然有效。
-- **聚焦的 `MutationObserver`**，作用于页面内容并带防抖；过滤掉页眉的噪声，也能发现被替换的 `<main>`。
-- **每个功能独立运行**——网站改动后如果某个查找失效，只会关闭那一个功能，其余照常工作；“检查此页面”会列出哪些失败了。
-- **只从你打开的页面中学习**——游戏拥有状态、评分、语言和价格信息都读取自你自己访问的页面，并保存在本地。扩展不会为此额外请求任何内容。
+- **“现在买还是再等等？”** 每款游戏给出一个答案，并说明理由。
+- **价格历史**，标出促销时段，并与其他商店比较。
+- **以你的货币显示价格**，支持 24 种货币的实时汇率。
+- **整理你的游戏库：** 标签、笔记、状态和统计页面。
+- **提醒：** 愿望单中的游戏达到你设定的价格时通知你。
+- **保护隐私：** 无需账号，没有统计分析，一切都留在你的设备上。
+
+<details>
+<summary><b>全部功能</b></summary>
 
 ### 功能
 - 💱 **24 种货币的实时汇率**——谢克尔、欧元、英镑、兹罗提、卢布、雷亚尔、日元、人民币等，每 12 小时自动从 `api.frankfurter.dev` 获取。可手动编辑。
@@ -135,6 +129,18 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 - **标签、笔记和历史保存在你的设备上**，位于 `chrome.storage.local`。不会外传。
 - **开源**——每一行代码都在这个仓库里。
 
+### 架构
+- **统一的存储层**——偏好设置放在 `storage.sync`（轻量，跨设备同步），较大的数据（标签、历史、缓存）放在 `storage.local`。两种配额都不会超出。
+- **设置版本管理与迁移**——从 v1 升级时，标签和笔记会自动从 sync 迁移到 local。
+- **只用系统字体**——不依赖 Google 字体，没有远程代码，没有统计分析。
+- **唯一的网络层**（`lib/net.js`）——扩展发出的每个请求都经过它：五个主机的白名单、不带 Cookie、不带 Referer、有超时，并在本地记录“主机 + 路径”（绝不记录查询参数），可在高级设置页面查看。如果权限或主机变动而隐私文档没有相应更新，测试会让构建失败。
+- **唯一的网站适配器**（`content/gog-dom.js`）——对 gog.com 页面标记的每一次查找（卡片、价格、标题、面板位置）都会尝试多种策略，因此网站改版时功能是平稳降级，而不是悄悄失效。高级设置中的“检查此页面”会显示哪些查找仍然有效。
+- **聚焦的 `MutationObserver`**，作用于页面内容并带防抖；过滤掉页眉的噪声，也能发现被替换的 `<main>`。
+- **每个功能独立运行**——网站改动后如果某个查找失效，只会关闭那一个功能，其余照常工作；“检查此页面”会列出哪些失败了。
+- **只从你打开的页面中学习**——游戏拥有状态、评分、语言和价格信息都读取自你自己访问的页面，并保存在本地。扩展不会为此额外请求任何内容。
+
+</details>
+
 ---
 
 ## 🚀 安装
@@ -193,7 +199,12 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 
 ---
 
-## 🛠️ 已知限制
+## 📜 更新日志
+
+完整的版本历史在 [GitHub Releases 页面](https://github.com/DrummingBird1/GOGEnhancer/releases)（每个版本都有自己的页面和横幅图），也在扩展网站上的[更新日志页面](https://drummingbird1.github.io/GOGEnhancer/changelog.html)。
+
+<details>
+<summary><b>🛠️ 已知限制</b></summary>
 
 - **对改版的适配已在真实网站上验证，但 gog.com 仍在不断变化**——首页、目录和游戏页面已于 2026-10-02 做过检查并完整走通（未登录）；账户页面（愿望单、游戏库、购物车）需要登录，仅做过结构检查。网站目前混用两代页面标记，所以后续还会有改动。如果 gog.com 更新后有功能失效，请使用*高级设置 → 检查此页面*。
 - **文件夹同步按各设备的时钟解决冲突**——每条记录以最后一次修改为准（被覆盖的记录会列在设置页面上），因此时钟严重偏差可能选错胜者。它需要 File System Access API（Chrome、Edge、Brave；Firefox 不行），并且需要不时在设置页面重新授予文件夹访问权限。后台任务无法请求权限或口令，因此缺少其一时会悄悄跳过，直到你打开仪表板。已用本地文件夹测试，未用真正的云盘同步客户端测试。
@@ -208,11 +219,28 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 - **跨货币换算始终以 USD 为中转**——如果 `rates` 中缺少任一货币对的汇率，就不会换算。所有汇率每 12 小时自动从 frankfurter.dev 获取。
 - **整个愿望单范围的价格提醒、愿望单优惠和愿望单价值只覆盖你见过的价格**——三者都依赖 `priceHistory`，它在你打开游戏页面或愿望单页面时建立。价格从未出现在你屏幕上的愿望单游戏没有可比较的数据，因此即使价格下降，也不会出现在提醒、弹出窗口的列表或“愿望单价值”统计中。
 
----
+</details>
 
-## 📜 更新日志
+<details>
+<summary><b>📂 仓库内容</b></summary>
 
-完整的版本历史在 [GitHub Releases 页面](https://github.com/DrummingBird1/GOGEnhancer/releases)（每个版本都有自己的页面和横幅图），也在扩展网站上的[更新日志页面](https://drummingbird1.github.io/GOGEnhancer/changelog.html)。
+| 文件 / 文件夹 | 用途 |
+|---|---|
+| **`extension/`** | **可发布的扩展本体**——`manifest.json` 以及 `background/`、`content/`、`lib/`、`popup/`、`options/`、`onboarding/`、`tags/`、`tour/`、`icons/`。“加载已解压的扩展程序”选的就是它，打包成 zip 的也是它。 |
+| **`store-assets/`** | **不属于**扩展的商店素材：`STORE_LISTING.md`（后台所需文案）、`listings/`（商店描述，每种语言一个文件）、`screenshots/`（每种语言十张，由 `tests/e2e/store-screenshots.mjs` 生成）、`brand/`（标志与宣传图）、`release-images/`（每个版本的横幅，见 `docs/ARCHITECTURE.md`）。单独上传，绝不打包进 zip。 |
+| **`site/`** | 扩展的网站，托管在 GitHub Pages——首页、使用指南、隐私政策、更新日志。 |
+| `docs/PRIVACY.md` | 隐私政策（也托管在公开地址 `site/privacy.html`） |
+| `docs/readme/README.he.md`、`docs/readme/README.ru.md`、`docs/readme/README.pl.md`、`docs/readme/README.de.md`、`docs/readme/README.fr.md`、`docs/readme/README.es.md`、`docs/readme/README.zh-CN.md`、`docs/readme/README.pt-BR.md` | 本文件的完整译本，每种界面语言一个 |
+| `LICENSE` | MIT 许可证 |
+| `scripts/build.ps1` | 构建脚本——把 `extension/` 打包为 `build/gog-enhancer-webstore.zip`（`node scripts/build-firefox.mjs` 构建实验性的 Firefox zip） |
+| `scripts/`、`tests/e2e/` | 发布脚本（`release.mjs`）、Firefox 构建，以及端到端工具：Playwright 套件（固定页面、真实网站、已登录）、性能预算、结构记录器、截图回归、翻译字符串收集器和商店截图生成器。仅在本地使用，不会随扩展发布。 |
+| `dist/` | 只放要上传的安装包，每个浏览器一个文件夹（`chrome/`、`edge/`、`firefox/`）每个文件夹里各有一个 `SHA256SUMS.txt`，由 `npm run package` 生成（已加入 gitignore）。构建步骤写入 `build/` |
+| `tests/`、`package.json`、`tsconfig.json`、`vitest.config.js`、`eslint.config.js` | 用于纯工具模块的 Vitest 与 ESLint。不包含在扩展 zip 中。 |
+| `.github/workflows/` | GitHub Actions：`test.yml` 在推送/PR 时运行 lint 与测试，`release.yml` 在推送 `v*.*.*` 标签时构建 zip 并发布 Release，`canary.yml` 是对真实网站的定时检查 |
+| `docs/ARCHITECTURE.md` | 架构说明——结构、存储、加载顺序、隐私边界 |
+| `README.md` | 本文件的英文版 |
+
+</details>
 
 ---
 
@@ -220,16 +248,29 @@ GOG.com 的非官方第三方扩展：实时汇率换算、价格历史、跨商
 
 最初是为以色列用户量身定制的（ILS、18% 增值税、希伯来语）——但同样适用于所支持的 24 种货币中的任何一种。每个字段都可编辑。
 
+<!-- solvaris-links:start -->
+
 ---
 
-## ☕ 支持
+<p align="center">
+  <b>由 Solvaris 制作</b><br>
+  <a href="https://solvaris-website.pages.dev/projects/gog-enhancer/">项目页面</a> · <a href="https://solvaris-website.pages.dev/">更多应用、游戏和扩展</a>
+</p>
 
-GOG Enhancer 免费、开源、无广告，也不收集数据。如果它为你节省了金钱或时间，并且你想支持后续开发，可以通过以下任一平台成为支持者：
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
 
-- **[Ko-fi](https://ko-fi.com/solvaris1)**
-- **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
-- **[Patreon](https://www.patreon.com/c/Solvaris)**
+<p align="center">
+  本项目免费。如果对你有帮助，可以支持它的开发：
+</p>
 
-完全自愿——无论如何，所有功能都对所有人保持免费。
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<!-- solvaris-links:end -->

@@ -13,9 +13,25 @@
 
 <p align="center">דפדפנים מבוססי-Chromium (Chrome, Edge, Brave, Opera)</p>
 
-<p align="center"><a href="https://drummingbird1.github.io/GOGEnhancer/he/">🌐 אתר התוסף</a></p>
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm"><img src="https://img.shields.io/badge/Chrome_Web_Store-C64FFF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+  <a href="https://drummingbird1.github.io/GOGEnhancer/he/"><img src="https://img.shields.io/badge/Website-GOG_Enhancer-2B1B4D?style=for-the-badge" alt="אתר" /></a>
+</p>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.he.md">עברית</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
+
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="עמוד משחק עם התשובה לקנות או לחכות" /></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/he/02-popup.png" width="49%" alt="החלון הקופץ עם המשחקים שלכם" />
+  <img src="../../store-assets/screenshots/he/03-watching.png" width="49%" alt="המשחקים שבמעקב ומחירי היעד" />
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/he/06-library.png" width="49%" alt="הספרייה עם תגיות" />
+  <img src="../../store-assets/screenshots/he/07-library-stats.png" width="49%" alt="סטטיסטיקות של הספרייה" />
+</p>
+
+<div dir="rtl">
 
 תוסף third-party (לא רשמי) ל-GOG.com — המרת מטבע חיה, מעקב היסטוריית מחירים, השוואת מחירים בין חנויות, תגיות אישיות, שדרוג עיצובי מלא, עברית ו-RTL — והכל ללא Google Fonts וללא analytics.
 
@@ -25,38 +41,17 @@
 
 ---
 
-## 📂 תוכן ה-repository
-
-| קובץ / תיקייה | תפקיד |
-|---|---|
-| **`extension/`** | **התוסף עצמו** — `manifest.json` + `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. זו התיקייה שטוענים דרך "Load unpacked", וזו התיקייה היחידה שנארזת ל-zip. |
-| **`store-assets/`** | חומרי Web-Store שהם **לא** חלק מהתוסף: `STORE_LISTING.md` (טקסט ללוח הבקרה), `screenshots/` (5 תמונות למסך החנות, נוצרות מחדש על ידי `tests/e2e/store-screenshots.mjs`), `release-images/` (סקריפט ליצירת תמונת באנר לכל גרסה, ראו `docs/ARCHITECTURE.md`). מועלים/משמשים בנפרד, לא נכללים ב-zip. |
-| **`site/`** | אתר התדמית של התוסף, מתארח ב-GitHub Pages — עמוד נחיתה, מדריך, מדיניות פרטיות, יומן שינויים. |
-| `docs/PRIVACY.md` | מדיניות הפרטיות — מתארחת גם בכתובת ציבורית (`site/privacy.html`) לפני הגשה לחנות הרחבות |
-| `docs/readme/README.he.md` | הקובץ הזה |
-| `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | תרגומים מלאים של הקובץ, אחד לכל שפת ממשק |
-| `LICENSE` | רישיון MIT |
-| `scripts/build.ps1` | סקריפט build — אורז את `extension/` ל-`build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` בונה את ה-zip הניסיוני של Firefox) |
-| `scripts/`, `tests/e2e/` | סקריפט release (`release.mjs`), בניית Firefox, וכלי ה-end-to-end: חבילת Playwright (fixtures, חי, מחובר), תקציב ביצועים, מקליט מבנה, רגרסיית צילומי מסך, אוסף מחרוזות לתרגומים ומחולל צילומי החנות. מקומי בלבד; שום דבר מזה לא נשלח. |
-| `dist/` | רק החבילות שמעלים, תיקייה לכל דפדפן (`chrome/`, `edge/`, `firefox/`) ובכל אחת `SHA256SUMS.txt` משלה, נוצרות על ידי `npm run package` (לא נכללות ב-git). שלבי ה-build כותבים ל-`build/` |
-| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | סביבת Vitest + ESLint למודולי utility. לא נשלח בתוך ה-zip של התוסף. |
-| `.github/workflows/` | GitHub Actions: `test.yml` מריץ lint+tests על כל push/PR, `release.yml` בונה את ה-zip ומפרסם Release בכל push של tag בפורמט `v*.*.*`, `canary.yml` בדיקה מתוזמנת של האתר החי |
-| `docs/ARCHITECTURE.md` | הערות ארכיטקטורה — מבנה, אחסון, סדר טעינה וגבולות פרטיות |
-| `README.md` | הגרסה האנגלית של הקובץ הזה |
-
----
-
 ## ✨ סקירת פיצ'רים
 
-### ארכיטקטורה
-- **שכבת אחסון מאוחדת** — העדפות ב-`storage.sync` (קל ומסונכרן בין מכשירים), נתונים כבדים יותר (תגיות, היסטוריה, cache) ב-`storage.local`. שום דבר לא חורג מהמכסות.
-- **גרסון הגדרות + מיגרציה** — שדרוג מ-v1 מעביר אוטומטית tags ו-notes מ-sync ל-local.
-- **System fonts בלבד** — אפס תלות ב-Google Fonts, בלי קוד מרוחק, בלי analytics.
-- **שכבת רשת אחת** (`lib/net.js`) — כל בקשה שהתוסף שולח עוברת דרכה: רשימת היתר של חמישה hosts, בלי cookies, בלי referrer, timeout, ויומן מקומי של host + path (אף פעם לא ה-query) שמוצג בדף ההגדרות המתקדמות. בדיקה גורמת לבנייה להיכשל אם הרשאה או host משתנים בלי שמסמכי הפרטיות אומרים זאת.
-- **מתאם אתר יחיד** (`content/gog-dom.js`) — כל חיפוש של מבנה ה-HTML של gog.com (כרטיסים, מחירים, כותרת, מיקום הפאנל) מנסה כמה אסטרטגיות, כך ששינוי עיצוב מתדרדר בעדינות במקום לשבור פיצ'רים בשקט. "Check this page" ב-Advanced Options מראה אילו חיפושים עדיין עובדים.
-- **MutationObserver ממוקד** על תוכן הדף עם debouncing; רעש ב-header מסונן ו-`<main>` שהוחלף מזוהה.
-- **כל פיצ'ר רץ בבידוד** — אם חיפוש אחד נשבר אחרי שינוי באתר, רק הפיצ'ר הזה נכבה והשאר ממשיכים לעבוד; "Check this page" מציג מה נכשל.
-- **לומד רק מדפים שפתחתם** — בעלות, דירוגים, שפות ועובדות מחיר נקראים מדפים שאתם מבקרים בהם בעצמכם ונשמרים מקומית. התוסף לא מביא שום דבר נוסף כדי לבנות אותם.
+- **"לקנות עכשיו או לחכות?"** תשובה אחת לכל משחק, עם הסיבות.
+- **היסטוריית מחירים** עם תקופות המבצעים, והשוואה לחנויות אחרות.
+- **מחירים במטבע שלכם**, מתוך 24 מטבעות עם שער מתעדכן.
+- **הספרייה שלכם, מסודרת:** תגיות, הערות, סטטוס ודף סטטיסטיקות.
+- **התראות** כשמשחק מרשימת המשאלות מגיע למחיר שקבעתם.
+- **פרטי:** בלי הרשמה ובלי מדידה. הכול נשאר במכשיר שלכם.
+
+<details>
+<summary><b>כל הפיצ'רים</b></summary>
 
 ### פיצ'רים
 - 💱 **שערי מטבע חיים ל-24 מטבעות** — השקל, האירו, הליש"ט, הזלוטי, הרובל, הריאל, הין, היואן ועוד — נשלפים אוטומטית מ-`api.frankfurter.dev` כל 12 שעות. ניתן לערוך ידנית.
@@ -136,6 +131,18 @@
 - **תגיות, הערות והיסטוריה נשארות אצלך** דרך `chrome.storage.local`. שום דבר לא יוצא החוצה.
 - **קוד פתוח** — כל שורת קוד נמצאת ב-repository הזה.
 
+### ארכיטקטורה
+- **שכבת אחסון מאוחדת** — העדפות ב-`storage.sync` (קל ומסונכרן בין מכשירים), נתונים כבדים יותר (תגיות, היסטוריה, cache) ב-`storage.local`. שום דבר לא חורג מהמכסות.
+- **גרסון הגדרות + מיגרציה** — שדרוג מ-v1 מעביר אוטומטית tags ו-notes מ-sync ל-local.
+- **System fonts בלבד** — אפס תלות ב-Google Fonts, בלי קוד מרוחק, בלי analytics.
+- **שכבת רשת אחת** (`lib/net.js`) — כל בקשה שהתוסף שולח עוברת דרכה: רשימת היתר של חמישה hosts, בלי cookies, בלי referrer, timeout, ויומן מקומי של host + path (אף פעם לא ה-query) שמוצג בדף ההגדרות המתקדמות. בדיקה גורמת לבנייה להיכשל אם הרשאה או host משתנים בלי שמסמכי הפרטיות אומרים זאת.
+- **מתאם אתר יחיד** (`content/gog-dom.js`) — כל חיפוש של מבנה ה-HTML של gog.com (כרטיסים, מחירים, כותרת, מיקום הפאנל) מנסה כמה אסטרטגיות, כך ששינוי עיצוב מתדרדר בעדינות במקום לשבור פיצ'רים בשקט. "Check this page" ב-Advanced Options מראה אילו חיפושים עדיין עובדים.
+- **MutationObserver ממוקד** על תוכן הדף עם debouncing; רעש ב-header מסונן ו-`<main>` שהוחלף מזוהה.
+- **כל פיצ'ר רץ בבידוד** — אם חיפוש אחד נשבר אחרי שינוי באתר, רק הפיצ'ר הזה נכבה והשאר ממשיכים לעבוד; "Check this page" מציג מה נכשל.
+- **לומד רק מדפים שפתחתם** — בעלות, דירוגים, שפות ועובדות מחיר נקראים מדפים שאתם מבקרים בהם בעצמכם ונשמרים מקומית. התוסף לא מביא שום דבר נוסף כדי לבנות אותם.
+
+</details>
+
 ---
 
 ## 🚀 התקנה
@@ -194,7 +201,12 @@
 
 ---
 
-## 🛠️ מגבלות ידועות
+## 📜 יומן שינויים
+
+היסטוריית הגרסאות המלאה נמצאת בעמוד ה-[GitHub Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) — לכל גרסה יש עמוד משלה, עם תמונת באנר ייחודית — וגם בעמוד ה-[Changelog](https://drummingbird1.github.io/GOGEnhancer/changelog.html) באתר התוסף.
+
+<details>
+<summary><b>🛠️ מגבלות ידועות</b></summary>
 
 - **ההתאמה לעיצוב החדש נבדקה מול האתר החי, אבל gog.com ממשיך להשתנות** — דף הבית, הקטלוג ודף המשחק נבדקו והורצו end-to-end (בלי התחברות) ב-2026-10-02; דפי חשבון (wishlist, ספרייה, עגלה) דורשים התחברות ונבדקו רק מבנית. האתר משלב כרגע שני דורות של HTML, אז צפו לעוד שינויים. אם משהו מפסיק לעבוד אחרי עדכון של gog.com — *Advanced Options ← Check this page*.
 - **סנכרון התיקייה פותר קונפליקטים לפי השעון של כל מכשיר** — העריכה האחרונה מנצחת לכל רשומה (הרשומות שנדרסו מופיעות בדף ההגדרות), ולכן שעונים שסטו מאוד עלולים לבחור מנצח שגוי. הוא דורש את File System Access API (Chrome, Edge, Brave; לא Firefox), וצריך לאשר מחדש גישה לתיקייה מדף ההגדרות מדי פעם. משימת הרקע לא יכולה לבקש הרשאה או סיסמה, ולכן היא מדלגת בשקט עד שתפתחו את הדשבורד כשאחת מהן חסרה. נבדק מול תיקייה מקומית, לא מול cloud client אמיתי.
@@ -209,11 +221,29 @@
 - **המרת cross-currency תמיד עוברת דרך USD** — אם השער של אחד הזוגות חסר ב-`rates`, ההמרה לא תתבצע. כל השערים נשלפים אוטומטית כל 12 שעות מ-frankfurter.dev.
 - **התראות מחיר על כל ה-wishlist, מבצעי wishlist, וה-stat "Wishlist value" מכסים רק מחירים שראיתם** — שלושת הפיצ'רים נשענים על `priceHistory`, שנבנה כשאתם פותחים עמוד של משחק או את עמוד ה-wishlist. משחק ב-wishlist שהמחיר שלו מעולם לא הופיע אצלכם על המסך — אין לו נתון להשוואה, ולכן לא יופיע בהתראות, ברשימות של הפופאפ, או ב-stat של "Wishlist value", גם אם המחיר צנח.
 
----
+</details>
 
-## 📜 יומן שינויים
+<details>
+<summary><b>📂 תוכן ה-repository</b></summary>
 
-היסטוריית הגרסאות המלאה נמצאת בעמוד ה-[GitHub Releases](https://github.com/DrummingBird1/GOGEnhancer/releases) — לכל גרסה יש עמוד משלה, עם תמונת באנר ייחודית — וגם בעמוד ה-[Changelog](https://drummingbird1.github.io/GOGEnhancer/changelog.html) באתר התוסף.
+| קובץ / תיקייה | תפקיד |
+|---|---|
+| **`extension/`** | **התוסף עצמו** — `manifest.json` + `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. זו התיקייה שטוענים דרך "Load unpacked", וזו התיקייה היחידה שנארזת ל-zip. |
+| **`store-assets/`** | חומרי Web-Store שהם **לא** חלק מהתוסף: `STORE_LISTING.md` (טקסט ללוח הבקרה), `screenshots/` (5 תמונות למסך החנות, נוצרות מחדש על ידי `tests/e2e/store-screenshots.mjs`), `release-images/` (סקריפט ליצירת תמונת באנר לכל גרסה, ראו `docs/ARCHITECTURE.md`). מועלים/משמשים בנפרד, לא נכללים ב-zip. |
+| **`site/`** | אתר התדמית של התוסף, מתארח ב-GitHub Pages — עמוד נחיתה, מדריך, מדיניות פרטיות, יומן שינויים. |
+| `docs/PRIVACY.md` | מדיניות הפרטיות — מתארחת גם בכתובת ציבורית (`site/privacy.html`) לפני הגשה לחנות הרחבות |
+| `docs/readme/README.he.md` | הקובץ הזה |
+| `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | תרגומים מלאים של הקובץ, אחד לכל שפת ממשק |
+| `LICENSE` | רישיון MIT |
+| `scripts/build.ps1` | סקריפט build — אורז את `extension/` ל-`build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` בונה את ה-zip הניסיוני של Firefox) |
+| `scripts/`, `tests/e2e/` | סקריפט release (`release.mjs`), בניית Firefox, וכלי ה-end-to-end: חבילת Playwright (fixtures, חי, מחובר), תקציב ביצועים, מקליט מבנה, רגרסיית צילומי מסך, אוסף מחרוזות לתרגומים ומחולל צילומי החנות. מקומי בלבד; שום דבר מזה לא נשלח. |
+| `dist/` | רק החבילות שמעלים, תיקייה לכל דפדפן (`chrome/`, `edge/`, `firefox/`) ובכל אחת `SHA256SUMS.txt` משלה, נוצרות על ידי `npm run package` (לא נכללות ב-git). שלבי ה-build כותבים ל-`build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | סביבת Vitest + ESLint למודולי utility. לא נשלח בתוך ה-zip של התוסף. |
+| `.github/workflows/` | GitHub Actions: `test.yml` מריץ lint+tests על כל push/PR, `release.yml` בונה את ה-zip ומפרסם Release בכל push של tag בפורמט `v*.*.*`, `canary.yml` בדיקה מתוזמנת של האתר החי |
+| `docs/ARCHITECTURE.md` | הערות ארכיטקטורה — מבנה, אחסון, סדר טעינה וגבולות פרטיות |
+| `README.md` | הגרסה האנגלית של הקובץ הזה |
+
+</details>
 
 ---
 
@@ -221,18 +251,31 @@
 
 מותאם בתחילה למשתמש ישראלי (ILS, מע"מ 18%, עברית) — אבל עובד מצוין בכל אחד מ-24 המטבעות הנתמכים. כל שדה ניתן לעריכה.
 
+</div>
+
+<!-- solvaris-links:start -->
+
 ---
 
-## ☕ תמיכה
+<p align="center" dir="rtl">
+  <b>נוצר על ידי Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/he/projects/gog-enhancer/">דף הפרויקט</a> · <a href="https://solvaris-website.pages.dev/he/">עוד אפליקציות, משחקים ותוספים</a>
+</p>
 
-GOG Enhancer הוא תוסף חינמי, קוד פתוח, ללא פרסומות, ולא אוסף נתונים. אם הוא
-חוסך לכם כסף או זמן ותרצו לתמוך בהמשך הפיתוח, אפשר להפוך לתומכים באחת
-מהאפשרויות הבאות:
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
 
-- **[Ko-fi](https://ko-fi.com/solvaris1)**
-- **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
-- **[Patreon](https://www.patreon.com/c/Solvaris)**
+<p align="center" dir="rtl">
+  הפרויקט חינמי. אם הוא עוזר לכם, אפשר לתמוך בפיתוח שלו:
+</p>
 
-לחלוטין אופציונלי — כל הפיצ'רים נשארים חינמיים לכולם בכל מקרה.
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)
+<!-- solvaris-links:end -->
