@@ -13,9 +13,23 @@
 
 <p align="center">Chromium-based browsers (Chrome, Edge, Brave, Opera)</p>
 
-<p align="center"><a href="https://drummingbird1.github.io/GOGEnhancer/">🌐 Sitio web</a></p>
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/gog-enhancer/jdankolobgfapkmceohblhhnjcdidmfm"><img src="https://img.shields.io/badge/A%C3%B1adir_al_navegador-Chrome_Web_Store-C64FFF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+  <a href="https://drummingbird1.github.io/GOGEnhancer/"><img src="https://img.shields.io/badge/Sitio_web-GOG_Enhancer-2B1B4D?style=for-the-badge" alt="Sitio web" /></a>
+</p>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.he.md">עברית</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
+
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="Página de un juego con la respuesta: comprar o esperar" /></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/es/02-popup.png" width="49%" alt="La ventana emergente con tus juegos" />
+  <img src="../../store-assets/screenshots/es/03-watching.png" width="49%" alt="Los juegos que sigues y tus precios objetivo" />
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/es/06-library.png" width="49%" alt="Tu biblioteca con etiquetas" />
+  <img src="../../store-assets/screenshots/es/07-library-stats.png" width="49%" alt="Estadísticas de tu biblioteca" />
+</p>
 
 Una extensión de terceros no oficial para GOG.com: conversión de divisas con tipos en vivo, historial de precios, comparación con otras tiendas, etiquetas personales, una mejora visual completa, hebreo + RTL — sin Google Fonts y sin analítica.
 
@@ -25,37 +39,17 @@ Una extensión de terceros no oficial para GOG.com: conversión de divisas con t
 
 ---
 
-## 📂 Contenido del repositorio
-
-| Archivo / carpeta | Finalidad |
-|---|---|
-| **`extension/`** | **La extensión que se distribuye** — `manifest.json` más `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Es la carpeta que cargas con «Cargar descomprimida» y la que se empaqueta en el zip. |
-| **`store-assets/`** | Material para la tienda que **no forma parte** de la extensión: `STORE_LISTING.md` (textos para el panel), `listings/` (descripción de la tienda, un archivo por idioma), `screenshots/` (diez por idioma, generadas por `tests/e2e/store-screenshots.mjs`), `brand/` (logotipo e imágenes promocionales), `release-images/` (banners de versión, véase `docs/ARCHITECTURE.md`). Se sube aparte y nunca se incluye en el zip. |
-| **`site/`** | El sitio web de la extensión en GitHub Pages — página de inicio, guía, política de privacidad, registro de cambios. |
-| `docs/PRIVACY.md` | Política de privacidad (también disponible en una dirección pública: `site/privacy.html`) |
-| `docs/readme/README.he.md`, `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | Traducciones completas de este archivo, una por idioma de interfaz |
-| `LICENSE` | Licencia MIT |
-| `scripts/build.ps1` | Script de compilación — empaqueta `extension/` en `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` genera el zip experimental para Firefox) |
-| `scripts/`, `tests/e2e/` | Script de publicación (`release.mjs`), la compilación para Firefox y las herramientas de extremo a extremo: la suite de Playwright (fixtures, sitio real, con sesión iniciada), un presupuesto de rendimiento, un registrador de estructura, regresión de capturas, un recolector de textos para las traducciones y el generador de capturas para la tienda. Solo en local; nada de esto se distribuye. |
-| `dist/` | Solo los paquetes que se suben, una carpeta por navegador (`chrome/`, `edge/`, `firefox/`) cada una con su `SHA256SUMS.txt`, generados por `npm run package` (ignorados por git). Los pasos de compilación escriben en `build/` |
-| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest y ESLint para los módulos de utilidad puros. No se incluyen en el zip de la extensión. |
-| `.github/workflows/` | GitHub Actions: `test.yml` ejecuta lint y pruebas en cada push/PR, `release.yml` genera el zip y publica una versión al subir una etiqueta `v*.*.*`, `canary.yml` es una comprobación programada del sitio real |
-| `docs/ARCHITECTURE.md` | Notas de arquitectura — estructura, almacenamiento, orden de carga, límites de privacidad |
-| `README.md` | Versión en inglés de este archivo |
-
----
-
 ## ✨ Resumen de funciones
 
-### Arquitectura
-- **Una capa de almacenamiento unificada** — preferencias en `storage.sync` (ligero, sincronizado entre dispositivos), datos más pesados (etiquetas, historial, cachés) en `storage.local`. No se supera ninguna cuota.
-- **Versionado y migración de ajustes** — al actualizar desde la v1, las etiquetas y notas pasan automáticamente de sync a local.
-- **Solo fuentes del sistema** — sin dependencia de Google Fonts, sin código remoto, sin analítica.
-- **Una sola capa de red** (`lib/net.js`) — toda petición de la extensión pasa por ella: lista de cinco hosts permitidos, sin cookies, sin referer, con tiempo de espera y un registro local de «host + ruta» (nunca la consulta) que muestra la página de ajustes avanzados. Una prueba rompe la compilación si cambia un permiso o un host sin que lo digan los documentos de privacidad.
-- **Un solo adaptador del sitio** (`content/gog-dom.js`) — cada búsqueda en el marcado de gog.com (tarjetas, precios, título, posición del panel) prueba varias estrategias, de modo que un rediseño degrada las funciones con elegancia en lugar de romperlas en silencio. «Comprobar esta página» en los ajustes avanzados muestra qué búsquedas siguen funcionando.
-- **`MutationObserver` enfocado** en el contenido de la página con antirrebote; el ruido de la cabecera se filtra y se detecta si se sustituye `<main>`.
-- **Cada función se ejecuta aislada** — si una búsqueda falla tras un cambio del sitio, solo esa función se apaga y el resto sigue; «Comprobar esta página» lista lo que falló.
-- **Solo aprende de las páginas que abres** — la propiedad de juegos, las valoraciones, los idiomas y los datos de precio se leen de páginas que visitas tú y se guardan en local. La extensión no descarga nada adicional.
+- **«¿Comprar ahora o esperar?»** Una sola respuesta para cada juego, con sus motivos.
+- **Historial de precios** con los periodos de oferta y comparación con otras tiendas.
+- **Precios en tu moneda:** 24 monedas con el cambio actualizado.
+- **Tu biblioteca, en orden:** etiquetas, notas, estados y una página de estadísticas.
+- **Avisos** cuando un juego de tu lista de deseos llega a tu precio.
+- **Privado:** sin cuenta y sin analítica. Todo se queda en tu dispositivo.
+
+<details>
+<summary><b>Todas las funciones</b></summary>
 
 ### Funciones
 - 💱 **Tipos de cambio en vivo para 24 divisas** — el shéquel, el euro, la libra, el esloti, el rublo, el real, el yen, el yuan y más, descargados automáticamente de `api.frankfurter.dev` cada 12 horas. Se pueden editar a mano.
@@ -135,6 +129,18 @@ Se activa con el interruptor «Design injection» de las opciones avanzadas. Cua
 - **Etiquetas, notas e historial viven en tu dispositivo** mediante `chrome.storage.local`. Nada sale de él.
 - **Código abierto** — cada línea de código está en este repositorio.
 
+### Arquitectura
+- **Una capa de almacenamiento unificada** — preferencias en `storage.sync` (ligero, sincronizado entre dispositivos), datos más pesados (etiquetas, historial, cachés) en `storage.local`. No se supera ninguna cuota.
+- **Versionado y migración de ajustes** — al actualizar desde la v1, las etiquetas y notas pasan automáticamente de sync a local.
+- **Solo fuentes del sistema** — sin dependencia de Google Fonts, sin código remoto, sin analítica.
+- **Una sola capa de red** (`lib/net.js`) — toda petición de la extensión pasa por ella: lista de cinco hosts permitidos, sin cookies, sin referer, con tiempo de espera y un registro local de «host + ruta» (nunca la consulta) que muestra la página de ajustes avanzados. Una prueba rompe la compilación si cambia un permiso o un host sin que lo digan los documentos de privacidad.
+- **Un solo adaptador del sitio** (`content/gog-dom.js`) — cada búsqueda en el marcado de gog.com (tarjetas, precios, título, posición del panel) prueba varias estrategias, de modo que un rediseño degrada las funciones con elegancia en lugar de romperlas en silencio. «Comprobar esta página» en los ajustes avanzados muestra qué búsquedas siguen funcionando.
+- **`MutationObserver` enfocado** en el contenido de la página con antirrebote; el ruido de la cabecera se filtra y se detecta si se sustituye `<main>`.
+- **Cada función se ejecuta aislada** — si una búsqueda falla tras un cambio del sitio, solo esa función se apaga y el resto sigue; «Comprobar esta página» lista lo que falló.
+- **Solo aprende de las páginas que abres** — la propiedad de juegos, las valoraciones, los idiomas y los datos de precio se leen de páginas que visitas tú y se guardan en local. La extensión no descarga nada adicional.
+
+</details>
+
 ---
 
 ## 🚀 Instalación
@@ -193,7 +199,12 @@ No hace falta ningún permiso para la sincronización de carpeta (concedes una c
 
 ---
 
-## 🛠️ Limitaciones conocidas
+## 📜 Registro de cambios
+
+El historial completo de versiones está en la [página de Releases de GitHub](https://github.com/DrummingBird1/GOGEnhancer/releases) — cada versión tiene su propia página, con su propio banner — y en la [página del registro de cambios](https://drummingbird1.github.io/GOGEnhancer/changelog.html) del sitio de la extensión.
+
+<details>
+<summary><b>🛠️ Limitaciones conocidas</b></summary>
 
 - **La adaptación al rediseño se comprobó en el sitio real, pero gog.com sigue cambiando** — la página de inicio, el catálogo y la página de juego se inspeccionaron y probaron de extremo a extremo (sin iniciar sesión) el 2026-10-02; las páginas de cuenta (lista de deseos, biblioteca, carrito) requieren iniciar sesión y solo se inspeccionaron estructuralmente. El sitio mezcla ahora dos generaciones de marcado, así que espera más cambios. Si algo deja de funcionar tras una actualización de gog.com, usa *Ajustes avanzados → Comprobar esta página*.
 - **La sincronización de carpeta resuelve los conflictos por el reloj de cada dispositivo** — gana la última edición de cada registro (los registros sobrescritos se listan en la página de ajustes), así que relojes muy desajustados pueden elegir al ganador equivocado. Necesita la File System Access API (Chrome, Edge, Brave; no Firefox), y el acceso a la carpeta debe volver a concederse de vez en cuando desde la página de ajustes. La tarea en segundo plano no puede pedir permiso ni contraseña, así que si falta alguno omite la sincronización en silencio hasta que abras el panel. Se ha probado con una carpeta local, no con un cliente real de sincronización en la nube.
@@ -208,11 +219,28 @@ No hace falta ningún permiso para la sincronización de carpeta (concedes una c
 - **La conversión entre divisas siempre pasa por USD** — si falta en `rates` el tipo de alguno de los dos pares, no se convierte. Todos los tipos se descargan automáticamente cada 12 horas de frankfurter.dev.
 - **Las alertas de precio de toda la lista de deseos, las ofertas de la lista y el valor de la lista solo cubren los precios que has visto** — los tres dependen de `priceHistory`, que se construye cuando abres la página de un juego o tu lista de deseos. Un juego de la lista cuyo precio nunca estuvo en tu pantalla no tiene datos con los que comparar, así que no aparecerá en las alertas, en las listas de la ventana ni en la estadística «Valor de la lista de deseos», aunque su precio haya bajado.
 
----
+</details>
 
-## 📜 Registro de cambios
+<details>
+<summary><b>📂 Contenido del repositorio</b></summary>
 
-El historial completo de versiones está en la [página de Releases de GitHub](https://github.com/DrummingBird1/GOGEnhancer/releases) — cada versión tiene su propia página, con su propio banner — y en la [página del registro de cambios](https://drummingbird1.github.io/GOGEnhancer/changelog.html) del sitio de la extensión.
+| Archivo / carpeta | Finalidad |
+|---|---|
+| **`extension/`** | **La extensión que se distribuye** — `manifest.json` más `background/`, `content/`, `lib/`, `popup/`, `options/`, `onboarding/`, `tags/`, `tour/`, `icons/`. Es la carpeta que cargas con «Cargar descomprimida» y la que se empaqueta en el zip. |
+| **`store-assets/`** | Material para la tienda que **no forma parte** de la extensión: `STORE_LISTING.md` (textos para el panel), `listings/` (descripción de la tienda, un archivo por idioma), `screenshots/` (diez por idioma, generadas por `tests/e2e/store-screenshots.mjs`), `brand/` (logotipo e imágenes promocionales), `release-images/` (banners de versión, véase `docs/ARCHITECTURE.md`). Se sube aparte y nunca se incluye en el zip. |
+| **`site/`** | El sitio web de la extensión en GitHub Pages — página de inicio, guía, política de privacidad, registro de cambios. |
+| `docs/PRIVACY.md` | Política de privacidad (también disponible en una dirección pública: `site/privacy.html`) |
+| `docs/readme/README.he.md`, `docs/readme/README.ru.md`, `docs/readme/README.pl.md`, `docs/readme/README.de.md`, `docs/readme/README.fr.md`, `docs/readme/README.es.md`, `docs/readme/README.zh-CN.md`, `docs/readme/README.pt-BR.md` | Traducciones completas de este archivo, una por idioma de interfaz |
+| `LICENSE` | Licencia MIT |
+| `scripts/build.ps1` | Script de compilación — empaqueta `extension/` en `build/gog-enhancer-webstore.zip` (`node scripts/build-firefox.mjs` genera el zip experimental para Firefox) |
+| `scripts/`, `tests/e2e/` | Script de publicación (`release.mjs`), la compilación para Firefox y las herramientas de extremo a extremo: la suite de Playwright (fixtures, sitio real, con sesión iniciada), un presupuesto de rendimiento, un registrador de estructura, regresión de capturas, un recolector de textos para las traducciones y el generador de capturas para la tienda. Solo en local; nada de esto se distribuye. |
+| `dist/` | Solo los paquetes que se suben, una carpeta por navegador (`chrome/`, `edge/`, `firefox/`) cada una con su `SHA256SUMS.txt`, generados por `npm run package` (ignorados por git). Los pasos de compilación escriben en `build/` |
+| `tests/`, `package.json`, `tsconfig.json`, `vitest.config.js`, `eslint.config.js` | Vitest y ESLint para los módulos de utilidad puros. No se incluyen en el zip de la extensión. |
+| `.github/workflows/` | GitHub Actions: `test.yml` ejecuta lint y pruebas en cada push/PR, `release.yml` genera el zip y publica una versión al subir una etiqueta `v*.*.*`, `canary.yml` es una comprobación programada del sitio real |
+| `docs/ARCHITECTURE.md` | Notas de arquitectura — estructura, almacenamiento, orden de carga, límites de privacidad |
+| `README.md` | Versión en inglés de este archivo |
+
+</details>
 
 ---
 
@@ -220,16 +248,29 @@ El historial completo de versiones está en la [página de Releases de GitHub](h
 
 Originalmente hecha a medida para usuarios israelíes (ILS, IVA del 18 %, hebreo) — pero funciona igual de bien con cualquiera de las 24 divisas admitidas. Todos los campos son editables.
 
+<!-- solvaris-links:start -->
+
 ---
 
-## ☕ Apoyo
+<p align="center">
+  <b>Hecho por Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/es/projects/gog-enhancer/">Página del proyecto</a> · <a href="https://solvaris-website.pages.dev/es/">Más aplicaciones, juegos y extensiones</a>
+</p>
 
-GOG Enhancer es gratuito, de código abierto, sin anuncios y no recoge datos. Si te ahorra dinero o tiempo y quieres apoyar su desarrollo, puedes hacerte mecenas en cualquiera de estas plataformas:
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
 
-- **[Ko-fi](https://ko-fi.com/solvaris1)**
-- **[Buy Me a Coffee](https://buymeacoffee.com/solvaris)**
-- **[Patreon](https://www.patreon.com/c/Solvaris)**
+<p align="center">
+  Este proyecto es gratuito. Si te resulta útil, puedes apoyar su desarrollo:
+</p>
 
-Totalmente opcional — todas las funciones siguen siendo gratuitas para todos pase lo que pase.
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<!-- solvaris-links:end -->
